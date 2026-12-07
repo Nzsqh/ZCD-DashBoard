@@ -11,9 +11,10 @@
   --good: #63c38b;
   --bad: #e2736b;
 
-  --r-common: #a7adb8; --r-uncommon: #8cc276; --r-rare: #6aa7e8; --r-epic: #b688ec; --r-legendary: #e7b54f;
-  --r-mythic: #e58a7b; --r-ancient: #2fcfbf; --r-celestial: #f1f1ee; --r-immortal: #ff8a2b; --r-supreme: #ff3f93;
-  --r-eternal: #46e07f; --r-divine: #f3d27c; --r-cosmic: #c46bff; --r-transcendent: #ff6b6b; --r-ethereal: #9fd3ff;
+  /* Rarity colours, picked from the in-game forge. */
+  --r-common: #aeb3bd; --r-uncommon: #7cc265; --r-rare: #5e9be6; --r-epic: #b87de6; --r-legendary: #f2b431;
+  --r-mythic: #df8b70; --r-ancient: #90c6a5; --r-celestial: #f2f6fc; --r-immortal: #ff7a1f; --r-supreme: #ff2e96;
+  --r-eternal: #69fa7d; --r-divine: #f7c971; --r-cosmic: #d070c8; --r-transcendent: #9bd06e; --r-ethereal: #b9dcff;
 
   --f-body: "Barlow", system-ui, sans-serif;
   --f-cond: "Barlow Semi Condensed", "Barlow", sans-serif;

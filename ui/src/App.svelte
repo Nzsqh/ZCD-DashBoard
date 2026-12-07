@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { app, refresh } from "./lib/store.svelte";
-  import { t } from "./lib/i18n.svelte";
+  import { app, refresh, setSetting } from "./lib/store.svelte";
+  import { t, lang } from "./lib/i18n.svelte";
   import Home from "./pages/Home.svelte";
   import Build from "./pages/Build.svelte";
   import Forge from "./pages/Forge.svelte";
@@ -40,6 +40,12 @@
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6" /><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6" /></svg>
       {t("nav_settings")}
     </button>
+    <div class="lang" role="group" aria-label={t("language")}>
+      {#each [["en", "EN"], ["fr", "FR"]] as [code, label]}
+        <button class:on={lang.code === code} aria-pressed={lang.code === code}
+          onclick={() => { lang.code = code as "en" | "fr"; setSetting("language", code); }}>{label}</button>
+      {/each}
+    </div>
     <p class="passive">{t("passive")}</p>
   </nav>
 
@@ -73,6 +79,9 @@
   .nav.on::before { content: ""; position: absolute; left: -0.75rem; top: 8px; bottom: 8px; width: 3px; border-radius: 0 2px 2px 0; background: var(--brass); }
   svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .spacer { flex: 1; }
+  .lang { display: flex; gap: 0.3rem; margin: 0.6rem 0.6rem 0; }
+  .lang button { flex: 1; padding: 0.3rem 0; font-size: var(--step--1); background: transparent; color: var(--muted); border: 1px solid var(--rule); border-radius: 5px; }
+  .lang button.on { color: var(--text); border-color: var(--brass); }
   .passive { margin: 0.8rem 0.6rem 0; font-size: var(--step--1); color: var(--faint); line-height: 1.35; }
   main { overflow-y: auto; padding: 2rem 2.4rem 3rem; }
   .error { color: var(--bad); }
@@ -80,6 +89,7 @@
     .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
     nav { flex-direction: row; overflow-x: auto; padding: 0.5rem; border-right: none; border-bottom: 1px solid var(--rule); }
     .mark, .spacer, .passive { display: none; }
+    .lang { margin: 0 0 0 auto; }
     .nav.on::before { display: none; }
     main { padding: 1.25rem; }
   }

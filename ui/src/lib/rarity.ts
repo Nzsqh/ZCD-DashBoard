@@ -2,10 +2,12 @@
 export const RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Ancient", "Celestial", "Immortal",
   "Supreme", "Eternal", "Divine", "Cosmic", "Transcendent", "Ethereal"] as const;
 
+// The top four rarities have gradient frames in the game.
 const GRADIENTS: Record<string, string> = {
+  Divine: "linear-gradient(90deg,#fde29d,#f4bd54)",
+  Cosmic: "linear-gradient(90deg,#ff5fb4,#b77ee0,#8fb4ff)",
+  Transcendent: "linear-gradient(90deg,#ffb347,#d6e05a,#62e6a0,#5cc8ff)",
   Ethereal: "linear-gradient(90deg,#9fd3ff,#f6b7ff,#fff3a8,#a8ffd8)",
-  Transcendent: "linear-gradient(90deg,#ff6b6b,#ffd36b,#6bff9d,#6bb8ff,#c86bff)",
-  Cosmic: "linear-gradient(90deg,#7b5cff,#ff5ccf)",
 };
 
 export function rarityColor(r: string): string {
