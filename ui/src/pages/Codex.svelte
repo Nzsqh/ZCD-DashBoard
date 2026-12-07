@@ -12,6 +12,7 @@
     confirmee_officiellement: ["confirmed", "var(--good)"], observee_en_jeu: ["observed", "#7fb2d9"],
     estimee_statistiquement: ["estimated", "var(--brass)"], hypothese: ["hypothesis", "#d9a05b"], inconnue: ["unknown", "var(--faint)"],
   };
+  const fr = $derived(lang.code === "fr");
   const BARS = ["Damage", "Fire Rate", "Magazine Size", "Reload Speed", "Accuracy"];
 </script>
 
@@ -27,7 +28,7 @@
     <div class="head"><span></span>{#each BARS as b}<span>{b}</span>{/each}</div>
     {#each k.weapons as w}
       <div class="w">
-        <span class="name" title={w.description}>{w.name}</span>
+        <span class="name" title={fr ? w.description_fr : w.description}>{w.name}<small>{fr ? w.class_fr : w.class}</small></span>
         {#each BARS as b}
           <span class="bar" aria-label="{b} {w.bars[b] ?? 0}/5">
             {#each [1, 2, 3, 4, 5] as i}<i class:f={i <= (w.bars[b] ?? 0)}></i>{/each}
@@ -42,7 +43,7 @@
       <li>
         <span class="sn">{s.key.split("_").map((x: string) => x[0].toUpperCase() + x.slice(1)).join(" ")}</span>
         <span class="rar" style="color: {rarityColor(s.min_rarity)}">{t("from_rarity")} {rarityName(s.min_rarity, lang.code)}</span>
-        <span class="txt muted">{s.text}</span>
+        <span class="txt"><span>{fr ? s.text_fr : s.text}</span>{#if (fr ? s.notes_fr : s.notes)}<small class="muted">{fr ? s.notes_fr : s.notes}</small>{/if}</span>
       </li>
     {/each}
   </ul>
@@ -52,7 +53,7 @@
       {@const st = STATUS[m.status] ?? STATUS.inconnue}
       <li>
         <span class="st" style="color: {st[1]}"><i style="background: {st[1]}"></i>{t(st[0] as any)}</span>
-        <div><strong>{m.title}</strong><p class="muted">{m.description}</p></div>
+        <div><strong>{fr ? m.title : m.title_en ?? m.title}</strong><p class="muted">{fr ? m.description : m.description_en ?? m.description}</p></div>
       </li>
     {/each}
   </ul>
@@ -66,7 +67,10 @@
   .head, .w { display: grid; grid-template-columns: 9rem repeat(5, 1fr); gap: 1rem; align-items: center; padding: 0.45rem 0; }
   .head { color: var(--faint); font-size: var(--step--1); }
   .w { border-top: 1px solid var(--rule); }
-  .name { font-weight: 600; }
+  .name { font-weight: 600; display: grid; }
+  .name small { font-weight: 400; color: var(--faint); font-size: var(--step--1); }
+  .txt { display: grid; gap: 0.2rem; }
+  .txt small { font-size: var(--step--1); max-width: 70ch; }
   .bar { display: flex; gap: 3px; }
   .bar i { flex: 1; height: 6px; border-radius: 1px; background: var(--rule); }
   .bar i.f { background: var(--text); }

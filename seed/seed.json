@@ -176,7 +176,9 @@
    "description": "« A normal crit deals ×1.5 damage » (codex). Cohérent avec les lignes 251,6 % + 283,1 % -> ×6,847 ≈ ×6,85.",
    "status": "confirmee_officiellement",
    "confidence": 1.0,
-   "source": "Codex en jeu (onglet Attachments)"
+   "source": "Codex en jeu (onglet Attachments)",
+   "title_en": "Crit Damage = ×1.5 + sum/100",
+   "description_en": "\"A normal crit deals ×1.5 damage\" (codex). Matches the lines 251.6 % + 283.1 % → ×6.847 ≈ ×6.85."
   },
   {
    "key": "crit_chance_base",
@@ -184,7 +186,9 @@
    "description": "« Every gun starts with a 5% crit chance » (codex).",
    "status": "confirmee_officiellement",
    "confidence": 1.0,
-   "source": "Codex en jeu (onglet Attachments)"
+   "source": "Codex en jeu (onglet Attachments)",
+   "title_en": "Base Crit Chance 5 %",
+   "description_en": "\"Every gun starts with a 5% crit chance\" (codex)."
   },
   {
    "key": "reload_speed_formula",
@@ -192,7 +196,9 @@
    "description": "« +100% cuts the reload time in half » (codex).",
    "status": "confirmee_officiellement",
    "confidence": 1.0,
-   "source": "Codex en jeu (onglet Attachments)"
+   "source": "Codex en jeu (onglet Attachments)",
+   "title_en": "Reload Speed: time = base / (1 + bonus)",
+   "description_en": "\"+100% cuts the reload time in half\" (codex)."
   },
   {
    "key": "double_shot",
@@ -200,7 +206,9 @@
    "description": "« Over 100% you always get one, the rest is the chance for another » ; « Costs no ammo » ; les fusils à pompe retirent toute la salve (codex).",
    "status": "confirmee_officiellement",
    "confidence": 1.0,
-   "source": "Codex en jeu (onglet Attachments)"
+   "source": "Codex en jeu (onglet Attachments)",
+   "title_en": "Double Shot = 1 + S projectiles on average",
+   "description_en": "Over 100 % you always get one, the rest is the chance for another; costs no ammo; shotguns fire the whole blast again (codex)."
   },
   {
    "key": "double_shot_ammo",
@@ -208,7 +216,9 @@
    "description": "Ne consomment pas de munitions (codex).",
    "status": "confirmee_officiellement",
    "confidence": 1.0,
-   "source": "Codex en jeu (onglet Attachments)"
+   "source": "Codex en jeu (onglet Attachments)",
+   "title_en": "Extra projectiles and ammo",
+   "description_en": "They use no ammo (codex)."
   },
   {
    "key": "giant_slayer",
@@ -216,7 +226,9 @@
    "description": "Plein effet sur les boss, parties de boss et boss de raid ; moitié sur les tanks et les échos (codex).",
    "status": "confirmee_officiellement",
    "confidence": 1.0,
-   "source": "Codex en jeu (onglet Attachments)"
+   "source": "Codex en jeu (onglet Attachments)",
+   "title_en": "Giant Slayer: full on bosses, half on tanks",
+   "description_en": "Full effect on bosses, boss parts and raid bosses; half on tanks and echoes (codex)."
   },
   {
    "key": "bounce_piercing",
@@ -224,7 +236,9 @@
    "description": "Bounce : chaque rebond fait un peu moins de dégâts, au-delà de 100 % il peut rebondir encore ; inutile contre un boss seul. Piercing : au-delà de 100 % traverse toujours un ennemi + chance pour un autre ; s'arrête aux murs (codex).",
    "status": "confirmee_officiellement",
    "confidence": 1.0,
-   "source": "Codex en jeu (onglet Attachments)"
+   "source": "Codex en jeu (onglet Attachments)",
+   "title_en": "Bounce / Piercing",
+   "description_en": "Bounce: each jump deals a bit less, over 100 % it can jump again; useless against a lone boss. Piercing: over 100 % always goes through one enemy plus a chance for another; stops at walls (codex)."
   },
   {
    "key": "stat_min_rarity",
@@ -232,15 +246,19 @@
    "description": "Common : Damage, Fire Rate, Magazine Size, Reload Speed, Accuracy. Uncommon : Move Speed, Crit Chance. Rare : Crit Damage, Double Shot, Bounce, Gold Drop. Epic : Piercing, Giant Slayer. Legendary : Drop Chance (codex).",
    "status": "confirmee_officiellement",
    "confidence": 1.0,
-   "source": "Codex en jeu (onglet Attachments)"
+   "source": "Codex en jeu (onglet Attachments)",
+   "title_en": "Minimum rarity of attachment stats",
+   "description_en": "Common: Damage, Fire Rate, Magazine Size, Reload Speed, Accuracy. Uncommon: Move Speed, Crit Chance. Rare: Crit Damage, Double Shot, Bounce, Gold Drop. Epic: Piercing, Giant Slayer. Legendary: Drop Chance (codex)."
   },
   {
    "key": "attachment_lines",
    "title": "1 à 3 lignes par accessoire, rangs F à SSS",
-   "description": "« Chaque accessoire lance 1 à 3 de ces statistiques. Les raretés plus élevées les lancent plus fort » (codex). Rangs de F à SSS : plus le rang est élevé, plus le pourcentage de la ligne est fort (utilisateur).",
+   "description": "Chaque accessoire tire 1 à 3 de ces stats ; les raretés plus hautes les tirent plus fort (codex). Rangs de F à SSS : plus le rang est haut, plus la ligne est forte.",
    "status": "confirmee_officiellement",
    "confidence": 0.9,
-   "source": "Codex en jeu (onglet Attachments)"
+   "source": "Codex en jeu (onglet Attachments)",
+   "title_en": "1 to 3 lines per attachment, ranks F to SSS",
+   "description_en": "Each attachment rolls 1 to 3 of these stats; higher rarities roll them stronger (codex). Ranks go from F to SSS: the higher the rank, the stronger the line."
   },
   {
    "key": "drop_gold_scope",
@@ -248,15 +266,19 @@
    "description": "Drop Chance : tous les drops d'items, boss compris, seulement les tiens. Gold Drop : seulement l'or des ennemis, pas les ventes ni les bounties (codex).",
    "status": "confirmee_officiellement",
    "confidence": 1.0,
-   "source": "Codex en jeu (onglet Attachments)"
+   "source": "Codex en jeu (onglet Attachments)",
+   "title_en": "Drop Chance / Gold Drop: what they cover",
+   "description_en": "Drop Chance: every item drop, bosses included, only your own. Gold Drop: only gold from enemies, not sales or bounties (codex)."
   },
   {
    "key": "worlds",
-   "title": "7 mondes",
-   "description": "Le jeu compte 7 mondes ; chaque monde se débloque en terminant le précédent.",
+   "title": "8 mondes",
+   "description": "Chaque monde se débloque en terminant le précédent. Le monde 8 forge à partir de Divin.",
    "status": "observee_en_jeu",
    "confidence": 0.8,
-   "source": "bloxidex.com (communautaire)"
+   "source": "bloxidex.com (communautaire)",
+   "title_en": "8 worlds",
+   "description_en": "Each world unlocks by finishing the previous one. World 8 forges from Divine up."
   },
   {
    "key": "difficulties",
@@ -264,7 +286,9 @@
    "description": "Normal, Hard, Nightmare + mode Endless.",
    "status": "observee_en_jeu",
    "confidence": 0.8,
-   "source": "bloxidex.com (communautaire)"
+   "source": "bloxidex.com (communautaire)",
+   "title_en": "Difficulties",
+   "description_en": "Normal, Hard, Nightmare and Endless mode."
   },
   {
    "key": "party",
@@ -272,7 +296,9 @@
    "description": "Serveurs jusqu'à 16 joueurs, équipes jusqu'à 6 amis.",
    "status": "observee_en_jeu",
    "confidence": 0.6,
-   "source": "bloxidex.com (communautaire)"
+   "source": "bloxidex.com (communautaire)",
+   "title_en": "Groups",
+   "description_en": "Servers up to 16 players, teams up to 6 friends."
   },
   {
    "key": "stack_additive",
@@ -280,7 +306,9 @@
    "description": "Bounce, Giant Slayer, Double Shot, Piercing, Drop Chance, Gold Drop : la valeur affichée = somme des lignes d'accessoires (base 0). 6/6 concordances sur l'ancienne config.",
    "status": "estimee_statistiquement",
    "confidence": 0.85,
-   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)",
+   "title_en": "Percentage bonuses add up",
+   "description_en": "Bounce, Giant Slayer, Double Shot, Piercing, Drop Chance, Gold Drop: the value shown is the sum of the attachment lines (base 0). 6 out of 6 matches on an older build."
   },
   {
    "key": "crit_cap",
@@ -288,7 +316,9 @@
    "description": "Base 5 % : une ligne d'environ 95 % ou plus atteint déjà 100 %. Le jeu n'affiche jamais plus et l'excédent ne sert à rien : une deuxième ligne de Crit Chance est perdue, mieux vaut Crit Damage, Damage ou Giant Slayer à la place.",
    "status": "observee_en_jeu",
    "confidence": 0.9,
-   "source": "Constat du joueur en jeu (7 déc. 2026)"
+   "source": "Constat du joueur en jeu (7 déc. 2026)",
+   "title_en": "Crit Chance capped at 100 %, one line is enough",
+   "description_en": "Base 5 %: one line of about 95 % or more already reaches 100 %. The game never shows more and the excess does nothing: a second Crit Chance line is wasted, take Crit Damage, Damage or Giant Slayer instead."
   },
   {
    "key": "damage_stack",
@@ -296,7 +326,9 @@
    "description": "Hypothèse : base × (1 + somme des lignes). Base AK déduite ≈ 2 956.",
    "status": "hypothese",
    "confidence": 0.4,
-   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)",
+   "title_en": "How Damage stacks",
+   "description_en": "Hypothesis: base × (1 + sum of lines). AK base worked out ≈ 2,956."
   },
   {
    "key": "accuracy_stack",
@@ -304,7 +336,9 @@
    "description": "444 % + 378 % de lignes pour 82 affiché : relation inconnue.",
    "status": "inconnue",
    "confidence": 0.0,
-   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)",
+   "title_en": "How Accuracy stacks",
+   "description_en": "444 % + 378 % of lines for 82 shown: relation unknown."
   },
   {
    "key": "accuracy",
@@ -312,23 +346,29 @@
    "description": "Inconnu (ignoré par défaut contre un boss immobile).",
    "status": "inconnue",
    "confidence": 0.0,
-   "source": ""
+   "source": "",
+   "title_en": "What Accuracy does to hits",
+   "description_en": "Unknown (ignored by default against a still boss)."
   },
   {
    "key": "rarity_order",
    "title": "Ordre des raretés",
-   "description": "Raretés observées : Mythic, Ancient, Supreme, Eternal, Godly, Cosmic. Ordre non confirmé (coûts de reroll : Supreme 570 k < Eternal 1,6 M < Godly 4,6 M).",
-   "status": "hypothese",
+   "description": "Common < Uncommon < Rare < Epic < Legendary < Mythic < Ancient < Celestial < Immortal < Suprême < Éternel < Divin < Cosmic < Transcendant < Ethereal, dans l'ordre de la forge.",
+   "status": "observee_en_jeu",
    "confidence": 0.4,
-   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)",
+   "title_en": "Rarity order",
+   "description_en": "Common < Uncommon < Rare < Epic < Legendary < Mythic < Ancient < Celestial < Immortal < Supreme < Eternal < Divine < Cosmic < Transcendant < Ethereal, as the forge lists them."
   },
   {
    "key": "rarity_ethereal",
    "title": "Rareté Ethereal",
-   "description": "Observée sur le Pistol (7 déc. 2026), encadrement multicolore. Position dans la hiérarchie non confirmée (probablement au-dessus de Cosmic : à vérifier).",
+   "description": "Plus haute rareté connue à ce jour, au-dessus de Transcendant (ordre de la forge). Cadre multicolore.",
    "status": "observee_en_jeu",
    "confidence": 0.9,
-   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)",
+   "title_en": "Ethereal rarity",
+   "description_en": "Highest rarity known so far, above Transcendant (forge order). Multicolour frame."
   },
   {
    "key": "forge_luck_additive",
@@ -336,7 +376,9 @@
    "description": "Monde 8 seul ×8 433,3 M + monde 6 seul ×710,9 M = ×9 144,2 M affiché pour le mélange (exact). Les taux affichés dépendent de cette chance totale.",
    "status": "observee_en_jeu",
    "confidence": 0.95,
-   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)",
+   "title_en": "Forge: total luck is the sum of the items",
+   "description_en": "World 8 alone ×8,433.3M + world 6 alone ×710.9M = ×9,144.2M shown for the mix (exact). The rates shown depend on that total luck."
   },
   {
    "key": "forge_rarity_order",
@@ -344,7 +386,9 @@
    "description": "Common < Uncommon < Rare < … < Legendary < Mythic < Ancient < Celestial < Immortal < Suprême < Éternel < Divin < Cosmic < Transcendant < Ethereal (ordre d'affichage de la forge).",
    "status": "observee_en_jeu",
    "confidence": 0.9,
-   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)",
+   "title_en": "Rarity order (forge)",
+   "description_en": "Common < Uncommon < Rare < … < Legendary < Mythic < Ancient < Celestial < Immortal < Supreme < Eternal < Divine < Cosmic < Transcendant < Ethereal (forge display order)."
   },
   {
    "key": "forge_luck_per_world",
@@ -352,7 +396,9 @@
    "description": "Moyennes des sélections relevées : monde 1 ≈ 37, monde 2 ≈ 199, mondes 3-4 ≈ 1 200, monde 5 ≈ 42 k, mondes 6-7 ≈ 245 k, monde 8 ≈ 10,7 M. La valeur dépend aussi de la rareté de l'item (couleur du cadre).",
    "status": "estimee_statistiquement",
    "confidence": 0.7,
-   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)",
+   "title_en": "Average item value per world",
+   "description_en": "Averages of the readings: world 1 ≈ 37, world 2 ≈ 199, worlds 3-4 ≈ 1,200, world 5 ≈ 42k, worlds 6-7 ≈ 245k, world 8 ≈ 10.7M. The value also depends on the item's rarity (frame colour)."
   },
   {
    "key": "forge_consumes",
@@ -360,7 +406,9 @@
    "description": "Hypothèse utilisée pour optimiser la taille d'une forge.",
    "status": "hypothese",
    "confidence": 0.6,
-   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)",
+   "title_en": "Placed items are consumed",
+   "description_en": "Hypothesis used to pick the best forge size."
   },
   {
    "key": "forge_weapon_pool",
@@ -368,7 +416,9 @@
    "description": "Pistol, Deagle, SCAR, AK47, M16, P90, LMG, Barrett, Pumpgun, SPAS-12 existent dans toutes les raretés (codex en jeu). La forge donne l'une d'elles dans la rareté tirée. Répartition entre armes inconnue (équiprobable supposée : 1 chance sur 10).",
    "status": "observee_en_jeu",
    "confidence": 0.8,
-   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)",
+   "title_en": "Forge: weapon drawn among 10",
+   "description_en": "Pistol, Deagle, SCAR, AK47, M16, P90, LMG, Barrett, Pumpgun, SPAS-12 exist in every rarity (in-game codex). The forge gives one of them in the rolled rarity. Split between weapons unknown (assumed equal: 1 in 10)."
   },
   {
    "key": "rarity_damage",
@@ -376,31 +426,39 @@
    "description": "« Les raretés plus élevées infligent plus de dégâts » (codex en jeu).",
    "status": "confirmee_officiellement",
    "confidence": 0.9,
-   "source": "Codex en jeu"
+   "source": "Codex en jeu",
+   "title_en": "Rarity and damage",
+   "description_en": "\"Higher rarities deal more damage\" (in-game codex)."
   },
   {
    "key": "gamepass_luck",
    "title": "2x Chance (gamepass)",
-   "description": "Double la chance en forge et dans les niveaux (d'après l'utilisateur). La « Chance ×N » de la forge est supposée l'inclure : sans ce gamepass, la chance serait environ deux fois plus faible (non vérifié).",
+   "description": "Double la chance en forge et dans les niveaux. La « Chance ×N » de la forge est supposée l'inclure : sans ce gamepass, elle serait environ deux fois plus faible (non vérifié).",
    "status": "observee_en_jeu",
    "confidence": 0.6,
-   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)",
+   "title_en": "2x Luck (gamepass)",
+   "description_en": "Doubles luck in the forge and in levels. The forge's \"Luck ×N\" is assumed to include it: without this gamepass, luck would be about half (not verified)."
   },
   {
    "key": "gamepasses",
    "title": "Gamepasses x2",
-   "description": "2x Chutes, 2x Chance, 2x pièces, 2x Récompenses de niveau, 2x Raid Rewards (marques et cores des raids). Possédés par l'utilisateur au 7 déc. 2026.",
+   "description": "2x Chutes, 2x Chance, 2x Pièces, 2x Récompenses de niveau, 2x Raid (marques et cores des raids).",
    "status": "observee_en_jeu",
    "confidence": 0.9,
-   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)",
+   "title_en": "2x gamepasses",
+   "description_en": "2x Drops, 2x Luck, 2x Coins, 2x Level rewards, 2x Raid rewards (raid marks and cores)."
   },
   {
    "key": "world_8",
    "title": "Monde 8",
-   "description": "Signalé par l'utilisateur le 7 déc. 2026 (forge à partir de Divine).",
+   "description": "La forge démarre à Divin.",
    "status": "observee_en_jeu",
    "confidence": 0.7,
-   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)",
+   "title_en": "World 8",
+   "description_en": "Forge rolls start at Divine."
   },
   {
    "key": "forge_by_world",
@@ -408,7 +466,9 @@
    "description": "Chaque monde a sa table de forge et une rareté minimale. Taux saisis dans l'onglet Forge ; tirage serveur imprévisible.",
    "status": "observee_en_jeu",
    "confidence": 0.7,
-   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)",
+   "title_en": "Forge rates per world",
+   "description_en": "Each world has its own forge table and minimum rarity. The roll is made by the server: unpredictable."
   },
   {
    "key": "reroll_vs_change",
@@ -416,7 +476,9 @@
    "description": "Reroll coûte de l'or ; Change coûte une monnaie à icône bleue. Effets exacts inconnus.",
    "status": "inconnue",
    "confidence": 0.0,
-   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)",
+   "title_en": "Reroll vs Change",
+   "description_en": "Reroll costs gold; Change costs a blue-icon currency. Exact effects unknown."
   },
   {
    "key": "reroll_probas",
@@ -424,7 +486,9 @@
    "description": "Aucune donnée publique. Estimées à partir de tes propres rerolls.",
    "status": "inconnue",
    "confidence": 0.0,
-   "source": ""
+   "source": "",
+   "title_en": "Reroll odds",
+   "description_en": "No public data. Estimated from your own rerolls."
   },
   {
    "key": "tokens",
@@ -432,7 +496,9 @@
    "description": "Mentionnés par le wiki, effets non documentés.",
    "status": "hypothese",
    "confidence": 0.3,
-   "source": "zombiecastledefense-wiki.wiki (communautaire, non officiel)"
+   "source": "zombiecastledefense-wiki.wiki (communautaire, non officiel)",
+   "title_en": "Stat Tokens / Removal Tokens",
+   "description_en": "Mentioned on the wiki, effects not documented."
   },
   {
    "key": "gold_farm",
@@ -440,7 +506,9 @@
    "description": "Le wiki conseille le plus haut niveau réussi de façon régulière. À vérifier avec tes runs.",
    "status": "hypothese",
    "confidence": 0.3,
-   "source": "zombiecastledefense-wiki.wiki (communautaire, non officiel)"
+   "source": "zombiecastledefense-wiki.wiki (communautaire, non officiel)",
+   "title_en": "Gold farming",
+   "description_en": "The wiki suggests the highest level you clear reliably. Check it with your runs."
   },
   {
    "key": "christmas",
@@ -448,13 +516,15 @@
    "description": "Affiché sur la page officielle au 7 décembre 2026.",
    "status": "observee_en_jeu",
    "confidence": 0.9,
-   "source": "Page Roblox officielle du jeu"
+   "source": "Page Roblox officielle du jeu",
+   "title_en": "Christmas event",
+   "description_en": "Shown on the official page on 7 December 2026."
   }
  ],
  "weapons": [
   {
    "name": "Pistol",
-   "class": "Pistolet",
+   "class": "Pistol",
    "bars": {
     "Damage": 2,
     "Fire Rate": 4,
@@ -462,11 +532,13 @@
     "Reload Speed": 5,
     "Accuracy": 4
    },
-   "description": "Ton pistolet de départ fidèle. Le rechargement le plus rapide de tous."
+   "description": "Your trusty starter pistol. The fastest reload of all.",
+   "class_fr": "Pistolet",
+   "description_fr": "Ton fidèle pistolet de départ. Le rechargement le plus rapide de tous."
   },
   {
    "name": "Deagle",
-   "class": "Pistolet",
+   "class": "Pistol",
    "bars": {
     "Damage": 5,
     "Fire Rate": 2,
@@ -474,7 +546,9 @@
     "Reload Speed": 4,
     "Accuracy": 4
    },
-   "description": "A heavy pistol. Few shots, but every one hits hard."
+   "description": "A heavy pistol. Few shots, but every one hits hard.",
+   "class_fr": "Pistolet",
+   "description_fr": "Un pistolet lourd. Peu de tirs, mais chacun frappe fort."
   },
   {
    "name": "SCAR",
@@ -486,7 +560,9 @@
     "Reload Speed": 4,
     "Accuracy": 4
    },
-   "description": "An all-round rifle with full auto fire."
+   "description": "An all-round rifle with full auto fire.",
+   "class_fr": "Fusil d'assaut",
+   "description_fr": "Un fusil polyvalent en tir automatique."
   },
   {
    "name": "AK47",
@@ -498,7 +574,9 @@
     "Reload Speed": 4,
     "Accuracy": 4
    },
-   "description": "A classic rifle with full auto fire. Just as strong as the SCAR and M16."
+   "description": "A classic rifle with full auto fire. Just as strong as the SCAR and M16.",
+   "class_fr": "Fusil d'assaut",
+   "description_fr": "Un fusil classique en tir automatique. Aussi fort que le SCAR et le M16."
   },
   {
    "name": "M16",
@@ -510,7 +588,9 @@
     "Reload Speed": 4,
     "Accuracy": 4
    },
-   "description": "A clean rifle with full auto fire. Just as strong as the SCAR and AK47."
+   "description": "A clean rifle with full auto fire. Just as strong as the SCAR and AK47.",
+   "class_fr": "Fusil d'assaut",
+   "description_fr": "Un fusil propre en tir automatique. Aussi fort que le SCAR et l'AK47."
   },
   {
    "name": "P90",
@@ -522,7 +602,9 @@
     "Reload Speed": 3,
     "Accuracy": 4
    },
-   "description": "The highest fire rate. Small hits, but lots of them."
+   "description": "The highest fire rate. Small hits, but lots of them.",
+   "class_fr": "Mitraillette",
+   "description_fr": "La cadence la plus haute. Petits impacts, mais beaucoup."
   },
   {
    "name": "LMG",
@@ -534,7 +616,9 @@
     "Reload Speed": 1,
     "Accuracy": 4
    },
-   "description": "A huge magazine for big waves. Reloading takes a while."
+   "description": "A huge magazine for big waves. Reloading takes a while.",
+   "class_fr": "Mitrailleuse",
+   "description_fr": "Un énorme chargeur pour les grosses vagues. Le rechargement prend du temps."
   },
   {
    "name": "Barrett",
@@ -546,7 +630,9 @@
     "Reload Speed": 2,
     "Accuracy": 5
    },
-   "description": "Pinpoint aim and massive hits. Slow between shots."
+   "description": "Pinpoint aim and massive hits. Slow between shots.",
+   "class_fr": "Sniper",
+   "description_fr": "Visée parfaite et impacts massifs. Lent entre deux tirs."
   },
   {
    "name": "Pumpgun",
@@ -558,7 +644,9 @@
     "Reload Speed": 2,
     "Accuracy": 1
    },
-   "description": "Fires a wide blast of pellets. Brutal up close."
+   "description": "Fires a wide blast of pellets. Brutal up close.",
+   "class_fr": "Fusil à pompe",
+   "description_fr": "Tire une large salve de plombs. Brutal de près."
   },
   {
    "name": "SPAS-12",
@@ -570,7 +658,9 @@
     "Reload Speed": 2,
     "Accuracy": 2
    },
-   "description": "A faster shotgun. Smaller blasts, but more of them."
+   "description": "A faster shotgun. Smaller blasts, but more of them.",
+   "class_fr": "Fusil à pompe",
+   "description_fr": "Un fusil à pompe plus rapide. Salves plus petites, mais plus nombreuses."
   }
  ],
  "attachment_stats": [
@@ -579,98 +669,126 @@
    "category": "Les bases",
    "min_rarity": "Common",
    "text": "Every bullet hits harder.",
-   "notes": "Works on every hit, bounces and piercing shots too. The safe choice that always helps."
+   "notes": "Works on every hit, bounces and piercing shots too. The safe choice that always helps.",
+   "text_fr": "Chaque balle frappe plus fort.",
+   "notes_fr": "Marche sur chaque impact, rebonds et tirs perforants compris. Le choix sûr qui aide toujours."
   },
   {
    "key": "fire_rate",
    "category": "Les bases",
    "min_rarity": "Common",
    "text": "You shoot faster.",
-   "notes": "Your magazine empties faster too. Pairs well with Magazine Size."
+   "notes": "Your magazine empties faster too. Pairs well with Magazine Size.",
+   "text_fr": "Tu tires plus vite.",
+   "notes_fr": "Ton chargeur se vide aussi plus vite. Va bien avec Magazine Size."
   },
   {
    "key": "magazine_size",
    "category": "Les bases",
    "min_rarity": "Common",
    "text": "More bullets before you have to reload.",
-   "notes": "Fewer reload breaks in long waves."
+   "notes": "Fewer reload breaks in long waves.",
+   "text_fr": "Plus de balles avant de recharger.",
+   "notes_fr": "Moins de pauses de rechargement dans les longues vagues."
   },
   {
    "key": "reload_speed",
    "category": "Les bases",
    "min_rarity": "Common",
    "text": "You reload faster.",
-   "notes": "+100% cuts the reload time in half."
+   "notes": "+100% cuts the reload time in half.",
+   "text_fr": "Tu recharges plus vite.",
+   "notes_fr": "+100 % divise le temps de rechargement par deux."
   },
   {
    "key": "accuracy",
    "category": "Les bases",
    "min_rarity": "Common",
-   "text": "",
-   "notes": ""
+   "text": "Your shots are more accurate.",
+   "notes": "",
+   "text_fr": "Tes tirs sont plus précis.",
+   "notes_fr": ""
   },
   {
    "key": "move_speed",
    "category": "Les bases",
    "min_rarity": "Uncommon",
    "text": "You run faster while you hold this gun.",
-   "notes": "Only in a round, not in the lobby. Helps you dodge attacks."
+   "notes": "Only in a round, not in the lobby. Helps you dodge attacks.",
+   "text_fr": "Tu cours plus vite avec cette arme en main.",
+   "notes_fr": "Seulement en partie, pas dans le lobby. Aide à esquiver."
   },
   {
    "key": "crit_chance",
    "category": "Spécial",
    "min_rarity": "Uncommon",
    "text": "A higher chance that a hit is a critical hit.",
-   "notes": "Every gun starts with a 5% crit chance. Strongest together with Crit Damage."
+   "notes": "Every gun starts with a 5% crit chance. Capped at 100%: one line is enough. Strongest together with Crit Damage.",
+   "text_fr": "Plus de chances qu'un tir soit critique.",
+   "notes_fr": "Chaque arme part de 5 %. Plafonnée à 100 % : une seule ligne suffit. Va de pair avec Crit Damage."
   },
   {
    "key": "crit_damage",
    "category": "Spécial",
    "min_rarity": "Rare",
    "text": "Critical hits deal even more damage.",
-   "notes": "A normal crit deals ×1.5 damage. Strongest together with Crit Chance."
+   "notes": "A normal crit deals ×1.5 damage. Strongest together with Crit Chance.",
+   "text_fr": "Les critiques font encore plus de dégâts.",
+   "notes_fr": "Un critique normal fait ×1,5. Va de pair avec Crit Chance."
   },
   {
    "key": "double_shot",
    "category": "Spécial",
    "min_rarity": "Rare",
    "text": "A chance to fire a free extra bullet.",
-   "notes": "Costs no ammo. Over 100% you always get one, the rest is the chance for another. Shotguns fire the whole blast again."
+   "notes": "Costs no ammo. Over 100% you always get one, the rest is the chance for another. Shotguns fire the whole blast again.",
+   "text_fr": "Une chance de tirer une balle de plus, gratuite.",
+   "notes_fr": "Ne coûte pas de munitions. Au-delà de 100 %, tu en as toujours une, le reste est la chance d'une autre. Les fusils à pompe retirent toute la salve."
   },
   {
    "key": "bounce",
    "category": "Spécial",
    "min_rarity": "Rare",
    "text": "A chance that your bullet jumps to a nearby enemy.",
-   "notes": "Each jump deals a bit less damage. Over 100% it can jump again and reaches further. Great against waves, does nothing against a lone boss."
+   "notes": "Each jump deals a bit less damage. Over 100% it can jump again and reaches further. Great against waves, does nothing against a lone boss.",
+   "text_fr": "Une chance que ta balle saute sur un ennemi proche.",
+   "notes_fr": "Chaque saut fait un peu moins de dégâts. Au-delà de 100 %, elle peut sauter encore et plus loin. Top contre les vagues, inutile contre un boss seul."
   },
   {
    "key": "piercing",
    "category": "Spécial",
    "min_rarity": "Epic",
    "text": "A chance that your bullet goes through the enemy and hits the next one behind.",
-   "notes": "Each enemy behind takes a bit less damage. Over 100% it always goes through one, the rest is the chance for another. Stops at walls and the ground."
+   "notes": "Each enemy behind takes a bit less damage. Over 100% it always goes through one, the rest is the chance for another. Stops at walls and the ground.",
+   "text_fr": "Une chance que ta balle traverse l'ennemi et touche celui derrière.",
+   "notes_fr": "Chaque ennemi derrière prend un peu moins. Au-delà de 100 %, elle en traverse toujours un, le reste est la chance d'un autre. S'arrête aux murs et au sol."
   },
   {
    "key": "giant_slayer",
    "category": "Spécial",
    "min_rarity": "Epic",
    "text": "More damage against bosses and tanks.",
-   "notes": "Full effect on bosses and boss parts. Full effect on raid bosses too. Half effect on tanks and echoes."
+   "notes": "Full effect on bosses and boss parts. Full effect on raid bosses too. Half effect on tanks and echoes.",
+   "text_fr": "Plus de dégâts contre les boss et les tanks.",
+   "notes_fr": "Plein effet sur les boss, leurs parties et les boss de raid. Moitié d'effet sur les tanks et les échos."
   },
   {
    "key": "drop_chance",
    "category": "Butin",
    "min_rarity": "Legendary",
    "text": "Enemies drop items more often for you.",
-   "notes": "Works on every item drop, bosses too. Only for your own drops."
+   "notes": "Works on every item drop, bosses too. Only for your own drops.",
+   "text_fr": "Les ennemis lâchent plus souvent des items pour toi.",
+   "notes_fr": "Marche sur tous les drops d'items, boss compris. Seulement tes propres drops."
   },
   {
    "key": "gold_drop",
    "category": "Butin",
    "min_rarity": "Rare",
    "text": "Enemies drop more gold.",
-   "notes": "Only gold from enemies, not from selling or bounties."
+   "notes": "Only gold from enemies, not from selling or bounties.",
+   "text_fr": "Les ennemis lâchent plus d'or.",
+   "notes_fr": "Seulement l'or des ennemis, pas les ventes ni les primes."
   }
  ],
  "ranks": [
