@@ -1,0 +1,53 @@
+/* ZCD Analytics — atelier d'armurier de nuit.
+   Acier sombre, laiton pour les actions, couleurs de rareté du jeu pour les données. */
+:root {
+  --steel-0: #14171c;   /* fond */
+  --steel-1: #1b1f26;   /* surfaces */
+  --steel-2: #242a33;   /* surfaces relevées, champs */
+  --rule: #303744;      /* filets */
+  --text: #e9e6df;      /* blanc chaud */
+  --muted: #8f96a1;
+  --faint: #5d6470;
+  --brass: #c9a15a;     /* actions et chiffre clé */
+  --brass-ink: #1c1608;
+  --good: #63c38b;
+  --bad: #e2736b;
+
+  --r-common: #a7adb8; --r-uncommon: #8cc276; --r-rare: #6aa7e8; --r-epic: #b688ec; --r-legendary: #e7b54f;
+  --r-mythic: #e58a7b; --r-ancient: #2fcfbf; --r-celestial: #f1f1ee; --r-immortal: #ff8a2b; --r-supreme: #ff3f93;
+  --r-eternal: #46e07f; --r-divine: #f3d27c; --r-cosmic: #c46bff; --r-transcendant: #ff6b6b; --r-ethereal: #9fd3ff;
+
+  --f-body: "Barlow", system-ui, sans-serif;
+  --f-cond: "Barlow Semi Condensed", "Barlow", sans-serif;
+  --step--1: 0.8125rem; --step-0: 0.9375rem; --step-1: 1.125rem; --step-2: 1.5rem; --step-3: 2.25rem; --step-4: 3.75rem;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--steel-0); color: var(--text); }
+body { font: 400 var(--step-0)/1.45 var(--f-body); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--f-cond); font-weight: 600; margin: 0; letter-spacing: 0.005em; }
+h1 { font-size: var(--step-2); }
+h2 { font-size: var(--step-1); }
+.num { font-family: var(--f-cond); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+
+button { font: 500 var(--step-0) var(--f-body); color: var(--text); background: var(--steel-2); border: 1px solid var(--rule);
+  border-radius: 6px; padding: 0.45rem 0.9rem; cursor: pointer; }
+button:hover { border-color: #46505e; }
+button.primary { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); font-weight: 600; }
+button.primary:hover { background: #d6b06a; }
+button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+button.ghost:hover { color: var(--text); }
+button:disabled { opacity: 0.45; cursor: default; }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+input, select { font: 500 var(--step-0) var(--f-cond); color: var(--text); background: var(--steel-2); border: 1px solid var(--rule);
+  border-radius: 5px; padding: 0.4rem 0.6rem; min-width: 0; }
+input:focus, select:focus { border-color: var(--brass); outline: none; }
+input[type="number"] { font-variant-numeric: tabular-nums; }
+
+.panel { background: var(--steel-1); border: 1px solid var(--rule); border-radius: 10px; padding: 1.1rem 1.25rem; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

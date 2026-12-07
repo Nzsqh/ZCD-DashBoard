@@ -1,0 +1,1120 @@
+{
+ "forge_observations": [
+  {
+   "id": null,
+   "label": "Monde 2 (2 883 items)",
+   "luck": 574000.0,
+   "items": 2883,
+   "world": "Monde 2",
+   "pct": {
+    "Legendary": 0,
+    "Mythic": 0,
+    "Ancient": 42,
+    "Celestial": 41,
+    "Immortal": 16,
+    "Suprême": 0.43,
+    "Éternel": 0.02,
+    "Divin": null,
+    "Cosmic": null
+   },
+   "luck_mult": 2.0,
+   "source": "capture 7 déc. 2026 — bonus : 2x Chance (gamepass)"
+  },
+  {
+   "id": null,
+   "label": "Monde 4 (487 items)",
+   "luck": 587000.0,
+   "items": 487,
+   "world": "Monde 4",
+   "pct": {
+    "Legendary": 0,
+    "Mythic": 0,
+    "Ancient": 42,
+    "Celestial": 41,
+    "Immortal": 16,
+    "Suprême": 0.47,
+    "Éternel": 0.02,
+    "Divin": null,
+    "Cosmic": null
+   },
+   "luck_mult": 2.0,
+   "source": "capture 7 déc. 2026 — bonus : 2x Chance (gamepass)"
+  },
+  {
+   "id": null,
+   "label": "Monde 1 (27 344 items)",
+   "luck": 1000000.0,
+   "items": 27344,
+   "world": "Monde 1",
+   "pct": {
+    "Legendary": 0,
+    "Mythic": 0,
+    "Ancient": 30,
+    "Celestial": 45,
+    "Immortal": 22,
+    "Suprême": 1.9,
+    "Éternel": 0.04,
+    "Divin": null,
+    "Cosmic": null
+   },
+   "luck_mult": 2.0,
+   "source": "capture 7 déc. 2026 — bonus : 2x Chance (gamepass)"
+  },
+  {
+   "id": null,
+   "label": "Monde 3 (2 945 items)",
+   "luck": 3600000.0,
+   "items": 2945,
+   "world": "Monde 3",
+   "pct": {
+    "Mythic": 0,
+    "Ancient": 0,
+    "Celestial": 42,
+    "Immortal": 41,
+    "Suprême": 16,
+    "Éternel": 0.45,
+    "Divin": 0.02,
+    "Cosmic": null,
+    "Transcendant": null
+   },
+   "luck_mult": 2.0,
+   "source": "capture 7 déc. 2026 — bonus : 2x Chance (gamepass)"
+  },
+  {
+   "id": null,
+   "label": "Monde 5 (7 263 items)",
+   "luck": 306500000.0,
+   "items": 7263,
+   "world": "Monde 5",
+   "pct": {
+    "Immortal": 0,
+    "Suprême": 24,
+    "Éternel": 47,
+    "Divin": 25,
+    "Cosmic": 3.6,
+    "Transcendant": 0.09,
+    "Ethereal": 0.04
+   },
+   "luck_mult": 2.0,
+   "source": "capture 7 déc. 2026 — bonus : 2x Chance (gamepass)"
+  },
+  {
+   "id": null,
+   "label": "Monde 6 (2 851 items)",
+   "luck": 710900000.0,
+   "items": 2851,
+   "world": "Monde 6",
+   "pct": {
+    "Immortal": 0,
+    "Suprême": 0,
+    "Éternel": 44,
+    "Divin": 40,
+    "Cosmic": 15,
+    "Transcendant": 1.2,
+    "Ethereal": 0.14
+   },
+   "luck_mult": 2.0,
+   "source": "capture 7 déc. 2026 — bonus : 2x Chance (gamepass)"
+  },
+  {
+   "id": null,
+   "label": "Monde 7 (3 646 items)",
+   "luck": 881900000.0,
+   "items": 3646,
+   "world": "Monde 7",
+   "pct": {
+    "Immortal": 0,
+    "Suprême": 0,
+    "Éternel": 40,
+    "Divin": 41,
+    "Cosmic": 17,
+    "Transcendant": 2.0,
+    "Ethereal": 0.37
+   },
+   "luck_mult": 2.0,
+   "source": "capture 7 déc. 2026 — bonus : 2x Chance (gamepass)"
+  },
+  {
+   "id": null,
+   "label": "Monde 8 (786 items)",
+   "luck": 8433300000.0,
+   "items": 786,
+   "world": "Monde 8",
+   "pct": {
+    "Suprême": 0,
+    "Éternel": 0,
+    "Divin": 6.9,
+    "Cosmic": 45,
+    "Transcendant": 28,
+    "Ethereal": 20
+   },
+   "luck_mult": 2.0,
+   "source": "capture 7 déc. 2026 — bonus : 2x Chance (gamepass)"
+  },
+  {
+   "id": null,
+   "label": "Monde 8 + Monde 6 (3 637 items)",
+   "luck": 9144200000.0,
+   "items": 3637,
+   "world": null,
+   "pct": {
+    "Suprême": 0,
+    "Éternel": 0,
+    "Divin": 4.2,
+    "Cosmic": 45,
+    "Transcendant": 30,
+    "Ethereal": 21
+   },
+   "luck_mult": 2.0,
+   "source": "capture 7 déc. 2026 — bonus : 2x Chance (gamepass)"
+  }
+ ],
+ "mechanics": [
+  {
+   "key": "crit_damage_base",
+   "title": "Crit Damage = ×1,5 + somme/100",
+   "description": "« A normal crit deals ×1.5 damage » (codex). Cohérent avec les lignes 251,6 % + 283,1 % -> ×6,847 ≈ ×6,85.",
+   "status": "confirmee_officiellement",
+   "confidence": 1.0,
+   "source": "Codex en jeu (onglet Attachments)"
+  },
+  {
+   "key": "crit_chance_base",
+   "title": "Crit Chance de base 5 %",
+   "description": "« Every gun starts with a 5% crit chance » (codex).",
+   "status": "confirmee_officiellement",
+   "confidence": 1.0,
+   "source": "Codex en jeu (onglet Attachments)"
+  },
+  {
+   "key": "reload_speed_formula",
+   "title": "Reload Speed : temps = base / (1 + bonus)",
+   "description": "« +100% cuts the reload time in half » (codex).",
+   "status": "confirmee_officiellement",
+   "confidence": 1.0,
+   "source": "Codex en jeu (onglet Attachments)"
+  },
+  {
+   "key": "double_shot",
+   "title": "Double Shot = 1 + S projectiles en moyenne",
+   "description": "« Over 100% you always get one, the rest is the chance for another » ; « Costs no ammo » ; les fusils à pompe retirent toute la salve (codex).",
+   "status": "confirmee_officiellement",
+   "confidence": 1.0,
+   "source": "Codex en jeu (onglet Attachments)"
+  },
+  {
+   "key": "double_shot_ammo",
+   "title": "Projectiles supplémentaires et munitions",
+   "description": "Ne consomment pas de munitions (codex).",
+   "status": "confirmee_officiellement",
+   "confidence": 1.0,
+   "source": "Codex en jeu (onglet Attachments)"
+  },
+  {
+   "key": "giant_slayer",
+   "title": "Giant Slayer : boss plein effet, tanks moitié",
+   "description": "Plein effet sur les boss, parties de boss et boss de raid ; moitié sur les tanks et les échos (codex).",
+   "status": "confirmee_officiellement",
+   "confidence": 1.0,
+   "source": "Codex en jeu (onglet Attachments)"
+  },
+  {
+   "key": "bounce_piercing",
+   "title": "Bounce / Piercing",
+   "description": "Bounce : chaque rebond fait un peu moins de dégâts, au-delà de 100 % il peut rebondir encore ; inutile contre un boss seul. Piercing : au-delà de 100 % traverse toujours un ennemi + chance pour un autre ; s'arrête aux murs (codex).",
+   "status": "confirmee_officiellement",
+   "confidence": 1.0,
+   "source": "Codex en jeu (onglet Attachments)"
+  },
+  {
+   "key": "stat_min_rarity",
+   "title": "Rareté minimale des stats d'accessoires",
+   "description": "Common : Damage, Fire Rate, Magazine Size, Reload Speed, Accuracy. Uncommon : Move Speed, Crit Chance. Rare : Crit Damage, Double Shot, Bounce, Gold Drop. Epic : Piercing, Giant Slayer. Legendary : Drop Chance (codex).",
+   "status": "confirmee_officiellement",
+   "confidence": 1.0,
+   "source": "Codex en jeu (onglet Attachments)"
+  },
+  {
+   "key": "attachment_lines",
+   "title": "1 à 3 lignes par accessoire, rangs F à SSS",
+   "description": "« Chaque accessoire lance 1 à 3 de ces statistiques. Les raretés plus élevées les lancent plus fort » (codex). Rangs de F à SSS : plus le rang est élevé, plus le pourcentage de la ligne est fort (utilisateur).",
+   "status": "confirmee_officiellement",
+   "confidence": 0.9,
+   "source": "Codex en jeu (onglet Attachments)"
+  },
+  {
+   "key": "drop_gold_scope",
+   "title": "Drop Chance / Gold Drop : périmètre",
+   "description": "Drop Chance : tous les drops d'items, boss compris, seulement les tiens. Gold Drop : seulement l'or des ennemis, pas les ventes ni les bounties (codex).",
+   "status": "confirmee_officiellement",
+   "confidence": 1.0,
+   "source": "Codex en jeu (onglet Attachments)"
+  },
+  {
+   "key": "worlds",
+   "title": "7 mondes",
+   "description": "Le jeu compte 7 mondes ; chaque monde se débloque en terminant le précédent.",
+   "status": "observee_en_jeu",
+   "confidence": 0.8,
+   "source": "bloxidex.com (communautaire)"
+  },
+  {
+   "key": "difficulties",
+   "title": "Difficultés",
+   "description": "Normal, Hard, Nightmare + mode Endless.",
+   "status": "observee_en_jeu",
+   "confidence": 0.8,
+   "source": "bloxidex.com (communautaire)"
+  },
+  {
+   "key": "party",
+   "title": "Groupes",
+   "description": "Serveurs jusqu'à 16 joueurs, équipes jusqu'à 6 amis.",
+   "status": "observee_en_jeu",
+   "confidence": 0.6,
+   "source": "bloxidex.com (communautaire)"
+  },
+  {
+   "key": "stack_additive",
+   "title": "Cumul additif des bonus en %",
+   "description": "Bounce, Giant Slayer, Double Shot, Piercing, Drop Chance, Gold Drop : la valeur affichée = somme des lignes d'accessoires (base 0). 6/6 concordances sur l'ancienne config.",
+   "status": "estimee_statistiquement",
+   "confidence": 0.85,
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+  },
+  {
+   "key": "crit_cap",
+   "title": "Crit Chance plafonnée à 100 %, une seule ligne suffit",
+   "description": "Base 5 % : une ligne d'environ 95 % ou plus atteint déjà 100 %. Le jeu n'affiche jamais plus et l'excédent ne sert à rien : une deuxième ligne de Crit Chance est perdue, mieux vaut Crit Damage, Damage ou Giant Slayer à la place.",
+   "status": "observee_en_jeu",
+   "confidence": 0.9,
+   "source": "Constat du joueur en jeu (7 déc. 2026)"
+  },
+  {
+   "key": "damage_stack",
+   "title": "Cumul de Damage",
+   "description": "Hypothèse : base × (1 + somme des lignes). Base AK déduite ≈ 2 956.",
+   "status": "hypothese",
+   "confidence": 0.4,
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+  },
+  {
+   "key": "accuracy_stack",
+   "title": "Cumul d'Accuracy",
+   "description": "444 % + 378 % de lignes pour 82 affiché : relation inconnue.",
+   "status": "inconnue",
+   "confidence": 0.0,
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+  },
+  {
+   "key": "accuracy",
+   "title": "Effet d'Accuracy sur les tirs réussis",
+   "description": "Inconnu (ignoré par défaut contre un boss immobile).",
+   "status": "inconnue",
+   "confidence": 0.0,
+   "source": ""
+  },
+  {
+   "key": "rarity_order",
+   "title": "Ordre des raretés",
+   "description": "Raretés observées : Mythic, Ancient, Supreme, Eternal, Godly, Cosmic. Ordre non confirmé (coûts de reroll : Supreme 570 k < Eternal 1,6 M < Godly 4,6 M).",
+   "status": "hypothese",
+   "confidence": 0.4,
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+  },
+  {
+   "key": "rarity_ethereal",
+   "title": "Rareté Ethereal",
+   "description": "Observée sur le Pistol (7 déc. 2026), encadrement multicolore. Position dans la hiérarchie non confirmée (probablement au-dessus de Cosmic : à vérifier).",
+   "status": "observee_en_jeu",
+   "confidence": 0.9,
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+  },
+  {
+   "key": "forge_luck_additive",
+   "title": "Forge : la chance totale est la somme des items",
+   "description": "Monde 8 seul ×8 433,3 M + monde 6 seul ×710,9 M = ×9 144,2 M affiché pour le mélange (exact). Les taux affichés dépendent de cette chance totale.",
+   "status": "observee_en_jeu",
+   "confidence": 0.95,
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+  },
+  {
+   "key": "forge_rarity_order",
+   "title": "Ordre des raretés (forge)",
+   "description": "Common < Uncommon < Rare < … < Legendary < Mythic < Ancient < Celestial < Immortal < Suprême < Éternel < Divin < Cosmic < Transcendant < Ethereal (ordre d'affichage de la forge).",
+   "status": "observee_en_jeu",
+   "confidence": 0.9,
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+  },
+  {
+   "key": "forge_luck_per_world",
+   "title": "Valeur moyenne d'un item par monde",
+   "description": "Moyennes des sélections relevées : monde 1 ≈ 37, monde 2 ≈ 199, mondes 3-4 ≈ 1 200, monde 5 ≈ 42 k, mondes 6-7 ≈ 245 k, monde 8 ≈ 10,7 M. La valeur dépend aussi de la rareté de l'item (couleur du cadre).",
+   "status": "estimee_statistiquement",
+   "confidence": 0.7,
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+  },
+  {
+   "key": "forge_consumes",
+   "title": "Les items placés sont consommés",
+   "description": "Hypothèse utilisée pour optimiser la taille d'une forge.",
+   "status": "hypothese",
+   "confidence": 0.6,
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+  },
+  {
+   "key": "forge_weapon_pool",
+   "title": "Forge : arme tirée au hasard parmi 10",
+   "description": "Pistol, Deagle, SCAR, AK47, M16, P90, LMG, Barrett, Pumpgun, SPAS-12 existent dans toutes les raretés (codex en jeu). La forge donne l'une d'elles dans la rareté tirée. Répartition entre armes inconnue (équiprobable supposée : 1 chance sur 10).",
+   "status": "observee_en_jeu",
+   "confidence": 0.8,
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+  },
+  {
+   "key": "rarity_damage",
+   "title": "Rareté et dégâts",
+   "description": "« Les raretés plus élevées infligent plus de dégâts » (codex en jeu).",
+   "status": "confirmee_officiellement",
+   "confidence": 0.9,
+   "source": "Codex en jeu"
+  },
+  {
+   "key": "gamepass_luck",
+   "title": "2x Chance (gamepass)",
+   "description": "Double la chance en forge et dans les niveaux (d'après l'utilisateur). La « Chance ×N » de la forge est supposée l'inclure : sans ce gamepass, la chance serait environ deux fois plus faible (non vérifié).",
+   "status": "observee_en_jeu",
+   "confidence": 0.6,
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+  },
+  {
+   "key": "gamepasses",
+   "title": "Gamepasses x2",
+   "description": "2x Chutes, 2x Chance, 2x pièces, 2x Récompenses de niveau, 2x Raid Rewards (marques et cores des raids). Possédés par l'utilisateur au 7 déc. 2026.",
+   "status": "observee_en_jeu",
+   "confidence": 0.9,
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+  },
+  {
+   "key": "world_8",
+   "title": "Monde 8",
+   "description": "Signalé par l'utilisateur le 7 déc. 2026 (forge à partir de Divine).",
+   "status": "observee_en_jeu",
+   "confidence": 0.7,
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+  },
+  {
+   "key": "forge_by_world",
+   "title": "Taux de forge par monde",
+   "description": "Chaque monde a sa table de forge et une rareté minimale. Taux saisis dans l'onglet Forge ; tirage serveur imprévisible.",
+   "status": "observee_en_jeu",
+   "confidence": 0.7,
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+  },
+  {
+   "key": "reroll_vs_change",
+   "title": "Reroll vs Change",
+   "description": "Reroll coûte de l'or ; Change coûte une monnaie à icône bleue. Effets exacts inconnus.",
+   "status": "inconnue",
+   "confidence": 0.0,
+   "source": "Relevés utilisateur (captures, 4 déc. 2026)"
+  },
+  {
+   "key": "reroll_probas",
+   "title": "Probabilités de reroll",
+   "description": "Aucune donnée publique. Estimées à partir de tes propres rerolls.",
+   "status": "inconnue",
+   "confidence": 0.0,
+   "source": ""
+  },
+  {
+   "key": "tokens",
+   "title": "Stat Tokens / Removal Tokens",
+   "description": "Mentionnés par le wiki, effets non documentés.",
+   "status": "hypothese",
+   "confidence": 0.3,
+   "source": "zombiecastledefense-wiki.wiki (communautaire, non officiel)"
+  },
+  {
+   "key": "gold_farm",
+   "title": "Farm d'or",
+   "description": "Le wiki conseille le plus haut niveau réussi de façon régulière. À vérifier avec tes runs.",
+   "status": "hypothese",
+   "confidence": 0.3,
+   "source": "zombiecastledefense-wiki.wiki (communautaire, non officiel)"
+  },
+  {
+   "key": "christmas",
+   "title": "Événement de Noël",
+   "description": "Affiché sur la page officielle au 7 décembre 2026.",
+   "status": "observee_en_jeu",
+   "confidence": 0.9,
+   "source": "Page Roblox officielle du jeu"
+  }
+ ],
+ "weapons": [
+  {
+   "name": "Pistol",
+   "class": "Pistolet",
+   "bars": {
+    "Damage": 2,
+    "Fire Rate": 4,
+    "Magazine Size": 2,
+    "Reload Speed": 5,
+    "Accuracy": 4
+   },
+   "description": "Ton pistolet de départ fidèle. Le rechargement le plus rapide de tous."
+  },
+  {
+   "name": "Deagle",
+   "class": "Pistolet",
+   "bars": {
+    "Damage": 5,
+    "Fire Rate": 2,
+    "Magazine Size": 1,
+    "Reload Speed": 4,
+    "Accuracy": 4
+   },
+   "description": "A heavy pistol. Few shots, but every one hits hard."
+  },
+  {
+   "name": "SCAR",
+   "class": "Assault Rifle",
+   "bars": {
+    "Damage": 1,
+    "Fire Rate": 4,
+    "Magazine Size": 4,
+    "Reload Speed": 4,
+    "Accuracy": 4
+   },
+   "description": "An all-round rifle with full auto fire."
+  },
+  {
+   "name": "AK47",
+   "class": "Assault Rifle",
+   "bars": {
+    "Damage": 1,
+    "Fire Rate": 4,
+    "Magazine Size": 4,
+    "Reload Speed": 4,
+    "Accuracy": 4
+   },
+   "description": "A classic rifle with full auto fire. Just as strong as the SCAR and M16."
+  },
+  {
+   "name": "M16",
+   "class": "Assault Rifle",
+   "bars": {
+    "Damage": 1,
+    "Fire Rate": 4,
+    "Magazine Size": 4,
+    "Reload Speed": 4,
+    "Accuracy": 4
+   },
+   "description": "A clean rifle with full auto fire. Just as strong as the SCAR and AK47."
+  },
+  {
+   "name": "P90",
+   "class": "SMG",
+   "bars": {
+    "Damage": 1,
+    "Fire Rate": 5,
+    "Magazine Size": 4,
+    "Reload Speed": 3,
+    "Accuracy": 4
+   },
+   "description": "The highest fire rate. Small hits, but lots of them."
+  },
+  {
+   "name": "LMG",
+   "class": "Machine Gun",
+   "bars": {
+    "Damage": 2,
+    "Fire Rate": 4,
+    "Magazine Size": 5,
+    "Reload Speed": 1,
+    "Accuracy": 4
+   },
+   "description": "A huge magazine for big waves. Reloading takes a while."
+  },
+  {
+   "name": "Barrett",
+   "class": "Sniper",
+   "bars": {
+    "Damage": 5,
+    "Fire Rate": 1,
+    "Magazine Size": 1,
+    "Reload Speed": 2,
+    "Accuracy": 5
+   },
+   "description": "Pinpoint aim and massive hits. Slow between shots."
+  },
+  {
+   "name": "Pumpgun",
+   "class": "Shotgun",
+   "bars": {
+    "Damage": 5,
+    "Fire Rate": 1,
+    "Magazine Size": 1,
+    "Reload Speed": 2,
+    "Accuracy": 1
+   },
+   "description": "Fires a wide blast of pellets. Brutal up close."
+  },
+  {
+   "name": "SPAS-12",
+   "class": "Shotgun",
+   "bars": {
+    "Damage": 4,
+    "Fire Rate": 3,
+    "Magazine Size": 2,
+    "Reload Speed": 2,
+    "Accuracy": 2
+   },
+   "description": "A faster shotgun. Smaller blasts, but more of them."
+  }
+ ],
+ "attachment_stats": [
+  {
+   "key": "damage",
+   "category": "Les bases",
+   "min_rarity": "Common",
+   "text": "Every bullet hits harder.",
+   "notes": "Works on every hit, bounces and piercing shots too. The safe choice that always helps."
+  },
+  {
+   "key": "fire_rate",
+   "category": "Les bases",
+   "min_rarity": "Common",
+   "text": "You shoot faster.",
+   "notes": "Your magazine empties faster too. Pairs well with Magazine Size."
+  },
+  {
+   "key": "magazine_size",
+   "category": "Les bases",
+   "min_rarity": "Common",
+   "text": "More bullets before you have to reload.",
+   "notes": "Fewer reload breaks in long waves."
+  },
+  {
+   "key": "reload_speed",
+   "category": "Les bases",
+   "min_rarity": "Common",
+   "text": "You reload faster.",
+   "notes": "+100% cuts the reload time in half."
+  },
+  {
+   "key": "accuracy",
+   "category": "Les bases",
+   "min_rarity": "Common",
+   "text": "",
+   "notes": ""
+  },
+  {
+   "key": "move_speed",
+   "category": "Les bases",
+   "min_rarity": "Uncommon",
+   "text": "You run faster while you hold this gun.",
+   "notes": "Only in a round, not in the lobby. Helps you dodge attacks."
+  },
+  {
+   "key": "crit_chance",
+   "category": "Spécial",
+   "min_rarity": "Uncommon",
+   "text": "A higher chance that a hit is a critical hit.",
+   "notes": "Every gun starts with a 5% crit chance. Strongest together with Crit Damage."
+  },
+  {
+   "key": "crit_damage",
+   "category": "Spécial",
+   "min_rarity": "Rare",
+   "text": "Critical hits deal even more damage.",
+   "notes": "A normal crit deals ×1.5 damage. Strongest together with Crit Chance."
+  },
+  {
+   "key": "double_shot",
+   "category": "Spécial",
+   "min_rarity": "Rare",
+   "text": "A chance to fire a free extra bullet.",
+   "notes": "Costs no ammo. Over 100% you always get one, the rest is the chance for another. Shotguns fire the whole blast again."
+  },
+  {
+   "key": "bounce",
+   "category": "Spécial",
+   "min_rarity": "Rare",
+   "text": "A chance that your bullet jumps to a nearby enemy.",
+   "notes": "Each jump deals a bit less damage. Over 100% it can jump again and reaches further. Great against waves, does nothing against a lone boss."
+  },
+  {
+   "key": "piercing",
+   "category": "Spécial",
+   "min_rarity": "Epic",
+   "text": "A chance that your bullet goes through the enemy and hits the next one behind.",
+   "notes": "Each enemy behind takes a bit less damage. Over 100% it always goes through one, the rest is the chance for another. Stops at walls and the ground."
+  },
+  {
+   "key": "giant_slayer",
+   "category": "Spécial",
+   "min_rarity": "Epic",
+   "text": "More damage against bosses and tanks.",
+   "notes": "Full effect on bosses and boss parts. Full effect on raid bosses too. Half effect on tanks and echoes."
+  },
+  {
+   "key": "drop_chance",
+   "category": "Butin",
+   "min_rarity": "Legendary",
+   "text": "Enemies drop items more often for you.",
+   "notes": "Works on every item drop, bosses too. Only for your own drops."
+  },
+  {
+   "key": "gold_drop",
+   "category": "Butin",
+   "min_rarity": "Rare",
+   "text": "Enemies drop more gold.",
+   "notes": "Only gold from enemies, not from selling or bounties."
+  }
+ ],
+ "ranks": [
+  "F",
+  "E",
+  "D",
+  "C",
+  "B",
+  "A",
+  "S",
+  "SS",
+  "SSS"
+ ],
+ "boosts": [
+  {
+   "key": "x2_drops",
+   "name": "2x Chutes",
+   "effect": "Double les drops d'items des mobs",
+   "multiplier": 2.0,
+   "applies_to": [
+    "drops",
+    "items"
+   ]
+  },
+  {
+   "key": "x2_luck",
+   "name": "2x Chance",
+   "effect": "Double la chance (forge et niveaux)",
+   "multiplier": 2.0,
+   "applies_to": [
+    "luck",
+    "forge"
+   ]
+  },
+  {
+   "key": "x2_coins",
+   "name": "2x pièces",
+   "effect": "Double l'or gagné",
+   "multiplier": 2.0,
+   "applies_to": [
+    "gold"
+   ]
+  },
+  {
+   "key": "x2_level",
+   "name": "2x Récompenses de niveau",
+   "effect": "Double les récompenses de niveau",
+   "multiplier": 2.0,
+   "applies_to": [
+    "level_rewards"
+   ]
+  },
+  {
+   "key": "x2_raid",
+   "name": "2x Raid Rewards",
+   "effect": "Double les marques et cores des raids",
+   "multiplier": 2.0,
+   "applies_to": [
+    "raid"
+   ]
+  }
+ ],
+ "examples": {
+  "snapshots": [
+   {
+    "id": null,
+    "name": "Frostbite AK47",
+    "label": "AK47 — ancienne config (farm/hybride)",
+    "rarity": "Cosmic",
+    "owner": "moi",
+    "taken_at": "2026-12-01",
+    "score": null,
+    "values": {
+     "damage": 16659,
+     "fire_rate": 858,
+     "magazine": 30,
+     "reload": 0.16,
+     "accuracy": 82,
+     "crit_chance": 100,
+     "crit_damage": 6.85,
+     "double_shot": 232,
+     "bounce": 690,
+     "piercing": 138,
+     "giant_slayer": 534,
+     "drop_chance": 74,
+     "gold_drop": 243
+    },
+    "absent": []
+   },
+   {
+    "id": null,
+    "name": "Frostbite AK47",
+    "label": "AK47 — intermédiaire full DPS",
+    "rarity": "Cosmic",
+    "owner": "moi",
+    "taken_at": "2026-12-03",
+    "score": null,
+    "values": {
+     "damage": 31496,
+     "fire_rate": 3398,
+     "magazine": 252,
+     "reload": 0.16,
+     "accuracy": 82,
+     "crit_chance": 100,
+     "crit_damage": 9.77,
+     "double_shot": 365,
+     "giant_slayer": 534
+    },
+    "absent": [
+     "bounce",
+     "drop_chance",
+     "gold_drop",
+     "piercing"
+    ]
+   },
+   {
+    "id": null,
+    "name": "Frostbite AK47",
+    "label": "AK47 — actuelle (4 déc. 2026)",
+    "rarity": "Cosmic",
+    "owner": "moi",
+    "taken_at": "2026-12-04",
+    "score": 271183,
+    "values": {
+     "damage": 47245,
+     "fire_rate": 3398,
+     "magazine": 252,
+     "reload": 0.16,
+     "accuracy": 82,
+     "crit_chance": 100,
+     "crit_damage": 9.77,
+     "double_shot": 365,
+     "giant_slayer": 534
+    },
+    "absent": [
+     "bounce",
+     "drop_chance",
+     "gold_drop",
+     "piercing"
+    ]
+   },
+   {
+    "id": null,
+    "name": "Arme de l'ami",
+    "label": "Ami",
+    "rarity": null,
+    "owner": "ami",
+    "taken_at": "2026-12-04",
+    "score": null,
+    "values": {
+     "damage": 18934,
+     "fire_rate": 5339,
+     "magazine": 239,
+     "reload": 2.0,
+     "accuracy": 64,
+     "crit_chance": 84,
+     "crit_damage": 13.76,
+     "double_shot": 378,
+     "giant_slayer": 506,
+     "drop_chance": 245
+    },
+    "absent": [
+     "bounce",
+     "gold_drop",
+     "piercing"
+    ]
+   },
+   {
+    "id": null,
+    "name": "Gift Wrap Barrett",
+    "label": "Joueur avancé — Gift Wrap Barrett",
+    "rarity": "Cosmic",
+    "owner": "joueur avancé",
+    "taken_at": "2026-12-04",
+    "score": 1377876,
+    "values": {
+     "damage": 2169398,
+     "fire_rate": 750,
+     "magazine": 51,
+     "reload": 0.27,
+     "accuracy": 87,
+     "crit_chance": 100,
+     "crit_damage": 13.78,
+     "piercing": 113,
+     "giant_slayer": 745
+    },
+    "absent": [
+     "bounce",
+     "double_shot",
+     "drop_chance",
+     "gold_drop"
+    ]
+   },
+   {
+    "id": null,
+    "name": "Pistol",
+    "label": "Pistol Ethereal — actuel (7 déc. 2026)",
+    "rarity": "Ethereal",
+    "owner": "moi",
+    "taken_at": "2026-12-07T17:26:00",
+    "score": 1065224,
+    "values": {
+     "damage": 225589,
+     "fire_rate": 4338,
+     "magazine": 103,
+     "reload": 0.61,
+     "accuracy": 87,
+     "crit_chance": 100,
+     "crit_damage": 10.78,
+     "double_shot": 256,
+     "bounce": 198,
+     "giant_slayer": 412,
+     "drop_chance": 90
+    },
+    "absent": [
+     "gold_drop",
+     "move_speed",
+     "piercing"
+    ]
+   }
+  ],
+  "attachments": [
+   {
+    "slot": "Stock",
+    "name": "Stock",
+    "rarity": "Eternal",
+    "lines": [
+     {
+      "stat": "reload_speed",
+      "value": 355.2,
+      "rank": "S"
+     },
+     {
+      "stat": "giant_slayer",
+      "value": 303.7,
+      "rank": "SS"
+     },
+     {
+      "stat": "crit_chance",
+      "value": 93.2,
+      "rank": "SS"
+     }
+    ],
+    "reroll_cost": 1600000,
+    "historical": true
+   },
+   {
+    "slot": "Rear Grip",
+    "name": "Rear Grip",
+    "rarity": "Eternal",
+    "lines": [
+     {
+      "stat": "bounce",
+      "value": 185,
+      "rank": "SSS"
+     },
+     {
+      "stat": "gold_drop",
+      "value": 243.1,
+      "rank": "SS"
+     },
+     {
+      "stat": "double_shot",
+      "value": 118.4,
+      "rank": "S"
+     }
+    ],
+    "reroll_cost": 1600000,
+    "historical": true
+   },
+   {
+    "slot": "Magazine",
+    "name": "Magazine",
+    "rarity": "Eternal",
+    "lines": [
+     {
+      "stat": "bounce",
+      "value": 166.5,
+      "rank": "SS"
+     },
+     {
+      "stat": "crit_damage",
+      "value": 251.6,
+      "rank": "S"
+     },
+     {
+      "stat": "accuracy",
+      "value": 444,
+      "rank": "S"
+     }
+    ],
+    "reroll_cost": 1600000,
+    "historical": true
+   },
+   {
+    "slot": "Foregrip",
+    "name": "Foregrip",
+    "rarity": "Godly",
+    "lines": [
+     {
+      "stat": "crit_chance",
+      "value": 96.3,
+      "rank": "S"
+     },
+     {
+      "stat": "piercing",
+      "value": 137.6,
+      "rank": "S"
+     },
+     {
+      "stat": "bounce",
+      "value": 172,
+      "rank": "S"
+     }
+    ],
+    "reroll_cost": 4600000,
+    "historical": true
+   },
+   {
+    "slot": "Laser",
+    "name": "Laser",
+    "rarity": "Supreme",
+    "lines": [
+     {
+      "stat": "giant_slayer",
+      "value": 229.8,
+      "rank": "S"
+     },
+     {
+      "stat": "drop_chance",
+      "value": 36.9,
+      "rank": "SS"
+     },
+     {
+      "stat": "accuracy",
+      "value": 378,
+      "rank": "S"
+     }
+    ],
+    "reroll_cost": 570000,
+    "historical": true
+   },
+   {
+    "slot": "Silencer",
+    "name": "Silencer",
+    "rarity": "Supreme",
+    "lines": [
+     {
+      "stat": "double_shot",
+      "value": 113.4,
+      "rank": "SS"
+     },
+     {
+      "stat": "drop_chance",
+      "value": 36.9,
+      "rank": "SS"
+     },
+     {
+      "stat": "damage",
+      "value": 226.8,
+      "rank": "SS"
+     }
+    ],
+    "reroll_cost": 570000,
+    "historical": true
+   },
+   {
+    "slot": "Sniper Sight",
+    "name": "Sniper Sight",
+    "rarity": "Eternal",
+    "lines": [
+     {
+      "stat": "damage",
+      "value": 236.8,
+      "rank": "S"
+     },
+     {
+      "stat": "crit_damage",
+      "value": 283.1,
+      "rank": "SS"
+     },
+     {
+      "stat": "bounce",
+      "value": 166.5,
+      "rank": "SS"
+     }
+    ],
+    "reroll_cost": 1600000,
+    "historical": true
+   }
+  ]
+ },
+ "community": [
+  {
+   "id": null,
+   "name": "Frostbite Barrett",
+   "label": "Frostbite Barrett (Discord)",
+   "rarity": "Ethereal",
+   "owner": "Discord",
+   "taken_at": "2026-12-07T22:47:00",
+   "score": 5161000,
+   "values": {
+    "damage": 14182418,
+    "fire_rate": 1416,
+    "magazine": 43,
+    "reload": 0.32,
+    "accuracy": 87,
+    "crit_chance": 100,
+    "crit_damage": 23.26,
+    "double_shot": 256,
+    "bounce": 320,
+    "giant_slayer": 1751
+   },
+   "absent": [
+    "piercing",
+    "drop_chance",
+    "gold_drop"
+   ]
+  },
+  {
+   "id": null,
+   "name": "Galaxy Deagle",
+   "label": "Galaxy Deagle (Discord)",
+   "rarity": "Ethereal",
+   "owner": "Discord",
+   "taken_at": "2026-12-07T22:47:00",
+   "score": 5161000,
+   "values": {
+    "damage": 6369372,
+    "fire_rate": 4427,
+    "magazine": 61,
+    "reload": 0.16,
+    "accuracy": 45,
+    "crit_chance": 100,
+    "crit_damage": 23.26,
+    "double_shot": 768,
+    "giant_slayer": 1751
+   },
+   "absent": [
+    "bounce",
+    "piercing",
+    "drop_chance",
+    "gold_drop"
+   ]
+  }
+ ]
+}

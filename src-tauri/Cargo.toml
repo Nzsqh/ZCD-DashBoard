@@ -1,0 +1,17 @@
+[package]
+name = "zcd-desktop"
+version.workspace = true
+edition.workspace = true
+description = "ZCD Analytics — assistant passif pour Zombie Castle Defense"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+zcd-core = { path = "../core" }
+tauri = { version = "2", features = [] }
+serde_json.workspace = true
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

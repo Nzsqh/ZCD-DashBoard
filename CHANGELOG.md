@@ -1,0 +1,22 @@
+# Changelog
+
+## [1.0.0-alpha.1] - 2026-12-07
+
+Rewritten from scratch: Rust engine, Tauri desktop app, new interface.
+
+### Added
+- Boss DPS, normal DPS and firing time from your weapon's stats, plus the stats that pay off most.
+- Goal calculator: the value one stat needs to reach a target DPS.
+- Build comparison, with the gap split factor by factor.
+- Forge: total luck from your items per world, estimated rates per rarity, luck needed for a target, best forge size.
+- Farm: start/stop timer, runs, best zones ranked by gold per hour.
+- Codex: weapons, attachment stats and every known game rule with its status (confirmed, observed, estimated, hypothesis).
+- Gamepasses (2x Luck, 2x Drops, 2x Coins, 2x Level, 2x Raid), English and French interface.
+- Two community builds from Discord to compare with: Frostbite Barrett and Galaxy Deagle (Ethereal).
+- Data from the previous Python version is imported on first launch.
+
+### Changed
+- Crit Chance is capped at 100 %, confirmed in game: one attachment line of about 95 % is enough, a second one is wasted.
+
+### Not yet
+- Reading the game screen (gold, wave) and the attachment reroll advisor are coming in a later version.
