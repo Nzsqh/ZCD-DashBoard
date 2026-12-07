@@ -5,8 +5,9 @@
   import { t } from "../lib/i18n.svelte";
   import { big, pct, signed, parseGame, seconds, ratio } from "../lib/format.svelte";
   import Info from "../lib/Info.svelte";
-  import { configured, publish, splitName, type Role } from "../lib/community";
-  import { parseRarity } from "../lib/rarity";
+  import { configured, publish, splitName, WEAPONS, type Role } from "../lib/community";
+  import { parseRarity, RARITIES, rarityColor, rarityName } from "../lib/rarity";
+  import { lang } from "../lib/i18n.svelte";
 
   const FIELDS = [
     ["damage", "Damage", ""], ["fire_rate", "Fire Rate", "/min"], ["magazine", "Magazine", ""], ["reload", "Reload", "s"],
@@ -62,14 +63,23 @@
   let role: Role = $state("boss");
   let note = $state("");
   let pubMsg = $state(""), pubErr = $state("");
+  let pubWeapon = $state<string>("Pistol");
+  let pubSkin = $state("");
+  let pubRarity = $state(RARITIES.length - 1);
+  function openPublish() {
+    pubOpen = !pubOpen;
+    if (!pubOpen) return;
+    const s = splitName(name);
+    pubWeapon = s.weapon ?? pubWeapon;
+    pubSkin = s.skin ?? "";
+    const r = parseRarity(rarity);
+    if (r) pubRarity = RARITIES.indexOf(r);
+  }
+  const pubRar = $derived(RARITIES[pubRarity]);
   async function doPublish() {
     pubErr = "";
-    const { weapon, skin } = splitName(name);
-    if (!weapon) { pubErr = t("c_need_weapon"); return; }
-    const rar = parseRarity(rarity);
-    if (!rar) { pubErr = t("c_need_rarity"); return; }
     try {
-      await publish({ player: player.trim(), weapon, skin, rarity: rar, role, stats: snapshot().values, note: note.trim() || null });
+      await publish({ player: player.trim(), weapon: pubWeapon, skin: pubSkin.trim() || null, rarity: pubRar, role, stats: snapshot().values, note: note.trim() || null });
       pubMsg = t("c_published"); pubOpen = false; note = "";
       setTimeout(() => (pubMsg = ""), 3000);
     } catch (e: any) { pubErr = String(e.message ?? e); }
@@ -111,7 +121,7 @@
     </div>
     <div class="actions">
       <button class="primary" onclick={save}>{t("save_as")}</button>
-      {#if configured}<button onclick={() => (pubOpen = !pubOpen)} aria-expanded={pubOpen}>{t("c_publish")}</button>{/if}
+      {#if configured}<button onclick={openPublish} aria-expanded={pubOpen}>{t("c_publish")}</button>{/if}
       {#if savedMsg}<span class="ok">{savedMsg}</span>{/if}
       {#if pubMsg}<span class="ok">{pubMsg}</span>{/if}
     </div>
@@ -119,6 +129,17 @@
       <div class="pub">
         <h2>{t("c_publish_title")}</h2>
         <label><span>{t("c_player")}</span><input bind:value={player} maxlength="24" /></label>
+        <label><span>{t("c_weapon")}</span>
+          <span class="two">
+            <select bind:value={pubWeapon}>{#each WEAPONS as w}<option>{w}</option>{/each}</select>
+            <input bind:value={pubSkin} maxlength="32" placeholder={t("c_skin")} aria-label={t("c_skin")} />
+          </span></label>
+        <label><span>{t("w_rarity")}</span>
+          <span class="rarity">
+            <span class="chip" style="--rc: {rarityColor(pubRar)}">{rarityName(pubRar, lang.code)}</span>
+            <input type="range" min="0" max={RARITIES.length - 1} step="1" bind:value={pubRarity}
+              style="--rc: {rarityColor(pubRar)}" aria-valuetext={rarityName(pubRar, lang.code)} />
+          </span></label>
         <label><span>{t("c_role")}</span>
           <select bind:value={role}>
             <option value="boss">{t("c_role_boss")}</option><option value="farm">{t("c_role_farm")}</option><option value="hybrid">{t("c_role_hybrid")}</option>
@@ -207,6 +228,17 @@
   .pub label { grid-template-columns: 6rem 1fr; }
   .pub input, .pub select { width: 100%; }
   .small { font-size: var(--step--1); margin: 0.2rem 0 0; }
+  .two { display: grid; grid-template-columns: 7rem 1fr; gap: 0.5rem; }
+  .rarity { display: grid; gap: 0.7rem; justify-items: start; padding-top: 0.2rem; }
+  .rarity input[type="range"] { appearance: none; width: 100%; min-width: 0; height: 6px; border-radius: 3px; padding: 0; border: 0;
+    background: linear-gradient(90deg, var(--r-common), var(--r-uncommon), var(--r-rare), var(--r-epic), var(--r-legendary), var(--r-mythic),
+      var(--r-ancient), var(--r-celestial), var(--r-immortal), var(--r-supreme), var(--r-eternal), var(--r-divine), var(--r-cosmic),
+      var(--r-transcendent), var(--r-ethereal)); }
+  .rarity input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--rc); border: 2px solid var(--text); cursor: pointer; }
+  .rarity input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--rc); border: 2px solid var(--steel-0); }
+  .chip { position: relative; padding: 0.25rem 0.6rem 0.25rem 1.3rem; border: 1px solid var(--rule); border-radius: 5px; font-weight: 600; }
+  .chip::before { content: ""; position: absolute; left: 0.5rem; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 2px; background: var(--rc); }
   .headline { display: flex; align-items: baseline; gap: 0.9rem; flex-wrap: wrap; }
   .value { font-size: clamp(2.6rem, 5vw, 4.2rem); font-weight: 700; line-height: 1; }
   .delta { font-size: var(--step-1); color: var(--bad); }

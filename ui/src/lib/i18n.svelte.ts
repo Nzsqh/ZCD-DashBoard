@@ -45,8 +45,7 @@ const EN = {
   c_compare: "Compare", c_report: "Report", c_reported: "Reported", c_delete: "Delete", c_mine: "yours", c_empty: "No build matches.",
   c_publish: "Publish", c_publish_title: "Publish this build", c_player: "Player name", c_role: "Used for", c_note: "Note",
   c_public: "Visible to every player. You can delete it from this computer.", c_published: "Published",
-  c_need_weapon: "The name must end with a game weapon (e.g. Frostbite Barrett).", c_need_rarity: "Unknown rarity.",
-  w_name: "Weapon name", w_rarity: "Rarity", c_close: "Close", c_err_stats: "One of the stats is out of range.", c_err_rate: "Too many builds published from this connection. Try again in an hour.",
+  c_weapon: "Weapon", c_skin: "Skin (optional)", w_name: "Weapon name", w_rarity: "Rarity", c_close: "Close", c_err_stats: "One of the stats is out of range.", c_err_rate: "Too many builds published from this connection. Try again in an hour.",
   c_err_limit: "This computer has reached 30 published builds. Delete one first.", c_err_generic: "The database refused this build.",
   victory: "Victory", yes: "yes", no: "no", floor: "Worst case", success: "Success", runs: "Runs", recent: "Latest runs", with_luck: "2x Luck included",
 };
@@ -95,8 +94,7 @@ const FR: Record<Key, string> = {
   c_compare: "Comparer", c_report: "Signaler", c_reported: "Signalé", c_delete: "Supprimer", c_mine: "à toi", c_empty: "Aucun build ne correspond.",
   c_publish: "Publier", c_publish_title: "Publier ce build", c_player: "Pseudo", c_role: "Usage", c_note: "Note",
   c_public: "Visible par tous les joueurs. Tu pourras le supprimer depuis cet ordinateur.", c_published: "Publié",
-  c_need_weapon: "Le nom doit finir par une arme du jeu (ex. Frostbite Barrett).", c_need_rarity: "Rareté inconnue.",
-  w_name: "Nom de l'arme", w_rarity: "Rareté", c_close: "Fermer", c_err_stats: "Une des stats est hors limites.", c_err_rate: "Trop de builds publiés depuis cette connexion. Réessaie dans une heure.",
+  c_weapon: "Arme", c_skin: "Skin (facultatif)", w_name: "Nom de l'arme", w_rarity: "Rareté", c_close: "Fermer", c_err_stats: "Une des stats est hors limites.", c_err_rate: "Trop de builds publiés depuis cette connexion. Réessaie dans une heure.",
   c_err_limit: "Cet ordinateur a déjà publié 30 builds. Supprimes-en un d'abord.", c_err_generic: "La base a refusé ce build.",
   victory: "Victoire", yes: "oui", no: "non", floor: "Au pire", success: "Réussite", runs: "Runs", recent: "Derniers runs", with_luck: "2x Chance compris",
 };
