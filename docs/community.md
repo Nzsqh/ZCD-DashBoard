@@ -8,7 +8,7 @@ The **Players** page lists builds published by players, with their boss DPS calc
 
 1. Create a free account and a new project on [supabase.com](https://supabase.com). Any region; keep the database password for yourself.
 2. In the project, open **SQL Editor → New query**, paste the whole of [`supabase/schema.sql`](../supabase/schema.sql) and click **Run**. Running it again later is safe.
-3. Open **Project Settings → API** and copy the **Project URL** and the **anon public** key.
+3. Open **Project Settings → API** and copy the **Project URL** and the **publishable** key (`sb_publishable_…`, or the older **anon public** key).
 4. Paste them into [`ui/src/lib/community.config.ts`](../ui/src/lib/community.config.ts), commit, and build the app again.
 
 The anon key is meant to be public. It can't touch the table directly: it can only read the public list and call three functions (publish, delete your own build, report).
@@ -37,7 +37,7 @@ La page **Joueurs** liste les builds publiés par les joueurs. Leur DPS boss est
 
 1. Crée un compte gratuit et un nouveau projet sur [supabase.com](https://supabase.com). N'importe quelle région ; garde le mot de passe de la base pour toi.
 2. Dans le projet, ouvre **SQL Editor → New query**, colle tout le fichier [`supabase/schema.sql`](../supabase/schema.sql) et clique sur **Run**. Le relancer plus tard ne casse rien.
-3. Ouvre **Project Settings → API** et copie la **Project URL** et la clé **anon public**.
+3. Ouvre **Project Settings → API** et copie la **Project URL** et la clé **publishable** (`sb_publishable_…`, ou l'ancienne clé **anon public**).
 4. Colle-les dans [`ui/src/lib/community.config.ts`](../ui/src/lib/community.config.ts), commit, puis reconstruis l'appli.
 
 La clé anon est faite pour être publique. Elle ne peut pas toucher la table directement : seulement lire la liste publique et appeler trois fonctions (publier, supprimer son propre build, signaler).

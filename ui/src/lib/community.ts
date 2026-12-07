@@ -16,7 +16,8 @@ export const configured = Boolean(url && key);
 async function rest(path: string, body?: unknown): Promise<any> {
   const r = await fetch(`${url.replace(/\/$/, "")}/rest/v1/${path}`, {
     method: body === undefined ? "GET" : "POST",
-    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    // Les nouvelles clés « sb_publishable_… » vont seulement dans apikey ; les anciennes clés anon (JWT) aussi en Bearer.
+    headers: { apikey: key, ...(key.startsWith("sb_") ? {} : { Authorization: `Bearer ${key}` }), "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await r.text();
