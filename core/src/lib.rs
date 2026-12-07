@@ -1,7 +1,5 @@
-//! ZCD Analytics — moteur de calcul (aucune interface).
-//!
-//! Tout est théorique et configurable : rien n'est présenté comme une formule officielle
-//! sauf ce que confirme le codex du jeu.
+//! Calculation engine for ZCD Analytics: weapon DPS, attachment stacking, forge odds, farm stats and storage.
+pub mod names;
 pub mod numbers;
 pub mod stats;
 pub mod dps;

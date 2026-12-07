@@ -2,7 +2,7 @@
 name = "zcd-desktop"
 version.workspace = true
 edition.workspace = true
-description = "ZCD Analytics — assistant passif pour Zombie Castle Defense"
+description = "Desktop app for ZCD Analytics"
 publish = false
 
 [build-dependencies]

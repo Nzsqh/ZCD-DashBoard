@@ -1,4 +1,4 @@
-// Accès au moteur : dans l'application, via Tauri ; dans un navigateur (développement), via le serveur local.
+// Calls the engine: through Tauri in the desktop app, through the dev server in a browser.
 type Json = any;
 
 export async function call<T = Json>(cmd: string, args: Json = {}): Promise<T> {

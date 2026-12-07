@@ -8,9 +8,8 @@
   let tab = $state<"weapons" | "stats" | "knowledge">("weapons");
   onMount(async () => (k = await call("knowledge")));
 
-  const STATUS: Record<string, [string, string]> = {
-    confirmee_officiellement: ["confirmed", "var(--good)"], observee_en_jeu: ["observed", "#7fb2d9"],
-    estimee_statistiquement: ["estimated", "var(--brass)"], hypothese: ["hypothesis", "#d9a05b"], inconnue: ["unknown", "var(--faint)"],
+  const STATUS_COLOR: Record<string, string> = {
+    confirmed: "var(--good)", observed: "#7fb2d9", estimated: "var(--brass)", hypothesis: "#d9a05b", unknown: "var(--faint)",
   };
   const fr = $derived(lang.code === "fr");
   const BARS = ["Damage", "Fire Rate", "Magazine Size", "Reload Speed", "Accuracy"];
@@ -50,10 +49,10 @@
 {:else if k}
   <ul class="know">
     {#each k.mechanics as m}
-      {@const st = STATUS[m.status] ?? STATUS.inconnue}
+      {@const color = STATUS_COLOR[m.status] ?? STATUS_COLOR.unknown}
       <li>
-        <span class="st" style="color: {st[1]}"><i style="background: {st[1]}"></i>{t(st[0] as any)}</span>
-        <div><strong>{fr ? m.title : m.title_en ?? m.title}</strong><p class="muted">{fr ? m.description : m.description_en ?? m.description}</p></div>
+        <span class="st" style="color: {color}"><i style="background: {color}"></i>{t((STATUS_COLOR[m.status] ? m.status : "unknown") as any)}</span>
+        <div><strong>{fr ? m.title_fr : m.title}</strong><p class="muted">{fr ? m.description_fr : m.description}</p></div>
       </li>
     {/each}
   </ul>

@@ -1,8 +1,9 @@
-//! Stockage local (SQLite) et API unique : `Store::call(commande, arguments)` -> JSON.
-//! La même API sert l'application Tauri et le serveur de développement.
+//! Local storage (SQLite) and the single entry point used by the desktop app and the dev server:
+//! `Store::call(command, args)` returns JSON.
 use crate::dps::{self, DpsModel, Metric};
 use crate::farm::{self, GoldTracker, Run};
 use crate::forge::{self, Observation};
+use crate::names::{self, is_me, ME};
 use crate::stacking::Line;
 use crate::stats::Snapshot;
 use rusqlite::{params, Connection, OptionalExtension};
@@ -23,15 +24,13 @@ CREATE TABLE IF NOT EXISTS attachments (id INTEGER PRIMARY KEY, data TEXT NOT NU
     created_at TEXT DEFAULT (datetime('now')));
 CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, data TEXT NOT NULL, created_at TEXT DEFAULT (datetime('now')));
 CREATE TABLE IF NOT EXISTS forge_obs (id INTEGER PRIMARY KEY, data TEXT NOT NULL, created_at TEXT DEFAULT (datetime('now')));
-CREATE TABLE IF NOT EXISTS forge_results (id INTEGER PRIMARY KEY, rarity TEXT NOT NULL, luck REAL,
-    created_at TEXT DEFAULT (datetime('now')));
 ";
 
 impl Store {
     pub fn open(path: &Path) -> R<Self> {
         let conn = Connection::open(path).map_err(e)?;
         conn.execute_batch(SCHEMA).map_err(e)?;
-        let mut s = Store { conn, seed: serde_json::from_str(SEED).map_err(e)?, tracker: GoldTracker::default() };
+        let s = Store { conn, seed: serde_json::from_str(SEED).map_err(e)?, tracker: GoldTracker::default() };
         if s.count("forge_obs")? == 0 {
             for o in s.seed["forge_observations"].as_array().cloned().unwrap_or_default() {
                 s.conn.execute("INSERT INTO forge_obs(data) VALUES (?1)", [o.to_string()]).map_err(e)?;
@@ -40,7 +39,7 @@ impl Store {
         s.sync_community()?;
         Ok(s)
     }
-    /// Builds d'autres joueurs livrés avec l'appli (captures Discord) : ajoutés une seule fois, repérés par leur libellé.
+    /// Adds the community builds shipped with the app, once each (matched by label).
     pub fn sync_community(&self) -> R<usize> {
         let have: Vec<String> = self.snapshots()?.into_iter().map(|s| s.label).collect();
         let mut n = 0;
@@ -50,9 +49,9 @@ impl Store {
         }
         Ok(n)
     }
-    /// Builds saisis par l'utilisateur (hors builds communautaires livrés avec l'appli).
+    /// Builds the player entered or imported, not counting the shipped community builds.
     fn own_count(&self) -> R<i64> {
-        self.conn.query_row("SELECT COUNT(*) FROM snapshots WHERE json_extract(data, '$.owner') <> 'Discord'", [], |r| r.get(0)).map_err(e)
+        Ok(self.snapshots()?.iter().filter(|s| s.owner != "Discord").count() as i64)
     }
     pub fn memory() -> R<Self> { Self::open(Path::new(":memory:")) }
 
@@ -95,17 +94,17 @@ impl Store {
         let snaps = self.snapshots()?;
         let rid = self.get_setting("reference").and_then(|v| v.as_i64());
         Ok(snaps.iter().find(|s| Some(s.id.unwrap_or(-1)) == rid).cloned()
-            .or_else(|| snaps.iter().filter(|s| s.owner == "moi").max_by(|a, b| a.taken_at.cmp(&b.taken_at)).cloned()))
+            .or_else(|| snaps.iter().filter(|s| is_me(&s.owner)).max_by(|a, b| a.taken_at.cmp(&b.taken_at)).cloned()))
     }
 
     pub fn add_snapshot(&self, s: &Snapshot) -> R<i64> {
         self.conn.execute("INSERT INTO snapshots(data) VALUES (?1)", [serde_json::to_string(s).map_err(e)?]).map_err(e)?;
         let id = self.conn.last_insert_rowid();
-        if s.owner == "moi" { self.set_setting("reference", &json!(id))?; }
+        if is_me(&s.owner) { self.set_setting("reference", &json!(id))?; }
         Ok(id)
     }
 
-    /// Données d'exemple (builds de l'auteur), facultatives.
+    /// Optional example builds offered on first launch.
     pub fn load_examples(&self) -> R<()> {
         for v in self.seed["examples"]["snapshots"].as_array().cloned().unwrap_or_default() {
             let s: Snapshot = serde_json::from_value(v).map_err(e)?;
@@ -117,7 +116,7 @@ impl Store {
         Ok(())
     }
 
-    /// Reprend les données de la version Python (zcd.sqlite3) si la base est neuve.
+    /// Imports builds, runs and settings from the first (Python) version when this database is new.
     pub fn import_legacy(&self, legacy: &Path) -> R<usize> {
         if !legacy.exists() || self.own_count()? > 0 { return Ok(0); }
         let old = Connection::open(legacy).map_err(e)?;
@@ -132,8 +131,9 @@ impl Store {
         })).map_err(e)?;
         for s in rows.flatten() { self.add_snapshot(&s)?; n += 1; }
         if let Ok(mut st) = old.prepare("SELECT world, difficulty, duration_s, victory, gold_gained, bosses_killed, build_label, \
-            COALESCE(source,'manuel'), COALESCE(outcome_known,1) FROM runs WHERE is_test_data=0") {
-            let it = st.query_map([], |r| Ok(Run { id: None, world: r.get(0)?, difficulty: r.get(1)?, duration_s: r.get(2)?,
+            COALESCE(source,'manual'), COALESCE(outcome_known,1) FROM runs WHERE is_test_data=0") {
+            let it = st.query_map([], |r| Ok(Run { id: None,
+                world: r.get::<_, String>(0)?.chars().filter(|c| c.is_ascii_digit()).collect::<String>().parse().unwrap_or(0), difficulty: r.get(1)?, duration_s: r.get(2)?,
                 victory: if r.get::<_, i64>(8)? == 1 { Some(r.get::<_, i64>(3)? == 1) } else { None },
                 gold: r.get::<_, Option<f64>>(4)?.unwrap_or(0.0), bosses: r.get::<_, Option<i64>>(5)?.unwrap_or(0),
                 build: r.get::<_, Option<String>>(6)?.unwrap_or_default(), source: r.get(7)? })).map_err(e)?;
@@ -147,7 +147,6 @@ impl Store {
         Ok(n)
     }
 
-    // ------------------------------------------------------------------ API
     pub fn call(&mut self, cmd: &str, a: &Value) -> R<Value> {
         let m = self.model();
         match cmd {
@@ -183,7 +182,7 @@ impl Store {
             "save_snapshot" => {
                 let mut s: Snapshot = serde_json::from_value(a["snapshot"].clone()).map_err(e)?;
                 s.id = None;
-                if s.owner.is_empty() { s.owner = "moi".into(); }
+                if s.owner.is_empty() { s.owner = ME.into(); }
                 Ok(json!(self.add_snapshot(&s)?))
             }
             "set_reference" => { self.set_setting("reference", &a["id"])?; Ok(json!(true)) }
@@ -191,7 +190,7 @@ impl Store {
             "compare" => {
                 let snaps = self.snapshots()?;
                 let find = |id: &Value| snaps.iter().find(|s| s.id == id.as_i64()).cloned();
-                let (Some(x), Some(y)) = (find(&a["a"]), find(&a["b"])) else { return Err("snapshot introuvable".into()) };
+                let (Some(x), Some(y)) = (find(&a["a"]), find(&a["b"])) else { return Err("build not found".into()) };
                 Ok(json!({ "a": dps::compute(&x, &m), "b": dps::compute(&y, &m), "factors": dps::factors(&x, &y, &m) }))
             }
             "forge" => {
@@ -199,20 +198,23 @@ impl Store {
                 let model = forge::Model::new(obs.clone());
                 let mult = self.luck_mult();
                 let mut per_item = serde_json::Map::new();
-                for w in 1..=8 {
-                    let name = format!("Monde {w}");
-                    let v: Vec<f64> = obs.iter().filter(|o| o.world.as_deref() == Some(name.as_str())).filter_map(|o| o.base_luck_per_item()).collect();
-                    if !v.is_empty() { per_item.insert(name, json!(v.iter().sum::<f64>() / v.len() as f64 * mult)); }
+                for w in 1..=8u8 {
+                    let v: Vec<f64> = obs.iter().filter(|o| o.world == Some(w)).filter_map(|o| o.base_luck_per_item()).collect();
+                    if !v.is_empty() { per_item.insert(w.to_string(), json!(v.iter().sum::<f64>() / v.len() as f64 * mult)); }
                 }
                 let luck = match a["luck"].as_f64() {
                     Some(l) => l,
-                    None => a["items"].as_object().map(|o| o.iter().map(|(w, n)| n.as_f64().unwrap_or(0.0) * per_item.get(w).and_then(|x| x.as_f64()).unwrap_or(0.0)).sum()).unwrap_or(0.0),
+                    None => a["items"].as_object().map(|o| o.iter().map(|(w, n)| {
+                        let w: String = w.chars().filter(|c| c.is_ascii_digit()).collect();
+                        n.as_f64().unwrap_or(0.0) * per_item.get(&w).and_then(|x| x.as_f64()).unwrap_or(0.0)
+                    }).sum()).unwrap_or(0.0),
                 };
-                let target = a["target"].as_str().unwrap_or("Ethereal");
+                let target = names::rarity(a["target"].as_str().unwrap_or("Ethereal"));
+                let target = target.as_str();
                 let want = a["want"].as_f64().unwrap_or(50.0);
-                let fill = a["fill_world"].as_str().unwrap_or("Monde 8");
+                let fill = a["fill_world"].as_u64().unwrap_or(8).to_string();
                 let owned = a["owned"].as_i64().unwrap_or(0);
-                let lpi = per_item.get(fill).and_then(|x| x.as_f64()).unwrap_or(0.0);
+                let lpi = per_item.get(&fill).and_then(|x| x.as_f64()).unwrap_or(0.0);
                 let (best, curve) = forge::best_batch(&model, target, lpi, owned.max(5));
                 let now = model.p_at_least(target, luck);
                 Ok(json!({
@@ -224,7 +226,7 @@ impl Store {
                     "observations": obs,
                 }))
             }
-            // Builds venus d'ailleurs (base communautaire) : calculés ici, jamais crus sur parole.
+            // Builds from the community database: DPS is always recomputed here from their stats.
             "compute_many" => {
                 let list: Vec<Snapshot> = serde_json::from_value(a["snapshots"].clone()).map_err(e)?;
                 Ok(json!(list.iter().map(|s| dps::compute(s, &m)).collect::<Vec<_>>()))
@@ -237,7 +239,7 @@ impl Store {
             "add_observation" => {
                 let mut o: Observation = serde_json::from_value(a["observation"].clone()).map_err(e)?;
                 o.luck_mult = self.luck_mult();
-                o.source = format!("saisie — {}", self.boosts().join(", "));
+                o.source = format!("entered by hand; gamepasses: {}", self.boosts().join(", "));
                 self.conn.execute("INSERT INTO forge_obs(data) VALUES (?1)", [json!(o).to_string()]).map_err(e)?;
                 Ok(json!(true))
             }
@@ -245,7 +247,7 @@ impl Store {
             "runs" => Ok(json!({ "runs": self.runs()?, "zones": farm::rank_zones(&self.runs()?, 5) })),
             "add_run" => {
                 let r: Run = serde_json::from_value(a["run"].clone()).map_err(e)?;
-                if r.duration_s <= 0.0 { return Err("durée invalide".into()); }
+                if r.duration_s <= 0.0 { return Err("invalid duration".into()); }
                 self.conn.execute("INSERT INTO runs(data) VALUES (?1)", [json!(r).to_string()]).map_err(e)?;
                 Ok(json!(true))
             }
@@ -270,7 +272,7 @@ impl Store {
                 self.set_setting("onboarded", &json!(true))?;
                 Ok(json!(true))
             }
-            other => Err(format!("commande inconnue : {other}")),
+            other => Err(format!("unknown command: {other}")),
         }
     }
 }
@@ -283,8 +285,8 @@ mod tests {
         let mut s = Store::memory().unwrap();
         let st = s.call("state", &json!({})).unwrap();
         assert_eq!(st["first_run"], json!(true));
-        assert!(st["reference"].is_null()); // les builds Discord ne sont pas « moi »
-        assert_eq!(s.sync_community().unwrap(), 0); // pas de doublon
+        assert!(st["reference"].is_null()); // shipped community builds are never the player's own
+        assert_eq!(s.sync_community().unwrap(), 0); // and they are added only once
         let deagle = s.call("snapshots", &json!({})).unwrap().as_array().unwrap().iter()
             .find(|x| x["snapshot"]["name"] == "Galaxy Deagle").cloned().unwrap();
         assert!((deagle["dps"]["boss_dps"].as_f64().unwrap() / 1.4715e12 - 1.0).abs() < 1e-3);
@@ -298,14 +300,15 @@ mod tests {
         let boss = st["dps"]["boss_dps"].as_f64().unwrap();
         assert!((boss / 2_243_936_853.0 - 1.0).abs() < 1e-8);
         assert_eq!(st["levers"][0]["key"], json!("damage"));
-        let f = s.call("forge", &json!({"items": {"Monde 8": 786}, "target": "Ethereal", "owned": 786, "fill_world": "Monde 8"})).unwrap();
+        let f = s.call("forge", &json!({"items": {"8": 786}, "target": "Ethereal", "owned": 786, "fill_world": 8})).unwrap();
         assert!((f["luck"].as_f64().unwrap() / 8433.3e6 - 1.0).abs() < 1e-3);
         assert!((f["target_now"]["pct"].as_f64().unwrap() - 20.0).abs() < 0.1);
         assert_eq!(f["best"]["items"], json!(786));
         s.call("set_setting", &json!({"key": "boosts", "value": []})).unwrap();
+        // Older saves spelled worlds "Monde 8".
         let f2 = s.call("forge", &json!({"items": {"Monde 8": 786}})).unwrap();
         assert!((f2["luck"].as_f64().unwrap() / (8433.3e6 / 2.0) - 1.0).abs() < 1e-3);
-        assert!(s.call("add_run", &json!({"run": {"world": "Monde 8", "difficulty": "Hard", "duration_s": 600.0, "gold": 5e7,
+        assert!(s.call("add_run", &json!({"run": {"world": 8, "difficulty": "Hard", "duration_s": 600.0, "gold": 5e7,
             "bosses": 1, "victory": null, "build": "", "source": "auto"}})).is_ok());
         assert_eq!(s.call("runs", &json!({})).unwrap()["runs"].as_array().unwrap().len(), 1);
         assert!(s.call("nope", &json!({})).is_err());

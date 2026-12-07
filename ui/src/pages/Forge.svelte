@@ -3,10 +3,10 @@
   import { call } from "../lib/api";
   import { t, lang, WORLD } from "../lib/i18n.svelte";
   import { big, pct, parseGame } from "../lib/format.svelte";
-  import { RARITIES, rarityColor, rarityName } from "../lib/rarity";
+  import { RARITIES, parseRarity, rarityColor, rarityName } from "../lib/rarity";
   import Info from "../lib/Info.svelte";
 
-  let counts: Record<string, number> = $state(Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((n) => [`Monde ${n}`, 0])));
+  let counts: Record<string, number> = $state(Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((n) => [String(n), 0])));
   let shown = $state("");
   let target = $state("Ethereal");
   let want = $state(50);
@@ -17,9 +17,9 @@
 
   async function run() {
     const luck = shown.trim() ? parseGame(shown) : null;
-    r = await call("forge", { items: counts, luck, target, want, owned, fill_world: "Monde 8" });
+    r = await call("forge", { items: counts, luck, target, want, owned, fill_world: 8 });
   }
-  onMount(() => { counts["Monde 8"] = 786; run(); });
+  onMount(() => { counts["8"] = 786; run(); });
 
   const dist = $derived(((r?.distribution ?? []) as [string, { pct: number; kind: string }][]).slice().reverse());
   const items = $derived(Object.values(counts).reduce((a, b) => a + (+b || 0), 0));
@@ -27,9 +27,9 @@
   const allIn = $derived(r?.curve?.length ? r.curve[r.curve.length - 1] : null);
   const splitBetter = $derived(best && allIn && best.items < allIn[0] * 0.9);
   const missing = $derived(r?.need?.pct != null ? Math.max(0, r.need.pct - r.luck) : null);
-  const per8 = $derived(r?.per_item?.["Monde 8"] ?? 0);
+  const per8 = $derived(r?.per_item?.["8"] ?? 0);
 
-  // courbe chance (%) selon le nombre d'items par forge
+  // Chance (%) against number of items placed in one forge.
   const path = $derived.by(() => {
     const c: [number, number][] = r?.curve ?? [];
     if (c.length < 2) return "";
@@ -39,12 +39,10 @@
 
   function parseDist(text: string) {
     const out: Record<string, number | null> = {};
-    const en: Record<string, string> = { supreme: "Suprême", eternal: "Éternel", divine: "Divin" };
     for (const part of text.split(/[,;\n]+/)) {
       const m = part.trim().match(/^(.+?)\s*[:=]?\s*(<\s*0[.,]01|[\d.,]+)\s*%?$/);
       if (!m) { if (part.trim()) throw new Error(part); continue; }
-      const nm = m[1].trim().toLowerCase();
-      const canon = RARITIES.find((x) => x.toLowerCase() === nm) ?? en[nm];
+      const canon = parseRarity(m[1]);
       if (!canon) throw new Error(m[1]);
       out[canon] = m[2].startsWith("<") ? null : parseFloat(m[2].replace(",", "."));
     }
@@ -54,8 +52,8 @@
     try {
       const luck = parseGame(nLuck.replace("×", ""));
       if (!luck) throw new Error(t("luck_shown"));
-      await call("add_observation", { observation: { id: null, label: nWorld || "—", luck, items: parseInt(nItems) || null,
-        world: nWorld || null, pct: parseDist(nDist), luck_mult: 1, source: "" } });
+      await call("add_observation", { observation: { id: null, label: nWorld ? WORLD(+nWorld) : "?", luck, items: parseInt(nItems) || null,
+        world: nWorld ? +nWorld : null, pct: parseDist(nDist), luck_mult: 1, source: "" } });
       nLuck = nItems = nDist = nErr = "";
       await run();
     } catch (e: any) { nErr = String(e.message ?? e); }
@@ -114,8 +112,8 @@
         <span class="muted">{t("or_better")}</span>
       </div>
       <p class="answer">
-        <span class="num big2">{pct(r?.target_now?.pct, 2)}</span> <span class="muted">{t("per_forge")}</span>
-        {#if r?.forges_90}<span class="faint"> — {r.forges_90} {t("forges_for_90")}</span>{/if}
+        <span class="num big2">{pct(r?.target_now?.pct, 2)}</span> <span class="muted">{t("per_forge")}</span>{#if r?.forges_90}<span
+          class="faint">, {r.forges_90} {t("forges_for_90")}</span>{/if}
       </p>
       <div class="row">
         <span class="muted">{t("luck_needed")}</span>
@@ -134,8 +132,7 @@
         <span class="muted">{t("owned")} ({WORLD(8)})</span>
       </div>
       {#if best}
-        <p><strong>{splitBetter ? t("batch_split") : t("batch_all_in")}</strong>
-          <span class="muted"> — {best.items} {t("items").toLowerCase()} → {pct(best.pct, 1)}</span></p>
+        <p><strong>{splitBetter ? t("batch_split") : t("batch_all_in")}</strong><span class="muted">: {best.items} {t("items").toLowerCase()}, {pct(best.pct, 1)}</span></p>
         <svg viewBox="0 0 300 64" class="curve" aria-hidden="true"><path d={path} /></svg>
       {/if}
     </div>
@@ -161,7 +158,7 @@
     <div class="add">
       <input class="num" bind:value={nLuck} placeholder={t("luck_shown")} />
       <input class="num" bind:value={nItems} placeholder={t("items")} style="width: 6rem" />
-      <select bind:value={nWorld}><option value="">—</option>{#each [1,2,3,4,5,6,7,8] as n}<option value={`Monde ${n}`}>{WORLD(n)}</option>{/each}</select>
+      <select bind:value={nWorld}><option value="">—</option>{#each [1,2,3,4,5,6,7,8] as n}<option value={String(n)}>{WORLD(n)}</option>{/each}</select>
       <input bind:value={nDist} placeholder={t("reading_hint")} class="wide" />
       <button onclick={addReading}>{t("add_reading")}</button>
       {#if nErr}<span class="err">{nErr}</span>{/if}

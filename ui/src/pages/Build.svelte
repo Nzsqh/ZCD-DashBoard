@@ -6,7 +6,7 @@
   import { big, pct, signed, parseGame, seconds, ratio } from "../lib/format.svelte";
   import Info from "../lib/Info.svelte";
   import { configured, publish, splitName, type Role } from "../lib/community";
-  import { RARITIES } from "../lib/rarity";
+  import { parseRarity } from "../lib/rarity";
 
   const FIELDS = [
     ["damage", "Damage", ""], ["fire_rate", "Fire Rate", "/min"], ["magazine", "Magazine", ""], ["reload", "Reload", "s"],
@@ -31,7 +31,7 @@
   function snapshot() {
     const values: Record<string, number> = {};
     for (const [k] of FIELDS) { const v = parseGame(raw[k] ?? ""); if (v != null) values[k] = v; }
-    return { name: name || "Arme", label: name, rarity: rarity || null, owner: "moi", taken_at: new Date().toISOString(),
+    return { name: name || "Weapon", label: name, rarity: parseRarity(rarity) ?? (rarity || null), owner: "me", taken_at: new Date().toISOString(),
              score: null, values, absent: FIELDS.map((f) => f[0]).filter((k) => !(k in values)), id: null };
   }
 
@@ -66,7 +66,7 @@
     pubErr = "";
     const { weapon, skin } = splitName(name);
     if (!weapon) { pubErr = t("c_need_weapon"); return; }
-    const rar = RARITIES.find((r) => r.toLowerCase() === rarity.trim().toLowerCase());
+    const rar = parseRarity(rarity);
     if (!rar) { pubErr = t("c_need_rarity"); return; }
     try {
       await publish({ player: player.trim(), weapon, skin, rarity: rar, role, stats: snapshot().values, note: note.trim() || null });
@@ -95,8 +95,8 @@
   <section class="stats">
     <h1>{t("edit_stats")}</h1>
     <div class="ident">
-      <input bind:value={name} placeholder="Pistol" aria-label="Nom" />
-      <input bind:value={rarity} placeholder="Ethereal" aria-label="Rareté" />
+      <input bind:value={name} placeholder="Pistol" aria-label={t("w_name")} />
+      <input bind:value={rarity} placeholder="Ethereal" aria-label={t("w_rarity")} />
     </div>
     <div class="grid">
       {#each FIELDS as [k, label, unit]}

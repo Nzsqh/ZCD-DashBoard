@@ -8,6 +8,10 @@
 - Community database on Supabase (`supabase/schema.sql`) with stat checks, spam limits and hidden tokens. Setup in `docs/community.md`.
 - Codex fully translated: attachment stats in French, game rules and weapons in English.
 
+### Changed
+- Rarities use their English names everywhere (Supreme, Eternal, Divine, Transcendent); the French interface still shows the French names. Saves from earlier versions are read as before.
+- `construire.bat` is now `build.bat`.
+
 ## [1.0.0-alpha.1] - 2026-12-07
 
 Rewritten from scratch: Rust engine, Tauri desktop app, new interface.

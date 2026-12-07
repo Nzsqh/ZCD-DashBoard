@@ -52,7 +52,7 @@ Your data lives in `%APPDATA%\ZCD Analytics Pro`. Data from the previous Python 
 
 ### Build it yourself
 
-You need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) 20+ and the Visual Studio C++ Build Tools. Then double-click `construire.bat`, or:
+You need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) 20+ and the Visual Studio C++ Build Tools. Then double-click `build.bat`, or:
 
 ```
 cd ui

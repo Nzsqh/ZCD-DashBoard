@@ -10,7 +10,7 @@
   let started: number | null = $state(null);
   let now = $state(Date.now());
   let tick: any;
-  let world = $state("Monde 8"), difficulty = $state("Hard"), gold = $state(""), bosses = $state(""), victory = $state("yes"), minutes = $state("");
+  let world = $state(8), difficulty = $state("Hard"), gold = $state(""), bosses = $state(""), victory = $state("yes"), minutes = $state("");
   let pending = $state(false);
   let err = $state("");
 
@@ -49,7 +49,7 @@
     <h2>{t("add_run")}</h2>
     <div class="form">
       <label><span>{t("world")}</span>
-        <select bind:value={world}>{#each [1,2,3,4,5,6,7,8] as n}<option value={`Monde ${n}`}>{WORLD(n)}</option>{/each}</select></label>
+        <select bind:value={world}>{#each [1,2,3,4,5,6,7,8] as n}<option value={n}>{WORLD(n)}</option>{/each}</select></label>
       <label><span>{t("difficulty")}</span>
         <select bind:value={difficulty}>{#each ["Easy", "Normal", "Hard", "Nightmare"] as d}<option>{d}</option>{/each}</select></label>
       <label><span>{t("duration")}</span><span class="field"><input class="num" bind:value={minutes} inputmode="decimal" /><span class="unit">min</span></span></label>
@@ -72,7 +72,7 @@
       <tbody>
         {#each data.zones as z, i}
           <tr class:top={i === 0 && z.reliable}>
-            <td>{WORLD(+z.world.replace(/\D/g, ""))} <span class="faint">{z.difficulty}</span></td>
+            <td>{WORLD(z.world)} <span class="faint">{z.difficulty}</span></td>
             <td class="r num">{big(z.gold_per_hour)}</td>
             <td class="r num">{z.lower_bound != null ? big(z.lower_bound) : "—"}</td>
             <td class="r num">{z.success != null ? pct(z.success * 100, 0) : "—"}</td>
@@ -87,7 +87,7 @@
     <h2 class="sp">{t("recent")}</h2>
     <ul class="recent">
       {#each recent as r}
-        <li><span>{WORLD(+r.world.replace(/\D/g, ""))} <span class="faint">{r.difficulty}</span></span>
+        <li><span>{WORLD(r.world)} <span class="faint">{r.difficulty}</span></span>
           <span class="num">{big(r.gold)}</span><span class="num faint">{Math.round(r.duration_s / 60)} min</span></li>
       {/each}
     </ul>

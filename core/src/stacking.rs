@@ -1,5 +1,7 @@
-//! Cumul des lignes d'accessoires -> stats finales. Additif en points (base 0) pour les % ; Crit Damage base ×1,5 ;
-//! Crit Chance base 5 % ; Reload = base / (1 + bonus) — confirmés par le codex ou par les données.
+//! Attachment lines to final weapon stats.
+//!
+//! Percentage stats add up from 0, Crit Chance starts at 5% and caps at 100%, Crit Damage starts at x1.5,
+//! and Reload Speed divides the reload time: reload = base / (1 + bonus).
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -58,7 +60,7 @@ pub fn apply(base: &BTreeMap<String, f64>, lines: &[Line]) -> Stacked {
     Stacked { final_stats: fin, wasted }
 }
 
-/// Stats nues de l'arme (sans accessoires) déduites des stats finales.
+/// Works back from the final stats to the weapon's stats without attachments.
 pub fn infer_base(fin: &BTreeMap<String, f64>, lines: &[Line]) -> BTreeMap<String, f64> {
     let mut base = fin.clone();
     for (k, total) in sums(lines) {

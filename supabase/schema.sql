@@ -1,9 +1,8 @@
--- ZCD Analytics : base communautaire des builds (Supabase / PostgreSQL).
--- À coller dans Supabase > SQL Editor > New query, puis Run. Rejouable sans risque.
+-- Community builds for ZCD Analytics (Supabase / PostgreSQL).
+-- Paste into Supabase > SQL Editor > New query and run. Safe to run again after an update.
 --
--- Principe : personne n'écrit directement dans la table. Les joueurs passent par trois fonctions
--- (publier, supprimer le sien, signaler) qui vérifient tout. La lecture passe par une vue qui cache
--- les builds masqués ou trop signalés, et ne montre jamais les jetons ni les adresses.
+-- Nobody writes to the table directly. Players go through three functions (publish, delete their own build,
+-- report) that check everything, and read through a view that hides reported builds, tokens and addresses.
 
 create extension if not exists pgcrypto with schema extensions;
 
@@ -13,8 +12,7 @@ create table if not exists public.builds (
   player      text not null check (char_length(player) between 2 and 24),
   weapon      text not null check (weapon in ('Pistol','Deagle','SCAR','AK47','M16','P90','LMG','Barrett','Pumpgun','SPAS-12')),
   skin        text check (skin is null or char_length(skin) <= 32),
-  rarity      text not null check (rarity in ('Common','Uncommon','Rare','Epic','Legendary','Mythic','Ancient','Celestial',
-                                              'Immortal','Suprême','Éternel','Divin','Cosmic','Transcendant','Ethereal')),
+  rarity      text not null,
   role        text not null default 'boss' check (role in ('boss','farm','hybrid')),
   stats       jsonb not null,
   note        text check (note is null or char_length(note) <= 140),
@@ -24,6 +22,13 @@ create table if not exists public.builds (
   reports     int not null default 0,
   hidden      boolean not null default false
 );
+-- Rarity names were French in the first release.
+alter table public.builds drop constraint if exists builds_rarity_check;
+update public.builds set rarity = case rarity when 'Suprême' then 'Supreme' when 'Éternel' then 'Eternal'
+  when 'Divin' then 'Divine' when 'Transcendant' then 'Transcendent' else rarity end;
+alter table public.builds add constraint builds_rarity_check check (rarity in ('Common','Uncommon','Rare','Epic',
+  'Legendary','Mythic','Ancient','Celestial','Immortal','Supreme','Eternal','Divine','Cosmic','Transcendent','Ethereal'));
+
 create index if not exists builds_recent on public.builds (created_at desc);
 create index if not exists builds_ip on public.builds (ip_hash, created_at desc);
 
@@ -33,12 +38,12 @@ create table if not exists public.build_reports (
   primary key (build_id, ip_hash)
 );
 
--- Aucun accès direct : seules les fonctions ci-dessous et la vue sont ouvertes.
+-- No direct access: only the functions and the view below are open to the app.
 alter table public.builds enable row level security;
 alter table public.build_reports enable row level security;
 revoke all on public.builds, public.build_reports from anon, authenticated;
 
--- Stats acceptées et bornes raisonnables (un chiffre absurde est refusé).
+-- Known stats only, each within a sane range.
 create or replace function public.zcd_valid_stats(s jsonb) returns boolean
 language plpgsql immutable set search_path = public as $$
 declare k text; v jsonb; n numeric;
@@ -55,7 +60,7 @@ begin
   return (s ->> 'damage')::numeric > 0 and (s ->> 'fire_rate')::numeric > 0;
 end $$;
 
--- Empreinte de l'adresse du joueur (jamais stockée en clair), pour limiter le spam.
+-- Hash of the caller's address, used for rate limits. The address itself is never stored.
 create or replace function public.zcd_ip_hash() returns text
 language sql stable set search_path = public, extensions as $$
   select encode(digest(coalesce(split_part(
@@ -69,13 +74,13 @@ create or replace function public.publish_build(
 returns bigint language plpgsql security definer set search_path = public, extensions as $$
 declare ip text := zcd_ip_hash(); th text; new_id bigint;
 begin
-  if p_token is null or p_token !~ '^[0-9a-f]{64}$' then raise exception 'jeton invalide'; end if;
-  if not zcd_valid_stats(p_stats) then raise exception 'stats invalides'; end if;
+  if p_token is null or p_token !~ '^[0-9a-f]{64}$' then raise exception 'invalid_token'; end if;
+  if not zcd_valid_stats(p_stats) then raise exception 'invalid_stats'; end if;
   if (select count(*) from builds where ip_hash = ip and created_at > now() - interval '1 hour') >= 5 then
-    raise exception 'trop de publications, réessaie dans une heure';
+    raise exception 'rate_limited';
   end if;
   th := encode(digest(p_token, 'sha256'), 'hex');
-  if (select count(*) from builds where token_hash = th) >= 30 then raise exception 'limite de 30 builds atteinte'; end if;
+  if (select count(*) from builds where token_hash = th) >= 30 then raise exception 'build_limit'; end if;
   insert into builds (player, weapon, skin, rarity, role, stats, note, app_version, token_hash, ip_hash)
   values (btrim(p_player), p_weapon, nullif(btrim(p_skin), ''), p_rarity, coalesce(p_role, 'boss'), p_stats,
           nullif(btrim(p_note), ''), p_version, th, ip)
@@ -90,7 +95,7 @@ begin
   return found;
 end $$;
 
--- Trois signalements de trois adresses différentes masquent le build (tu peux le réafficher dans la table).
+-- Three reports from three different addresses hide a build. Reset `reports` in the table to show it again.
 create or replace function public.report_build(p_id bigint) returns boolean
 language plpgsql security definer set search_path = public, extensions as $$
 begin
@@ -111,13 +116,14 @@ create or replace view public.builds_public as
   from public.builds where not hidden and reports < 3;
 grant select on public.builds_public to anon, authenticated;
 
--- Les deux builds partagés sur Discord (Ethereal, 7 décembre 2026).
+-- The two builds shared on Discord on 7 December 2026.
 insert into public.builds (player, weapon, skin, rarity, role, stats, note, token_hash, created_at)
 select * from (values
   ('Discord', 'Barrett', 'Frostbite', 'Ethereal', 'boss',
    '{"damage":14182418,"fire_rate":1416,"magazine":43,"reload":0.32,"accuracy":87,"crit_chance":100,"crit_damage":23.26,"double_shot":256,"bounce":320,"giant_slayer":1751}'::jsonb,
-   'Capture Discord', 'seed', timestamptz '2026-12-07 22:47+01'),
+   'Shared on Discord', 'seed', timestamptz '2026-12-07 22:47+01'),
   ('Discord', 'Deagle', 'Galaxy', 'Ethereal', 'boss',
    '{"damage":6369372,"fire_rate":4427,"magazine":61,"reload":0.16,"accuracy":45,"crit_chance":100,"crit_damage":23.26,"double_shot":768,"giant_slayer":1751}'::jsonb,
-   'Capture Discord', 'seed', timestamptz '2026-12-07 22:47+01')
+   'Shared on Discord', 'seed', timestamptz '2026-12-07 22:47+01')
 ) v where not exists (select 1 from public.builds where token_hash = 'seed');
+update public.builds set note = 'Shared on Discord' where token_hash = 'seed' and note = 'Capture Discord';

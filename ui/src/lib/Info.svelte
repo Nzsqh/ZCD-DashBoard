@@ -1,5 +1,4 @@
 <script lang="ts">
-  // Petite icône « ? » : le détail n'apparaît qu'au survol ou au focus clavier.
   let { text }: { text: string } = $props();
 </script>
 

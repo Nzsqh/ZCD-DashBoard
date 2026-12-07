@@ -52,7 +52,7 @@ Tes données sont dans `%APPDATA%\ZCD Analytics Pro`. Celles de l'ancienne versi
 
 ### Le construire soi-même
 
-Il faut [Rust](https://rustup.rs), [Node.js](https://nodejs.org) 20+ et les Build Tools C++ de Visual Studio. Double-clique ensuite sur `construire.bat`, ou :
+Il faut [Rust](https://rustup.rs), [Node.js](https://nodejs.org) 20+ et les Build Tools C++ de Visual Studio. Double-clique ensuite sur `build.bat`, ou :
 
 ```
 cd ui

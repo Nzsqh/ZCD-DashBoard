@@ -1,10 +1,11 @@
-//! Farm : classement des zones (borne basse ~95 %), test A/B, suivi automatique de l'or par lectures d'écran.
+//! Farm runs: zones ranked by gold per hour, and a gold tracker for readings taken from the screen.
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct Run {
     pub id: Option<i64>,
-    pub world: String,
+    #[serde(deserialize_with = "crate::names::world_or_zero")]
+    pub world: u8,
     pub difficulty: String,
     pub duration_s: f64,
     pub victory: Option<bool>,
@@ -31,14 +32,14 @@ fn t95(n: usize) -> f64 {
 
 #[derive(Clone, Debug, Serialize)]
 pub struct Zone {
-    pub world: String, pub difficulty: String, pub runs: usize, pub success: Option<f64>,
+    pub world: u8, pub difficulty: String, pub runs: usize, pub success: Option<f64>,
     pub gold_per_hour: f64, pub median: f64, pub lower_bound: Option<f64>, pub bosses_per_hour: f64, pub reliable: bool,
 }
 
 pub fn rank_zones(runs: &[Run], min_runs: usize) -> Vec<Zone> {
     use std::collections::BTreeMap;
-    let mut g: BTreeMap<(String, String), Vec<&Run>> = BTreeMap::new();
-    for r in runs.iter().filter(|r| r.duration_s > 0.0) { g.entry((r.world.clone(), r.difficulty.clone())).or_default().push(r); }
+    let mut g: BTreeMap<(u8, String), Vec<&Run>> = BTreeMap::new();
+    for r in runs.iter().filter(|r| r.duration_s > 0.0) { g.entry((r.world, r.difficulty.clone())).or_default().push(r); }
     let mut out: Vec<Zone> = g.into_iter().map(|((w, d), rs)| {
         let mut gph: Vec<f64> = rs.iter().map(|r| r.gold / (r.duration_s / 3600.0)).collect();
         gph.sort_by(|a, b| a.partial_cmp(b).unwrap());
@@ -60,8 +61,8 @@ pub fn rank_zones(runs: &[Run], min_runs: usize) -> Vec<Zone> {
     out
 }
 
-/// Suivi automatique de l'or : une valeur n'est retenue qu'après `confirm` lectures identiques.
-/// Hausse = gain, baisse = dépense (jamais une perte de farm).
+/// Follows the gold counter from screen readings. A value counts after two identical readings;
+/// a rise is income and a drop is spending, never a farm loss.
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct GoldTracker {
     pub start: Option<f64>, pub current: Option<f64>, pub gained: f64, pub spent: f64,
@@ -105,12 +106,12 @@ mod tests {
     }
     #[test]
     fn zones_need_sample() {
-        let mk = |w: &str, n: usize, g: f64| (0..n).map(|i| Run { world: w.into(), difficulty: "Hard".into(), duration_s: 600.0,
+        let mk = |w: u8, n: usize, g: f64| (0..n).map(|i| Run { world: w, difficulty: "Hard".into(), duration_s: 600.0,
             victory: Some(true), gold: g * (1.0 + i as f64 * 0.01), bosses: 1, ..Default::default() }).collect::<Vec<_>>();
-        let mut runs = mk("W3", 6, 1e6);
-        runs.extend(mk("W4", 1, 1e8));
+        let mut runs = mk(3, 6, 1e6);
+        runs.extend(mk(4, 1, 1e8));
         let z = rank_zones(&runs, 5);
-        assert_eq!(z[0].world, "W3");
+        assert_eq!(z[0].world, 3);
         assert!(!z[1].reliable && z[1].lower_bound.is_none());
         let (p, lo, hi) = wilson(5, 100).unwrap();
         assert!(lo < p && p < hi);

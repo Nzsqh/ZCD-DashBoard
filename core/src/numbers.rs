@@ -1,11 +1,11 @@
-//! Lecture des nombres du jeu (« 47,245 », « 1.5M », « ×9,77 », « 0,16 ») et formatage compact.
+//! Parsing numbers the way the game prints them (47,245 / 1.5M / x9.77 / 0,16) and compact formatting.
 
 const SUFFIXES: &[(&str, f64)] = &[
     ("dc", 1e33), ("no", 1e30), ("oc", 1e27), ("sp", 1e24), ("sx", 1e21), ("qi", 1e18),
     ("qa", 1e15), ("qd", 1e15), ("t", 1e12), ("b", 1e9), ("m", 1e6), ("k", 1e3),
 ];
 
-/// Renvoie (valeur, confiance 0..1). `None` si illisible.
+/// Returns (value, confidence 0..1), or None when the text isn't a number.
 pub fn parse_game_number(text: &str) -> Option<(f64, f64)> {
     let mut s: String = text.trim().replace('×', "").replace('−', "-");
     for p in ["x", "X", "+"] {
@@ -67,7 +67,7 @@ fn parse_separators(num: &str, has_suffix: bool) -> Option<(f64, bool)> {
     Some((if neg { -v } else { v }, ambiguous))
 }
 
-/// Notation : "game" (K, M, B, T, Qa…) ou "fr" (k, M, Md, Bn…). Décimale selon la langue.
+/// `notation` is "game" (K, M, B, T, Qa...) or "fr" (k, M, Md, Bn...).
 pub fn format_big(v: f64, notation: &str, decimal_comma: bool) -> String {
     if !v.is_finite() { return if v > 0.0 { "∞".into() } else { "—".into() }; }
     let units: &[(&str, f64)] = if notation == "fr" {

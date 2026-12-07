@@ -8,7 +8,7 @@ export const settings = $state({ notation: "game" as "game" | "fr" });
 
 function dec(s: string) { return lang.code === "fr" ? s.replace(".", ",") : s; }
 
-/** 2 243 936 853 -> « 2.24 B » (ou « 2,24 B » en français). */
+/** 2243936853 -> "2.24 B" ("2,24 B" in French). */
 export function big(v: number | null | undefined, digits = 2): string {
   if (v == null || !isFinite(v)) return "—";
   const a = Math.abs(v);
@@ -29,7 +29,7 @@ export function signed(v: number | null | undefined, digits = 1): string {
   return (v > 0 ? "+" : "") + pct(v, digits);
 }
 
-/** « 47,245 » / « 1.5M » / « 8433.3M » / « 0,16 » -> nombre. */
+/** Reads numbers as the game prints them: 47,245 / 1.5M / 8433.3M / 0,16. */
 export function parseGame(text: string): number | null {
   let s = text.trim().replace(/^[×xX+]/, "").replace(/[\s%\u00a0]/g, "").replace(/\/min$/i, "").replace(/(\d)s$/i, "$1");
   if (!s) return null;
@@ -57,8 +57,9 @@ export function seconds(s: number | null | undefined): string {
   return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
 }
 
-/** Rapport ×a/b lisible : ×2,35 ou ×0,013. */
+/** Ratio as "×2.35", or "×0.013" when small. */
 export function ratio(v: number | null | undefined): string {
   if (v == null || !isFinite(v)) return "—";
+  if (v > 0 && v < 0.001) return "< ×" + dec("0.001");
   return "×" + dec(v >= 0.1 ? v.toFixed(2) : v.toPrecision(2));
 }

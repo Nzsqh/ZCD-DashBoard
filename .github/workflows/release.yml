@@ -20,7 +20,7 @@ jobs:
           cache: npm
           cache-dependency-path: ui/package-lock.json
 
-      - name: Tests du moteur
+      - name: Engine tests
         run: cargo test -p zcd-core
 
       - name: Interface
@@ -30,7 +30,7 @@ jobs:
           npm run check
           npm run build
 
-      - name: Installeur
+      - name: Installer
         run: ui/node_modules/.bin/tauri build
 
       - uses: actions/upload-artifact@v4

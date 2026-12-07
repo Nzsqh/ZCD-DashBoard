@@ -1,5 +1,7 @@
-//! DPS théorique configurable. Règles confirmées par le codex : crit ×1,5 de base (via les stats affichées),
-//! Double Shot = 1 + S sans munitions, Giant Slayer plein effet boss / moitié tanks.
+//! Theoretical DPS from a weapon card.
+//!
+//! From the in-game codex: crits multiply by Crit Damage, Double Shot fires 1 + S projectiles without using ammo,
+//! Giant Slayer has full effect on bosses and half on tanks. Accuracy is ignored by default (its effect is unknown).
 use crate::stats::{Snapshot, StatState};
 use serde::{Deserialize, Serialize};
 
@@ -119,7 +121,7 @@ pub fn metric(s: &Snapshot, m: &DpsModel, which: Metric) -> f64 {
     match which { Metric::BossDps => b.boss_dps, Metric::SustainedDps => b.sustained_dps, Metric::BurstDps => b.burst_dps }
 }
 
-/// Gain (%) de la métrique pour +10 % sur chaque stat finale (Reload : -10 % du temps). Trié, jamais figé.
+/// DPS gain (%) from +10% on each stat (reload: 10% faster), best first.
 #[derive(Clone, Debug, Serialize)]
 pub struct Lever { pub key: String, pub gain_pct: f64 }
 
@@ -137,7 +139,7 @@ pub fn levers(s: &Snapshot, m: &DpsModel, which: Metric) -> Vec<Lever> {
     out
 }
 
-/// Valeur minimale d'une stat pour atteindre un objectif (dichotomie). None = inatteignable.
+/// Smallest value of one stat that reaches `target`, by bisection. None when that stat alone can't get there.
 pub fn required_stat(s: &Snapshot, key: &str, target: f64, m: &DpsModel, which: Metric) -> Option<f64> {
     let cur = s.get(key)?;
     let f = |x: f64| metric(&s.with(key, x), m, which);
@@ -154,7 +156,7 @@ pub fn required_stat(s: &Snapshot, key: &str, target: f64, m: &DpsModel, which: 
     Some(hi)
 }
 
-/// Décomposition exacte du ratio de DPS boss b/a en facteurs multiplicatifs.
+/// Splits the boss DPS ratio b/a into its multiplicative factors (their product is the ratio).
 #[derive(Clone, Debug, Serialize)]
 pub struct Factor { pub key: String, pub a: f64, pub b: f64, pub ratio: f64, pub share_pct: f64 }
 

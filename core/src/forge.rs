@@ -1,10 +1,12 @@
-//! Forge : chance totale (somme des items) -> taux de rareté, par interpolation entre relevés réels
-//! (log de la chance, logit de la probabilité), bornée par la monotonie. Le tirage reste imprévisible.
+//! Forge odds from total luck.
+//!
+//! Total luck is the sum of the luck of every item placed. The rate of each rarity is interpolated between real
+//! readings, linear in log(luck) and logit(probability), and kept between the neighbouring readings.
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 pub const RARITIES: &[&str] = &["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Ancient", "Celestial",
-    "Immortal", "Suprême", "Éternel", "Divin", "Cosmic", "Transcendant", "Ethereal"];
+    "Immortal", "Supreme", "Eternal", "Divine", "Cosmic", "Transcendent", "Ethereal"];
 const TRACE: f64 = 0.005;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -13,8 +15,10 @@ pub struct Observation {
     pub label: String,
     pub luck: f64,
     pub items: Option<i64>,
-    pub world: Option<String>,
-    /// None = « <0.01 % » affiché
+    #[serde(default, deserialize_with = "crate::names::world")]
+    pub world: Option<u8>,
+    /// None means the forge showed "<0.01%".
+    #[serde(deserialize_with = "crate::names::rarity_map")]
     pub pct: BTreeMap<String, Option<f64>>,
     #[serde(default = "one")]
     pub luck_mult: f64,
@@ -29,7 +33,7 @@ impl Observation {
     pub fn base_luck_per_item(&self) -> Option<f64> {
         self.items.filter(|n| *n > 0).map(|n| self.luck / n as f64 / self.luck_mult.max(1e-9))
     }
-    /// P(rareté >= r) en %, si l'affichage permet de la déterminer.
+    /// Chance (%) of rarity `r` or better, when the reading covers it.
     pub fn cum(&self, r: &str) -> Option<f64> {
         let i = idx(r)?;
         let shown: Vec<usize> = self.pct.keys().filter_map(|k| idx(k)).collect();
@@ -108,7 +112,7 @@ impl Model {
             Some(_) => e,
         }
     }
-    /// Probabilité exacte de chaque rareté (de la plus haute à la plus basse).
+    /// Chance of each exact rarity, highest first.
     pub fn distribution(&self, luck: f64) -> Vec<(String, Est)> {
         let rank = |k: Kind| match k { Kind::Observed => 0, Kind::Interpolated => 1, Kind::Extrapolated => 2, Kind::Unknown => 3 };
         let mut out = Vec::new();
@@ -143,7 +147,7 @@ impl Model {
 #[derive(Clone, Debug, Serialize)]
 pub struct Batch { pub items: i64, pub luck: f64, pub pct: f64, pub kind: Kind, pub items_per_success: f64 }
 
-/// Taille de forge qui minimise les items consommés par succès (hypothèse : les items placés sont consommés).
+/// Forge size that spends the fewest items per success, assuming placed items are used up.
 pub fn best_batch(m: &Model, r: &str, luck_per_item: f64, max_items: i64) -> (Option<Batch>, Vec<Batch>) {
     let min = 5i64;
     if luck_per_item <= 0.0 || max_items < min { return (None, vec![]); }
@@ -158,7 +162,6 @@ pub fn best_batch(m: &Model, r: &str, luck_per_item: f64, max_items: i64) -> (Op
     (best, curve)
 }
 
-pub fn chance_within(p: f64, n: i64) -> f64 { if p <= 0.0 || n <= 0 { 0.0 } else if p >= 1.0 { 1.0 } else { 1.0 - (1.0 - p).powi(n as i32) } }
 pub fn forges_for(p: f64, conf: f64) -> Option<i64> { if p <= 0.0 { None } else if p >= 1.0 { Some(1) } else { Some(((1.0 - conf).ln() / (1.0 - p).ln()).ceil() as i64) } }
 
 #[cfg(test)]
@@ -173,7 +176,7 @@ pub mod tests {
         let obs = seed();
         let m = Model::new(obs.clone());
         for o in &obs {
-            for r in ["Ethereal", "Transcendant", "Cosmic", "Divin"] {
+            for r in ["Ethereal", "Transcendent", "Cosmic", "Divine"] {
                 if let Some(c) = o.cum(r) {
                     if c > 0.05 && c < 99.95 {
                         let p = m.p_at_least(r, o.luck).pct.unwrap();
@@ -184,8 +187,8 @@ pub mod tests {
         }
         let w8 = 8433.3e6 / 786.0;
         let d: BTreeMap<String, f64> = m.distribution(786.0 * w8 * 0.99999).into_iter().map(|(k, e)| (k, e.pct.unwrap())).collect();
-        assert!((d["Divin"] - 6.9).abs() < 0.1);
-        assert!(!d.contains_key("Éternel"));
+        assert!((d["Divine"] - 6.9).abs() < 0.1);
+        assert!(!d.contains_key("Eternal"));
         let (best, _) = best_batch(&m, "Ethereal", w8, 786);
         assert_eq!(best.unwrap().items, 786);
         assert_eq!(m.p_at_least("Ethereal", 5e10).kind, Kind::Extrapolated);

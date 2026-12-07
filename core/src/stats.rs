@@ -1,4 +1,4 @@
-//! Statistiques et snapshots d'arme (valeur connue / absente / inconnue).
+//! Weapon stats as shown on the in-game card. A stat can be known, zero, absent from the card, or unknown.
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -8,6 +8,7 @@ pub struct Snapshot {
     pub id: Option<i64>,
     pub name: String,
     pub label: String,
+    #[serde(deserialize_with = "crate::names::rarity_opt")]
     pub rarity: Option<String>,
     pub owner: String,
     pub taken_at: Option<String>,
