@@ -2,7 +2,7 @@
 export const lang = $state({ code: "fr" as "fr" | "en" });
 
 const FR = {
-  nav_home: "Accueil", nav_build: "Build", nav_forge: "Forge", nav_farm: "Farm", nav_codex: "Codex", nav_settings: "Réglages",
+  nav_home: "Accueil", nav_community: "Joueurs", nav_build: "Build", nav_forge: "Forge", nav_farm: "Farm", nav_codex: "Codex", nav_settings: "Réglages",
   boss_dps: "DPS boss", boss_dps_info: "DPS théorique contre un boss, avec Giant Slayer et le temps de rechargement. Calculé, pas mesuré.",
   normal_dps: "DPS normal", burst_dps: "Sans rechargement", uptime: "Temps de tir", uptime_info: "Part du temps où l'arme tire. Le reste part en rechargement.",
   next_upgrade: "Ce qui rapporte le plus", next_upgrade_info: "Gain de DPS boss pour +10 % sur chaque stat. Recalculé à chaque changement de build.",
@@ -37,11 +37,21 @@ const FR = {
   welcome: "Bienvenue", welcome_sub: "Deux réglages et c'est parti. Tout se modifie ensuite dans Réglages.",
   examples: "Charger des builds d'exemple", continue: "Continuer",
   passive: "Lecture seule : rien n'est envoyé au jeu.",
+  c_title: "Builds des joueurs", c_count: "builds publiés", c_offline: "La base communautaire n'est pas encore branchée.",
+  c_offline_info: "Le propriétaire du dépôt doit créer le projet Supabase et coller son adresse dans community.config.ts (voir docs/community.md).",
+  c_error: "Base injoignable. Vérifie ta connexion.", c_retry: "Réessayer",
+  c_all_weapons: "Toutes les armes", c_max_rarity: "Rareté max", c_any: "toutes", c_sort_dps: "Plus fort", c_sort_recent: "Plus récents",
+  c_role_boss: "Boss", c_role_farm: "Farm", c_role_hybrid: "Hybride", c_vs_mine: "vs le tien", c_vs_mine_info: "DPS boss de ce build divisé par celui de ton arme de référence. Calculé ici à partir des stats publiées.",
+  c_compare: "Comparer", c_report: "Signaler", c_reported: "Signalé", c_delete: "Supprimer", c_mine: "à toi", c_empty: "Aucun build ne correspond.",
+  c_publish: "Publier", c_publish_title: "Publier ce build", c_player: "Pseudo", c_role: "Usage", c_note: "Note",
+  c_public: "Visible par tous les joueurs. Tu pourras le supprimer depuis cet ordinateur.", c_published: "Publié",
+  c_need_weapon: "Le nom doit finir par une arme du jeu (ex. Frostbite Barrett).", c_need_rarity: "Rareté inconnue.",
+  c_close: "Fermer",
   victory: "Victoire", yes: "oui", no: "non", floor: "Au pire", success: "Réussite", runs: "Runs", recent: "Derniers runs", with_luck: "2x Chance compris",
 };
 type Key = keyof typeof FR;
 const EN: Record<Key, string> = {
-  nav_home: "Home", nav_build: "Build", nav_forge: "Forge", nav_farm: "Farm", nav_codex: "Codex", nav_settings: "Settings",
+  nav_home: "Home", nav_community: "Players", nav_build: "Build", nav_forge: "Forge", nav_farm: "Farm", nav_codex: "Codex", nav_settings: "Settings",
   boss_dps: "Boss DPS", boss_dps_info: "Theoretical DPS against a boss, including Giant Slayer and reload time. Calculated, not measured.",
   normal_dps: "Normal DPS", burst_dps: "Without reload", uptime: "Firing time", uptime_info: "Share of time the weapon is firing. The rest is reloading.",
   next_upgrade: "What pays off most", next_upgrade_info: "Boss DPS gain for +10 % on each stat. Recalculated whenever the build changes.",
@@ -76,6 +86,16 @@ const EN: Record<Key, string> = {
   welcome: "Welcome", welcome_sub: "Two settings and you're set. Change anything later in Settings.",
   examples: "Load example builds", continue: "Continue",
   passive: "Read-only: nothing is sent to the game.",
+  c_title: "Players' builds", c_count: "builds published", c_offline: "The community database isn't connected yet.",
+  c_offline_info: "The repository owner needs to create the Supabase project and paste its address into community.config.ts (see docs/community.md).",
+  c_error: "Can't reach the database. Check your connection.", c_retry: "Retry",
+  c_all_weapons: "All weapons", c_max_rarity: "Max rarity", c_any: "any", c_sort_dps: "Strongest", c_sort_recent: "Newest",
+  c_role_boss: "Boss", c_role_farm: "Farm", c_role_hybrid: "Hybrid", c_vs_mine: "vs yours", c_vs_mine_info: "This build's boss DPS divided by your reference weapon's. Calculated here from the published stats.",
+  c_compare: "Compare", c_report: "Report", c_reported: "Reported", c_delete: "Delete", c_mine: "yours", c_empty: "No build matches.",
+  c_publish: "Publish", c_publish_title: "Publish this build", c_player: "Player name", c_role: "Used for", c_note: "Note",
+  c_public: "Visible to every player. You can delete it from this computer.", c_published: "Published",
+  c_need_weapon: "The name must end with a game weapon (e.g. Frostbite Barrett).", c_need_rarity: "Unknown rarity.",
+  c_close: "Close",
   victory: "Victory", yes: "yes", no: "no", floor: "Worst case", success: "Success", runs: "Runs", recent: "Latest runs", with_luck: "2x Luck included",
 };
 

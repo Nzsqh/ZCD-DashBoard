@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Players page: builds published by players, sorted by boss DPS, filtered by weapon, max rarity and use. DPS is recalculated in the app from the published stats.
+- Publish button on the Build page (player name, use, note). Your own builds can be deleted from the computer that published them; others can be reported.
+- Community database on Supabase (`supabase/schema.sql`) with stat checks, spam limits and hidden tokens. Setup in `docs/community.md`.
+- Codex fully translated: attachment stats in French, game rules and weapons in English.
+
 ## [1.0.0-alpha.1] - 2026-12-07
 
 Rewritten from scratch: Rust engine, Tauri desktop app, new interface.

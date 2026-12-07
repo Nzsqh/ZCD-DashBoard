@@ -25,6 +25,7 @@
 - 🎯 **Real boss DPS.** Type in the stats from your weapon card and get boss DPS, normal DPS and firing time, with crits, Double Shot, Giant Slayer and reload all counted. The formulas match the in-game codex.
 - 📈 **What to upgrade next.** Every stat is tested at +10 %, so you see which one pays off most for *your* build, not in general.
 - ⚖️ **Compare builds.** Put your gun next to any other build and see where the gap comes from: damage, crits, Double Shot, Giant Slayer, firing time.
+- 🌐 **Players' builds.** Publish your build in one click and browse everyone else's, sorted by boss DPS, filtered by weapon, max rarity (to find affordable builds) or use (boss, farm, hybrid). Open one to see exactly where it beats yours. DPS is always recalculated in the app, never taken from the database. See [docs/community.md](docs/community.md).
 - 🔨 **Forge odds.** Enter how many items you place from each world: the app adds up the luck, estimates the rate for every rarity from real readings, tells you how much luck you need for a target and whether to forge all at once or in small batches.
 - 💰 **Farm tracker.** Start/stop timer, gold per run, and your best zones ranked by gold per hour (only once there are enough runs to trust it).
 - 📚 **Codex.** All weapons, all attachment stats with their minimum rarity, and every known game rule with how sure we are of it: confirmed, observed, estimated or hypothesis.
@@ -39,7 +40,7 @@
 
 ## 🛡️ Safe by design
 
-ZCD Analytics never touches the game. No injection, no memory reading, no automatic clicks, farming or rerolls, and it never asks for your Roblox account. It only calculates from numbers you type in. Every result is a calculation or an estimate, never a promise: the forge roll is still made by the server.
+ZCD Analytics never touches the game. No injection, no memory reading, no automatic clicks, farming or rerolls, and it never asks for your Roblox account. It only calculates from numbers you type in. The only thing it sends online is a build you choose to publish, with the name you type. Every result is a calculation or an estimate, never a promise: the forge roll is still made by the server.
 
 ## 🚀 Installation
 
@@ -77,6 +78,7 @@ farm runs ──► gold per hour ──► zones ranked on the 95 % lower bound
 | `src-tauri/` | The desktop app. A single `call(cmd, args)` command talks to the engine |
 | `ui/` | The interface, in Svelte |
 | `server/` | Tiny local server to work on the interface in a browser |
+| `supabase/` | The community database: tables, checks and the three public functions |
 | `seed/` | Starting data: forge readings, weapons, attachment stats, known rules, community builds |
 
 ## ❓ FAQ
@@ -97,7 +99,8 @@ farm runs ──► gold per hour ──► zones ranked on the 95 % lower bound
 - [x] English and French
 - [ ] Read gold and wave from the game screen during a run (screen capture only)
 - [ ] Attachments: type your lines, see the final stats and what to reroll first
-- [ ] Top players' and clans' builds, if the game opens an official API
+- [x] Players' builds: publish, browse, compare
+- [ ] Clans: group builds by clan and weapon role
 
 ## 🙌 Help wanted
 

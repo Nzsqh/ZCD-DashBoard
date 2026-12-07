@@ -161,7 +161,9 @@ impl Store {
                     "reference": r, "dps": b, "levers": lv,
                     "farm": { "runs": runs.len(), "gold_per_hour": (hours > 0.0).then(|| runs.iter().map(|x| x.gold).sum::<f64>() / hours) },
                     "settings": { "language": self.get_setting("language"), "boosts": self.boosts(),
-                                  "notation": self.get_setting("notation").unwrap_or(json!("game")), "model": m },
+                                  "notation": self.get_setting("notation").unwrap_or(json!("game")), "model": m,
+                                  "community_token": self.get_setting("community_token"), "community_mine": self.get_setting("community_mine").unwrap_or(json!([])),
+                                  "community_player": self.get_setting("community_player") },
                     "first_run": self.get_setting("onboarded").is_none(),
                 }))
             }
@@ -222,6 +224,16 @@ impl Store {
                     "observations": obs,
                 }))
             }
+            // Builds venus d'ailleurs (base communautaire) : calculés ici, jamais crus sur parole.
+            "compute_many" => {
+                let list: Vec<Snapshot> = serde_json::from_value(a["snapshots"].clone()).map_err(e)?;
+                Ok(json!(list.iter().map(|s| dps::compute(s, &m)).collect::<Vec<_>>()))
+            }
+            "compare_raw" => {
+                let x: Snapshot = serde_json::from_value(a["a"].clone()).map_err(e)?;
+                let y: Snapshot = serde_json::from_value(a["b"].clone()).map_err(e)?;
+                Ok(json!({ "a": dps::compute(&x, &m), "b": dps::compute(&y, &m), "factors": dps::factors(&x, &y, &m) }))
+            }
             "add_observation" => {
                 let mut o: Observation = serde_json::from_value(a["observation"].clone()).map_err(e)?;
                 o.luck_mult = self.luck_mult();
@@ -276,6 +288,10 @@ mod tests {
         let deagle = s.call("snapshots", &json!({})).unwrap().as_array().unwrap().iter()
             .find(|x| x["snapshot"]["name"] == "Galaxy Deagle").cloned().unwrap();
         assert!((deagle["dps"]["boss_dps"].as_f64().unwrap() / 1.4715e12 - 1.0).abs() < 1e-3);
+        let raw = json!({"name": "Deagle", "label": "", "values": {"damage": 6369372.0, "fire_rate": 4427.0, "magazine": 61.0,
+            "reload": 0.16, "crit_chance": 100.0, "crit_damage": 23.26, "double_shot": 768.0, "giant_slayer": 1751.0}});
+        let many = s.call("compute_many", &json!({"snapshots": [raw.clone()]})).unwrap();
+        assert!((many[0]["boss_dps"].as_f64().unwrap() / 1.4715e12 - 1.0).abs() < 1e-3);
         s.call("onboard", &json!({"language": "fr", "boosts": ["x2_luck"], "examples": true})).unwrap();
         let st = s.call("state", &json!({})).unwrap();
         assert_eq!(st["reference"]["name"], json!("Pistol"));

@@ -1,0 +1,179 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { call } from "../lib/api";
+  import { app } from "../lib/store.svelte";
+  import { t, lang } from "../lib/i18n.svelte";
+  import { big, ratio } from "../lib/format.svelte";
+  import { RARITIES, rarityColor, rarityName } from "../lib/rarity";
+  import { configured, listBuilds, mine, removeBuild, reportBuild, toSnapshot, WEAPONS, type CommunityBuild } from "../lib/community";
+  import Info from "../lib/Info.svelte";
+
+  type Row = CommunityBuild & { boss: number };
+  let rows: Row[] = $state([]);
+  let status = $state<"loading" | "ok" | "error" | "off">(configured ? "loading" : "off");
+  let weapon = $state(""), maxRarity = $state(""), role = $state(""), sort = $state<"dps" | "recent">("dps");
+  let open: number | null = $state(null);
+  let cmp: any = $state(null);
+  let reported: number[] = $state([]);
+
+  async function load() {
+    if (!configured) return;
+    status = "loading";
+    try {
+      const list = await listBuilds();
+      const dps: any[] = await call("compute_many", { snapshots: list.map(toSnapshot) });
+      rows = list.map((b, i) => ({ ...b, boss: dps[i]?.boss_dps ?? 0 }));
+      status = "ok";
+    } catch { status = "error"; }
+  }
+  onMount(load);
+
+  const myBoss = $derived(app.state?.dps?.boss_dps ?? 0);
+  const mineIds = $derived(mine());
+  const shown = $derived.by(() => {
+    const cap = maxRarity ? RARITIES.indexOf(maxRarity as any) : 99;
+    return rows
+      .filter((r) => (!weapon || r.weapon === weapon) && (!role || r.role === role) && RARITIES.indexOf(r.rarity as any) <= cap)
+      .sort((a, b) => (sort === "dps" ? b.boss - a.boss : b.created_at.localeCompare(a.created_at)));
+  });
+
+  async function toggle(r: Row) {
+    if (open === r.id) { open = null; return; }
+    open = r.id; cmp = null;
+    const ref = app.state?.reference;
+    if (ref) cmp = await call("compare_raw", { a: ref, b: toSnapshot(r) });
+  }
+  async function report(id: number) { await reportBuild(id); reported = [...reported, id]; }
+  async function del(id: number) { if (await removeBuild(id)) rows = rows.filter((r) => r.id !== id); }
+
+  const date = (s: string) => new Date(s).toLocaleDateString(lang.code === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "short" });
+  const FACTOR: Record<string, string> = { damage: "f_damage", fire_rate: "f_fire_rate", crit: "f_crit", double_shot: "f_double_shot",
+    uptime: "f_uptime", giant_slayer: "f_giant_slayer" };
+</script>
+
+<div class="head">
+  <h1>{t("c_title")}</h1>
+  {#if status === "ok"}<span class="faint">{rows.length} {t("c_count")}</span>{/if}
+</div>
+
+{#if status === "off"}
+  <p class="muted">{t("c_offline")}<Info text={t("c_offline_info")} /></p>
+{:else if status === "error"}
+  <p class="muted">{t("c_error")} <button class="ghost" onclick={load}>{t("c_retry")}</button></p>
+{:else}
+  <div class="filters">
+    <select bind:value={weapon} aria-label={t("c_all_weapons")}>
+      <option value="">{t("c_all_weapons")}</option>
+      {#each WEAPONS as w}<option>{w}</option>{/each}
+    </select>
+    <label class="inline">{t("c_max_rarity")}
+      <select bind:value={maxRarity}>
+        <option value="">{t("c_any")}</option>
+        {#each RARITIES.slice(4) as r}<option value={r}>{rarityName(r, lang.code)}</option>{/each}
+      </select>
+    </label>
+    <div class="seg">
+      {#each [["", "c_any"], ["boss", "c_role_boss"], ["farm", "c_role_farm"], ["hybrid", "c_role_hybrid"]] as [v, k]}
+        <button class:on={role === v} onclick={() => (role = v)}>{t(k as any)}</button>
+      {/each}
+    </div>
+    <div class="seg right">
+      <button class:on={sort === "dps"} onclick={() => (sort = "dps")}>{t("c_sort_dps")}</button>
+      <button class:on={sort === "recent"} onclick={() => (sort = "recent")}>{t("c_sort_recent")}</button>
+    </div>
+  </div>
+
+  {#if status === "loading"}
+    <p class="faint">…</p>
+  {:else if shown.length === 0}
+    <p class="muted">{t("c_empty")}</p>
+  {:else}
+    <div class="table">
+      <div class="th"><span></span><span></span><span class="r">{t("boss_dps")}</span><span class="r">{t("c_vs_mine")}<Info text={t("c_vs_mine_info")} /></span><span></span></div>
+      {#each shown as r (r.id)}
+        <div class="row" class:open={open === r.id} style="--rc: {rarityColor(r.rarity)}">
+          <button class="main" onclick={() => toggle(r)} aria-expanded={open === r.id}>
+            <span class="who">
+              <strong>{r.skin ? `${r.skin} ` : ""}{r.weapon}</strong>
+              <span class="rar"><i></i>{rarityName(r.rarity, lang.code)}</span>
+            </span>
+            <span class="meta faint">{r.player}{mineIds.includes(r.id) ? ` (${t("c_mine")})` : ""}, {date(r.created_at)}, {t(`c_role_${r.role}` as any)}</span>
+            <span class="r num dps">{big(r.boss)}</span>
+            <span class="r num" class:up={myBoss > 0 && r.boss > myBoss}>{myBoss > 0 ? ratio(r.boss / myBoss) : "—"}</span>
+          </button>
+          <span class="acts">
+            {#if mineIds.includes(r.id)}
+              <button class="ghost" onclick={() => del(r.id)}>{t("c_delete")}</button>
+            {:else if reported.includes(r.id)}
+              <span class="faint small">{t("c_reported")}</span>
+            {:else}
+              <button class="ghost" onclick={() => report(r.id)}>{t("c_report")}</button>
+            {/if}
+          </span>
+        </div>
+        {#if open === r.id}
+          <div class="detail">
+            {#if r.note}<p class="note">{r.note}</p>{/if}
+            <dl>
+              {#each Object.entries(r.stats) as [k, v]}
+                <div><dt>{k.split("_").map((x) => x[0].toUpperCase() + x.slice(1)).join(" ")}</dt><dd class="num">{v >= 1e6 ? big(v) : v.toLocaleString(lang.code === "fr" ? "fr-FR" : "en-US")}</dd></div>
+              {/each}
+            </dl>
+            {#if cmp}
+              <ul class="factors">
+                {#each cmp.factors as f}
+                  <li><span>{t(FACTOR[f.key] as any)}</span>
+                    <span class="num" class:up={f.ratio > 1.0001} class:down={f.ratio < 0.9999}>{ratio(f.ratio)}</span></li>
+                {/each}
+              </ul>
+            {/if}
+          </div>
+        {/if}
+      {/each}
+    </div>
+  {/if}
+{/if}
+
+<style>
+  .head { display: flex; align-items: baseline; gap: 1rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.7rem 1rem; align-items: center; margin: 1.4rem 0 1.2rem; }
+  .inline { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); }
+  .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  .seg.right { margin-left: auto; }
+  .seg button { border: 0; border-radius: 0; background: transparent; color: var(--muted); padding: 0.4rem 0.8rem; }
+  .seg button + button { border-left: 1px solid var(--rule); }
+  .seg button.on { background: var(--steel-2); color: var(--text); box-shadow: inset 0 -2px var(--brass); }
+  .table { max-width: 1000px; }
+  .th, .main { display: grid; grid-template-columns: minmax(180px, 1.2fr) minmax(160px, 1.4fr) 7rem 6rem; gap: 1rem; align-items: center; }
+  .th { color: var(--faint); font-size: var(--step--1); padding: 0 6.5rem 0.4rem 0.9rem; }
+  .row { position: relative; display: flex; align-items: center; border-top: 1px solid var(--rule); }
+  .row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--rc); }
+  .main { flex: 1; all: unset; flex: 1; display: grid; grid-template-columns: minmax(180px, 1.2fr) minmax(160px, 1.4fr) 7rem 6rem; gap: 1rem;
+    align-items: center; padding: 0.65rem 0 0.65rem 0.9rem; cursor: pointer; }
+  .main:hover strong, .main:focus-visible strong { color: var(--brass); }
+  .main:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
+  .who { display: flex; align-items: baseline; gap: 0.6rem; }
+  .rar { font-size: var(--step--1); color: var(--muted); display: inline-flex; align-items: center; gap: 0.35rem; }
+  .rar i { width: 8px; height: 8px; border-radius: 2px; background: var(--rc); }
+  .meta { font-size: var(--step--1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r { text-align: right; }
+  .dps { font-weight: 600; font-size: var(--step-1); }
+  .acts { width: 6.5rem; text-align: right; }
+  .small { font-size: var(--step--1); }
+  .up { color: var(--good); }
+  .down { color: var(--bad); }
+  .detail { padding: 0.4rem 0 1.2rem 0.9rem; box-shadow: inset 3px 0 var(--rule); display: grid; grid-template-columns: 1fr 260px; gap: 2rem; max-width: 1000px; }
+  .note { grid-column: 1 / -1; margin: 0; color: var(--muted); }
+  dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.5rem 1rem; margin: 0; }
+  dl div { display: grid; }
+  dt { color: var(--faint); font-size: var(--step--1); }
+  dd { margin: 0; }
+  .factors { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; align-content: start; }
+  .factors li { display: flex; justify-content: space-between; color: var(--muted); }
+  @media (max-width: 860px) {
+    .th { display: none; }
+    .main { grid-template-columns: 1fr auto; }
+    .meta { grid-column: 1; }
+    .detail { grid-template-columns: 1fr; }
+  }
+</style>

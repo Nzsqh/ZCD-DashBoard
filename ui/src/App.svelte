@@ -7,6 +7,7 @@
   import Forge from "./pages/Forge.svelte";
   import Farm from "./pages/Farm.svelte";
   import Codex from "./pages/Codex.svelte";
+  import Community from "./pages/Community.svelte";
   import Settings from "./pages/Settings.svelte";
   import Welcome from "./pages/Welcome.svelte";
 
@@ -15,6 +16,7 @@
   const NAV = [
     { id: "home", key: "nav_home", d: "M3 10.5 10 4l7 6.5V17h-4.5v-4h-5v4H3z" },
     { id: "build", key: "nav_build", d: "M3 12h9l2-3h3M3 12v3h4M12 12l1 3" },
+    { id: "community", key: "nav_community", d: "M7 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 16c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5M13.5 9a2 2 0 1 0 0-4M14.5 11.6c1.8.4 3 2 3 4.4" },
     { id: "forge", key: "nav_forge", d: "M4 8h12l-2 4H6zM8 12v4M12 12v4M6 16h8M10 3v3" },
     { id: "farm", key: "nav_farm", d: "M4 16V9M8 16V5M12 16v-6M16 16V7" },
     { id: "codex", key: "nav_codex", d: "M4 4h5a2 2 0 0 1 2 2v10a2 2 0 0 0-2-2H4zM16 4h-5" },
@@ -48,6 +50,7 @@
       <p class="muted">…</p>
     {:else if app.page === "home"}<Home />
     {:else if app.page === "build"}<Build />
+    {:else if app.page === "community"}<Community />
     {:else if app.page === "forge"}<Forge />
     {:else if app.page === "farm"}<Farm />
     {:else if app.page === "codex"}<Codex />

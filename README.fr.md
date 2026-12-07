@@ -25,6 +25,7 @@
 - 🎯 **Le vrai DPS boss.** Recopie les stats de ta carte d'arme : DPS boss, DPS normal et temps de tir, avec critiques, Double Shot, Giant Slayer et rechargement. Les formules suivent le codex du jeu.
 - 📈 **Quoi améliorer ensuite.** Chaque stat est testée à +10 % : tu vois laquelle rapporte le plus sur *ton* build.
 - ⚖️ **Comparer des builds.** Mets ton arme face à un autre build et vois d'où vient l'écart : dégâts, critiques, Double Shot, Giant Slayer, temps de tir.
+- 🌐 **Builds des joueurs.** Publie ton build en un clic et parcours ceux des autres, triés par DPS boss, filtrés par arme, rareté max (pour trouver des builds abordables) ou usage (boss, farm, hybride). Ouvre-en un pour voir exactement où il bat le tien. Le DPS est toujours recalculé dans l'appli, jamais repris de la base. Voir [docs/community.md](docs/community.md).
 - 🔨 **Chances de forge.** Indique combien d'items tu places par monde : l'appli additionne la chance, estime le taux de chaque rareté à partir de vrais relevés, te dit quelle chance il faut pour viser une rareté, et s'il vaut mieux tout forger d'un coup ou en plusieurs fois.
 - 💰 **Suivi du farm.** Chrono démarrer/arrêter, or par run, et tes meilleures zones classées à l'or par heure (seulement quand il y a assez de runs pour s'y fier).
 - 📚 **Codex.** Toutes les armes, toutes les stats d'accessoires avec leur rareté minimale, et chaque règle connue du jeu avec son degré de certitude : confirmé, observé, estimé ou hypothèse.
@@ -39,7 +40,7 @@
 
 ## 🛡️ Sûr par conception
 
-ZCD Analytics ne touche jamais au jeu. Pas d'injection, pas de lecture mémoire, pas de clic, de farm ou de reroll automatique, et il ne demande jamais ton compte Roblox. Il calcule seulement à partir des chiffres que tu saisis. Chaque résultat est un calcul ou une estimation, jamais une promesse : le tirage de la forge reste fait par le serveur.
+ZCD Analytics ne touche jamais au jeu. Pas d'injection, pas de lecture mémoire, pas de clic, de farm ou de reroll automatique, et il ne demande jamais ton compte Roblox. Il calcule seulement à partir des chiffres que tu saisis. La seule chose envoyée en ligne, c'est un build que tu choisis de publier, avec le pseudo que tu tapes. Chaque résultat est un calcul ou une estimation, jamais une promesse : le tirage de la forge reste fait par le serveur.
 
 ## 🚀 Installation
 
@@ -77,6 +78,7 @@ runs de farm ──► or par heure ──► zones classées sur la borne basse
 | `src-tauri/` | L'appli de bureau. Une seule commande `call(cmd, args)` parle au moteur |
 | `ui/` | L'interface, en Svelte |
 | `server/` | Petit serveur local pour travailler sur l'interface dans un navigateur |
+| `supabase/` | La base communautaire : tables, contrôles et les trois fonctions publiques |
 | `seed/` | Données de départ : relevés de forge, armes, stats d'accessoires, règles connues, builds de la communauté |
 
 ## ❓ FAQ
@@ -97,7 +99,8 @@ runs de farm ──► or par heure ──► zones classées sur la borne basse
 - [x] Français et anglais
 - [ ] Lire l'or et la vague sur l'écran du jeu pendant un run (capture d'écran uniquement)
 - [ ] Accessoires : saisir ses lignes, voir les stats finales et quoi reroll en premier
-- [ ] Builds des meilleurs joueurs et des clans, si le jeu ouvre une API officielle
+- [x] Builds des joueurs : publier, parcourir, comparer
+- [ ] Clans : regrouper les builds par clan et par rôle d'arme
 
 ## 🙌 Un coup de main
 

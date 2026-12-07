@@ -5,6 +5,8 @@
   import { t } from "../lib/i18n.svelte";
   import { big, pct, signed, parseGame, seconds, ratio } from "../lib/format.svelte";
   import Info from "../lib/Info.svelte";
+  import { configured, publish, splitName, type Role } from "../lib/community";
+  import { RARITIES } from "../lib/rarity";
 
   const FIELDS = [
     ["damage", "Damage", ""], ["fire_rate", "Fire Rate", "/min"], ["magazine", "Magazine", ""], ["reload", "Reload", "s"],
@@ -55,6 +57,24 @@
     setTimeout(() => (savedMsg = ""), 2500);
   }
 
+  let pubOpen = $state(false);
+  let player = $state(app.state?.settings?.community_player ?? "");
+  let role: Role = $state("boss");
+  let note = $state("");
+  let pubMsg = $state(""), pubErr = $state("");
+  async function doPublish() {
+    pubErr = "";
+    const { weapon, skin } = splitName(name);
+    if (!weapon) { pubErr = t("c_need_weapon"); return; }
+    const rar = RARITIES.find((r) => r.toLowerCase() === rarity.trim().toLowerCase());
+    if (!rar) { pubErr = t("c_need_rarity"); return; }
+    try {
+      await publish({ player: player.trim(), weapon, skin, rarity: rar, role, stats: snapshot().values, note: note.trim() || null });
+      pubMsg = t("c_published"); pubOpen = false; note = "";
+      setTimeout(() => (pubMsg = ""), 3000);
+    } catch (e: any) { pubErr = String(e.message ?? e); }
+  }
+
   async function compare() {
     const ref = app.state?.reference;
     cmp = cmpId && ref?.id ? await call("compare", { a: ref.id, b: cmpId }) : null;
@@ -91,8 +111,26 @@
     </div>
     <div class="actions">
       <button class="primary" onclick={save}>{t("save_as")}</button>
+      {#if configured}<button onclick={() => (pubOpen = !pubOpen)} aria-expanded={pubOpen}>{t("c_publish")}</button>{/if}
       {#if savedMsg}<span class="ok">{savedMsg}</span>{/if}
+      {#if pubMsg}<span class="ok">{pubMsg}</span>{/if}
     </div>
+    {#if pubOpen}
+      <div class="pub">
+        <h2>{t("c_publish_title")}</h2>
+        <label><span>{t("c_player")}</span><input bind:value={player} maxlength="24" /></label>
+        <label><span>{t("c_role")}</span>
+          <select bind:value={role}>
+            <option value="boss">{t("c_role_boss")}</option><option value="farm">{t("c_role_farm")}</option><option value="hybrid">{t("c_role_hybrid")}</option>
+          </select></label>
+        <label><span>{t("c_note")}</span><input bind:value={note} maxlength="140" /></label>
+        <p class="faint small">{t("c_public")}</p>
+        <div class="actions">
+          <button class="primary" onclick={doPublish} disabled={player.trim().length < 2}>{t("c_publish")}</button>
+          {#if pubErr}<span class="err">{pubErr}</span>{/if}
+        </div>
+      </div>
+    {/if}
   </section>
 
   <section class="out">
@@ -163,6 +201,12 @@
   .unit { position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%); color: var(--faint); font-size: var(--step--1); }
   .actions { margin-top: 1.2rem; display: flex; align-items: center; gap: 1rem; }
   .ok { color: var(--good); }
+  .err { color: var(--bad); }
+  .pub { margin-top: 1.2rem; padding: 1rem 1.2rem; border: 1px solid var(--brass); border-radius: 6px; display: grid; gap: 0.5rem; }
+  .pub h2 { margin: 0 0 0.3rem; }
+  .pub label { grid-template-columns: 6rem 1fr; }
+  .pub input, .pub select { width: 100%; }
+  .small { font-size: var(--step--1); margin: 0.2rem 0 0; }
   .headline { display: flex; align-items: baseline; gap: 0.9rem; flex-wrap: wrap; }
   .value { font-size: clamp(2.6rem, 5vw, 4.2rem); font-weight: 700; line-height: 1; }
   .delta { font-size: var(--step-1); color: var(--bad); }
