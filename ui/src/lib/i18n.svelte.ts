@@ -2,7 +2,7 @@
 export const lang = $state({ code: (navigator.language?.startsWith("fr") ? "fr" : "en") as "fr" | "en" });
 
 const EN = {
-  nav_home: "Home", nav_community: "Players", nav_build: "Build", nav_forge: "Forge", nav_farm: "Farm", nav_codex: "Codex", nav_settings: "Settings",
+  nav_home: "Home", nav_community: "Players", nav_build: "My build", nav_forge: "Forge", nav_farm: "Farm", nav_codex: "Codex", nav_settings: "Settings",
   boss_dps: "Boss DPS", boss_dps_info: "Theoretical DPS against a boss, including Giant Slayer and reload time. Calculated, not measured.",
   normal_dps: "Normal DPS", burst_dps: "Without reload", uptime: "Firing time", uptime_info: "Share of time the weapon is firing. The rest is reloading.",
   next_upgrade: "What pays off most", next_upgrade_info: "Boss DPS gain for +10 % on each stat. Recalculated whenever the build changes.",
@@ -45,13 +45,18 @@ const EN = {
   c_compare: "Compare", c_report: "Report", c_reported: "Reported", c_delete: "Delete", c_mine: "yours", c_empty: "No build matches.",
   c_publish: "Publish", c_publish_title: "Publish this build", c_player: "Player name", c_role: "Used for", c_note: "Note",
   c_public: "Visible to every player. You can delete it from this computer.", c_published: "Published",
+  my_build: "My build", card_drop: "Drop a screenshot of your weapon card", card_drop_hint: "or paste it (Ctrl+V), or click to pick a file",
+  card_reading: "Reading the card…", card_read: "stats read. Check them before saving.", card_alt: "Your weapon card",
+  card_unreadable: "Couldn't read this image. Type the stats by hand.", visibility: "Visibility", private: "Private", public: "Public",
+  private_hint: "Only on this computer.", public_hint: "Visible on the Players page, with your screenshot. You can make it private again later.",
+  save_publish: "Save and publish", card_show: "Screenshot",
   c_weapon: "Weapon", c_skin: "Skin (optional)", w_name: "Weapon name", w_rarity: "Rarity", c_close: "Close", c_err_stats: "One of the stats is out of range.", c_err_rate: "Too many builds published from this connection. Try again in an hour.",
   c_err_limit: "This computer has reached 30 published builds. Delete one first.", c_err_generic: "The database refused this build.",
   victory: "Victory", yes: "yes", no: "no", floor: "Worst case", success: "Success", runs: "Runs", recent: "Latest runs", with_luck: "2x Luck included",
 };
 type Key = keyof typeof EN;
 const FR: Record<Key, string> = {
-  nav_home: "Accueil", nav_community: "Joueurs", nav_build: "Build", nav_forge: "Forge", nav_farm: "Farm", nav_codex: "Codex", nav_settings: "Réglages",
+  nav_home: "Accueil", nav_community: "Joueurs", nav_build: "Mon build", nav_forge: "Forge", nav_farm: "Farm", nav_codex: "Codex", nav_settings: "Réglages",
   boss_dps: "DPS boss", boss_dps_info: "DPS théorique contre un boss, avec Giant Slayer et le temps de rechargement. Calculé, pas mesuré.",
   normal_dps: "DPS normal", burst_dps: "Sans rechargement", uptime: "Temps de tir", uptime_info: "Part du temps où l'arme tire. Le reste part en rechargement.",
   next_upgrade: "Ce qui rapporte le plus", next_upgrade_info: "Gain de DPS boss pour +10 % sur chaque stat. Recalculé à chaque changement de build.",
@@ -94,6 +99,11 @@ const FR: Record<Key, string> = {
   c_compare: "Comparer", c_report: "Signaler", c_reported: "Signalé", c_delete: "Supprimer", c_mine: "à toi", c_empty: "Aucun build ne correspond.",
   c_publish: "Publier", c_publish_title: "Publier ce build", c_player: "Pseudo", c_role: "Usage", c_note: "Note",
   c_public: "Visible par tous les joueurs. Tu pourras le supprimer depuis cet ordinateur.", c_published: "Publié",
+  my_build: "Mon build", card_drop: "Glisse une capture de ta carte d'arme", card_drop_hint: "ou colle-la (Ctrl+V), ou clique pour choisir un fichier",
+  card_reading: "Lecture de la carte…", card_read: "stats lues. Vérifie-les avant d'enregistrer.", card_alt: "Ta carte d'arme",
+  card_unreadable: "Image illisible. Saisis les stats à la main.", visibility: "Visibilité", private: "Privé", public: "Public",
+  private_hint: "Seulement sur cet ordinateur.", public_hint: "Visible dans Joueurs, avec ta capture. Tu pourras le repasser en privé.",
+  save_publish: "Enregistrer et publier", card_show: "Capture",
   c_weapon: "Arme", c_skin: "Skin (facultatif)", w_name: "Nom de l'arme", w_rarity: "Rareté", c_close: "Fermer", c_err_stats: "Une des stats est hors limites.", c_err_rate: "Trop de builds publiés depuis cette connexion. Réessaie dans une heure.",
   c_err_limit: "Cet ordinateur a déjà publié 30 builds. Supprimes-en un d'abord.", c_err_generic: "La base a refusé ce build.",
   victory: "Victoire", yes: "oui", no: "non", floor: "Au pire", success: "Réussite", runs: "Runs", recent: "Derniers runs", with_luck: "2x Chance compris",

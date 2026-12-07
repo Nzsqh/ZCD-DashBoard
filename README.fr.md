@@ -22,10 +22,11 @@
 
 ## ✨ Fonctionnalités
 
-- 🎯 **Le vrai DPS boss.** Recopie les stats de ta carte d'arme : DPS boss, DPS normal et temps de tir, avec critiques, Double Shot, Giant Slayer et rechargement. Les formules suivent le codex du jeu.
+- 📸 **Depuis une capture.** Glisse ou colle une capture de ta carte d'arme : les stats sont lues sur ton PC (rien n'est envoyé), tu vérifies, c'est fait.
+- 🎯 **Le vrai DPS boss.** Saisis ou fais lire les stats de ta carte d'arme : DPS boss, DPS normal et temps de tir, avec critiques, Double Shot, Giant Slayer et rechargement. Les formules suivent le codex du jeu.
 - 📈 **Quoi améliorer ensuite.** Chaque stat est testée à +10 % : tu vois laquelle rapporte le plus sur *ton* build.
 - ⚖️ **Comparer des builds.** Mets ton arme face à un autre build et vois d'où vient l'écart : dégâts, critiques, Double Shot, Giant Slayer, temps de tir.
-- 🌐 **Builds des joueurs.** Publie ton build en un clic et parcours ceux des autres, triés par DPS boss, filtrés par arme, rareté max (pour trouver des builds abordables) ou usage (boss, farm, hybride). Ouvre-en un pour voir exactement où il bat le tien. Le DPS est toujours recalculé dans l'appli, jamais repris de la base. Voir [docs/community.md](docs/community.md).
+- 🌐 **Builds des joueurs.** Garde ton build privé ou rends-le public, avec sa capture comme preuve. Publie en un clic et parcours ceux des autres, triés par DPS boss, filtrés par arme, rareté max (pour trouver des builds abordables) ou usage (boss, farm, hybride). Ouvre-en un pour voir exactement où il bat le tien. Le DPS est toujours recalculé dans l'appli, jamais repris de la base. Voir [docs/community.md](docs/community.md).
 - 🔨 **Chances de forge.** Indique combien d'items tu places par monde : l'appli additionne la chance, estime le taux de chaque rareté à partir de vrais relevés, te dit quelle chance il faut pour viser une rareté, et s'il vaut mieux tout forger d'un coup ou en plusieurs fois.
 - 💰 **Suivi du farm.** Chrono démarrer/arrêter, or par run, et tes meilleures zones classées à l'or par heure (seulement quand il y a assez de runs pour s'y fier).
 - 📚 **Codex.** Toutes les armes, toutes les stats d'accessoires avec leur rareté minimale, et chaque règle connue du jeu avec son degré de certitude : confirmé, observé, estimé ou hypothèse.
@@ -76,7 +77,7 @@ runs de farm ──► or par heure ──► zones classées sur la borne basse
 |---|---|
 | `core/` | Moteur en Rust : nombres du jeu (K, M, B, T…), DPS, empilement des accessoires, modèle de forge, farm, stockage SQLite |
 | `src-tauri/` | L'appli de bureau. Une seule commande `call(cmd, args)` parle au moteur |
-| `ui/` | L'interface, en Svelte |
+| `ui/` | L'interface, en Svelte. Les captures sont lues avec [Tesseract.js](https://tesseract.projectnaptha.com), embarqué |
 | `server/` | Petit serveur local pour travailler sur l'interface dans un navigateur |
 | `supabase/` | La base communautaire : tables, contrôles et les trois fonctions publiques |
 | `seed/` | Données de départ : relevés de forge, armes, stats d'accessoires, règles connues, builds de la communauté |

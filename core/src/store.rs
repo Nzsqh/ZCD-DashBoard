@@ -162,7 +162,8 @@ impl Store {
                     "settings": { "language": self.get_setting("language"), "boosts": self.boosts(),
                                   "notation": self.get_setting("notation").unwrap_or(json!("game")), "model": m,
                                   "community_token": self.get_setting("community_token"), "community_mine": self.get_setting("community_mine").unwrap_or(json!([])),
-                                  "community_player": self.get_setting("community_player") },
+                                  "community_player": self.get_setting("community_player"),
+                                  "community_current": self.get_setting("community_current") },
                     "first_run": self.get_setting("onboarded").is_none(),
                 }))
             }

@@ -5,7 +5,7 @@
   import { t, lang } from "../lib/i18n.svelte";
   import { big, ratio } from "../lib/format.svelte";
   import { RARITIES, rarityColor, rarityName } from "../lib/rarity";
-  import { configured, listBuilds, mine, removeBuild, reportBuild, toSnapshot, WEAPONS, type CommunityBuild } from "../lib/community";
+  import { configured, getCard, listBuilds, mine, removeBuild, reportBuild, toSnapshot, WEAPONS, type CommunityBuild } from "../lib/community";
   import Info from "../lib/Info.svelte";
 
   type Row = CommunityBuild & { boss: number };
@@ -14,6 +14,8 @@
   let weapon = $state(""), maxRarity = $state(""), role = $state(""), sort = $state<"dps" | "recent">("dps");
   let open: number | null = $state(null);
   let cmp: any = $state(null);
+  let card: string | null = $state(null);
+  let zoom = $state(false);
   let reported: number[] = $state([]);
 
   async function load() {
@@ -39,9 +41,10 @@
 
   async function toggle(r: Row) {
     if (open === r.id) { open = null; return; }
-    open = r.id; cmp = null;
+    open = r.id; cmp = null; card = null;
     const ref = app.state?.reference;
     if (ref) cmp = await call("compare_raw", { a: ref, b: toSnapshot(r) });
+    if (r.has_card) card = await getCard(r.id).catch(() => null);
   }
   async function report(id: number) { await reportBuild(id); reported = [...reported, id]; }
   async function del(id: number) { if (await removeBuild(id)) rows = rows.filter((r) => r.id !== id); }
@@ -112,8 +115,11 @@
           </span>
         </div>
         {#if open === r.id}
-          <div class="detail">
+          <div class="detail" class:with-card={card}>
             {#if r.note}<p class="note">{r.note}</p>{/if}
+            {#if card}
+              <button class="card" onclick={() => (zoom = true)} aria-label={t("card_show")}><img src={card} alt={t("card_show")} /></button>
+            {/if}
             <dl>
               {#each Object.entries(r.stats) as [k, v]}
                 <div><dt>{k.split("_").map((x) => x[0].toUpperCase() + x.slice(1)).join(" ")}</dt><dd class="num">{v >= 1e6 ? big(v) : v.toLocaleString(lang.code === "fr" ? "fr-FR" : "en-US")}</dd></div>
@@ -132,6 +138,10 @@
       {/each}
     </div>
   {/if}
+{/if}
+
+{#if zoom && card}
+  <button class="zoom" onclick={() => (zoom = false)} aria-label={t("c_close")}><img src={card} alt={t("card_show")} /></button>
 {/if}
 
 <style>
@@ -162,8 +172,14 @@
   .small { font-size: var(--step--1); }
   .up { color: var(--good); }
   .down { color: var(--bad); }
-  .detail { padding: 0.4rem 0 1.2rem 0.9rem; box-shadow: inset 3px 0 var(--rule); display: grid; grid-template-columns: 1fr 260px; gap: 2rem; max-width: 1000px; }
+  .detail { padding: 0.4rem 0 1.2rem 0.9rem; box-shadow: inset 3px 0 var(--rule); display: grid; grid-template-columns: 1fr 260px; gap: 1rem 2rem;
+    max-width: 1000px; align-items: start; }
+  .detail.with-card { grid-template-columns: auto 1fr 240px; }
   .note { grid-column: 1 / -1; margin: 0; color: var(--muted); }
+  .card { all: unset; cursor: zoom-in; width: fit-content; }
+  .card img { max-height: 170px; max-width: 100%; border-radius: 4px; border: 1px solid var(--rule); display: block; }
+  .zoom { all: unset; position: fixed; inset: 0; z-index: 60; background: rgba(10, 12, 15, 0.85); display: grid; place-items: center; cursor: zoom-out; }
+  .zoom img { max-width: 92vw; max-height: 90vh; border-radius: 6px; }
   dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.5rem 1rem; margin: 0; }
   dl div { display: grid; }
   dt { color: var(--faint); font-size: var(--step--1); }

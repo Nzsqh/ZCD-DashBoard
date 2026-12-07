@@ -3,3 +3,4 @@ ui/node_modules/
 ui/dist/
 *.sqlite3
 src-tauri/gen/
+ui/public/ocr/

@@ -22,10 +22,11 @@
 
 ## ✨ Features
 
-- 🎯 **Real boss DPS.** Type in the stats from your weapon card and get boss DPS, normal DPS and firing time, with crits, Double Shot, Giant Slayer and reload all counted. The formulas match the in-game codex.
+- 📸 **From a screenshot.** Drop or paste a screenshot of your weapon card: the stats are read on your PC (no upload), you check them, done.
+- 🎯 **Real boss DPS.** Type in or read the stats from your weapon card and get boss DPS, normal DPS and firing time, with crits, Double Shot, Giant Slayer and reload all counted. The formulas match the in-game codex.
 - 📈 **What to upgrade next.** Every stat is tested at +10 %, so you see which one pays off most for *your* build, not in general.
 - ⚖️ **Compare builds.** Put your gun next to any other build and see where the gap comes from: damage, crits, Double Shot, Giant Slayer, firing time.
-- 🌐 **Players' builds.** Publish your build in one click and browse everyone else's, sorted by boss DPS, filtered by weapon, max rarity (to find affordable builds) or use (boss, farm, hybrid). Open one to see exactly where it beats yours. DPS is always recalculated in the app, never taken from the database. See [docs/community.md](docs/community.md).
+- 🌐 **Players' builds.** Keep your build private or make it public, with its screenshot as proof. Publish in one click and browse everyone else's, sorted by boss DPS, filtered by weapon, max rarity (to find affordable builds) or use (boss, farm, hybrid). Open one to see exactly where it beats yours. DPS is always recalculated in the app, never taken from the database. See [docs/community.md](docs/community.md).
 - 🔨 **Forge odds.** Enter how many items you place from each world: the app adds up the luck, estimates the rate for every rarity from real readings, tells you how much luck you need for a target and whether to forge all at once or in small batches.
 - 💰 **Farm tracker.** Start/stop timer, gold per run, and your best zones ranked by gold per hour (only once there are enough runs to trust it).
 - 📚 **Codex.** All weapons, all attachment stats with their minimum rarity, and every known game rule with how sure we are of it: confirmed, observed, estimated or hypothesis.
@@ -76,7 +77,7 @@ farm runs ──► gold per hour ──► zones ranked on the 95 % lower bound
 |---|---|
 | `core/` | Engine in Rust: game numbers (K, M, B, T…), DPS, attachment stacking, forge model, farm stats, SQLite storage |
 | `src-tauri/` | The desktop app. A single `call(cmd, args)` command talks to the engine |
-| `ui/` | The interface, in Svelte |
+| `ui/` | The interface, in Svelte. Screenshots are read with [Tesseract.js](https://tesseract.projectnaptha.com), bundled |
 | `server/` | Tiny local server to work on the interface in a browser |
 | `supabase/` | The community database: tables, checks and the three public functions |
 | `seed/` | Starting data: forge readings, weapons, attachment stats, known rules, community builds |

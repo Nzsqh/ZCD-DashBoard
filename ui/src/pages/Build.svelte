@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, onDestroy } from "svelte";
   import { call } from "../lib/api";
-  import { app, refresh } from "../lib/store.svelte";
-  import { t } from "../lib/i18n.svelte";
+  import { app, refresh, setSetting } from "../lib/store.svelte";
+  import { t, lang } from "../lib/i18n.svelte";
   import { big, pct, signed, parseGame, seconds, ratio } from "../lib/format.svelte";
   import Info from "../lib/Info.svelte";
-  import { configured, publish, splitName, WEAPONS, type Role } from "../lib/community";
+  import { configured, mine, publish, removeBuild, splitName, WEAPONS, type Role } from "../lib/community";
   import { parseRarity, RARITIES, rarityColor, rarityName } from "../lib/rarity";
-  import { lang } from "../lib/i18n.svelte";
+  import { compress, readCard } from "../lib/card";
 
   const FIELDS = [
     ["damage", "Damage", ""], ["fire_rate", "Fire Rate", "/min"], ["magazine", "Magazine", ""], ["reload", "Reload", "s"],
@@ -16,8 +16,11 @@
     ["piercing", "Piercing", "%"], ["drop_chance", "Drop Chance", "%"], ["gold_drop", "Gold Drop", "%"],
   ] as const;
 
-  let name = $state("");
-  let rarity = $state("");
+  let weapon = $state<string>("Pistol");
+  let skin = $state("");
+  let rarityIdx = $state(RARITIES.length - 1);
+  const rarity = $derived(RARITIES[rarityIdx]);
+  const name = $derived(`${skin.trim() ? skin.trim() + " " : ""}${weapon}`);
   let raw: Record<string, string> = $state({});
   let result: any = $state(null);
   let refDps = $state(0);
@@ -27,62 +30,91 @@
   let goalStat = $state("damage");
   let goalText = $state("10B");
   let goal: number | null | undefined = $state(undefined);
-  let savedMsg = $state("");
+  let msg = $state(""), err = $state("");
+
+  // Screenshot of the weapon card
+  let shot: Blob | null = $state(null);
+  let shotUrl = $state("");
+  let reading = $state(false);
+  let readCount: number | null = $state(null);
+  let dragging = $state(false);
+  let fileInput: HTMLInputElement;
+
+  // Visibility and the fields needed to publish
+  let isPublic = $state(Boolean(app.state?.settings?.community_current));
+  let player = $state(app.state?.settings?.community_player ?? "");
+  let role: Role = $state("boss");
+  let note = $state("");
 
   function snapshot() {
     const values: Record<string, number> = {};
     for (const [k] of FIELDS) { const v = parseGame(raw[k] ?? ""); if (v != null) values[k] = v; }
-    return { name: name || "Weapon", label: name, rarity: parseRarity(rarity) ?? (rarity || null), owner: "me", taken_at: new Date().toISOString(),
+    return { name, label: name, rarity, owner: "me", taken_at: new Date().toISOString(),
              score: null, values, absent: FIELDS.map((f) => f[0]).filter((k) => !(k in values)), id: null };
   }
 
   async function recompute() { result = await call("compute", { snapshot: snapshot() }); goal = undefined; }
 
+  async function useImage(file: Blob | null | undefined) {
+    if (!file || !file.type.startsWith("image/")) return;
+    shot = file; err = ""; readCount = null;
+    if (shotUrl) URL.revokeObjectURL(shotUrl);
+    shotUrl = URL.createObjectURL(file);
+    reading = true;
+    try {
+      const card = await readCard(file);
+      if (card.weapon) weapon = card.weapon;
+      if (card.skin) skin = card.skin;
+      for (const [k] of FIELDS) raw[k] = card.values[k] != null ? String(card.values[k]) : "";
+      readCount = Object.keys(card.values).length;
+      await recompute();
+    } catch (e: any) { err = t("card_unreadable"); }
+    reading = false;
+  }
+  const onPaste = (e: ClipboardEvent) => {
+    const item = Array.from(e.clipboardData?.items ?? []).find((i) => i.type.startsWith("image/"));
+    if (item) useImage(item.getAsFile());
+  };
+
   onMount(async () => {
+    window.addEventListener("paste", onPaste);
     const r = app.state?.reference;
     if (r) {
-      name = r.name; rarity = r.rarity ?? "";
+      const sp = splitName(r.name);
+      weapon = sp.weapon ?? weapon; skin = sp.skin ?? "";
+      const rr = parseRarity(r.rarity ?? "");
+      if (rr) rarityIdx = RARITIES.indexOf(rr);
       for (const [k] of FIELDS) raw[k] = r.values[k] != null ? String(r.values[k]) : "";
       refDps = app.state.dps?.boss_dps ?? 0;
     }
     snaps = await call("snapshots");
     await recompute();
   });
+  onDestroy(() => { window.removeEventListener("paste", onPaste); if (shotUrl) URL.revokeObjectURL(shotUrl); });
 
   async function save() {
-    await call("save_snapshot", { snapshot: snapshot() });
-    savedMsg = t("saved");
+    err = "";
+    const snap = snapshot();
+    await call("save_snapshot", { snapshot: snap });
+    if (configured && isPublic) {
+      try {
+        const old = app.state?.settings?.community_current;
+        if (typeof old === "number" && mine().includes(old)) await removeBuild(old).catch(() => false);
+        const card = shot ? await compress(shot) : null;
+        const id = await publish({ player: player.trim(), weapon, skin: skin.trim() || null, rarity, role,
+          stats: snap.values, note: note.trim() || null, card });
+        await setSetting("community_current", id);
+        msg = t("c_published");
+      } catch (e: any) { err = String(e.message ?? e); }
+    } else if (configured && !isPublic && typeof app.state?.settings?.community_current === "number") {
+      await removeBuild(app.state.settings.community_current).catch(() => false);
+      await setSetting("community_current", null);
+      msg = t("saved");
+    } else msg = t("saved");
     snaps = await call("snapshots");
     await refresh();
     refDps = app.state.dps?.boss_dps ?? 0;
-    setTimeout(() => (savedMsg = ""), 2500);
-  }
-
-  let pubOpen = $state(false);
-  let player = $state(app.state?.settings?.community_player ?? "");
-  let role: Role = $state("boss");
-  let note = $state("");
-  let pubMsg = $state(""), pubErr = $state("");
-  let pubWeapon = $state<string>("Pistol");
-  let pubSkin = $state("");
-  let pubRarity = $state(RARITIES.length - 1);
-  function openPublish() {
-    pubOpen = !pubOpen;
-    if (!pubOpen) return;
-    const s = splitName(name);
-    pubWeapon = s.weapon ?? pubWeapon;
-    pubSkin = s.skin ?? "";
-    const r = parseRarity(rarity);
-    if (r) pubRarity = RARITIES.indexOf(r);
-  }
-  const pubRar = $derived(RARITIES[pubRarity]);
-  async function doPublish() {
-    pubErr = "";
-    try {
-      await publish({ player: player.trim(), weapon: pubWeapon, skin: pubSkin.trim() || null, rarity: pubRar, role, stats: snapshot().values, note: note.trim() || null });
-      pubMsg = t("c_published"); pubOpen = false; note = "";
-      setTimeout(() => (pubMsg = ""), 3000);
-    } catch (e: any) { pubErr = String(e.message ?? e); }
+    setTimeout(() => (msg = ""), 3000);
   }
 
   async function compare() {
@@ -103,11 +135,35 @@
 
 <div class="layout">
   <section class="stats">
-    <h1>{t("edit_stats")}</h1>
-    <div class="ident">
-      <input bind:value={name} placeholder="Pistol" aria-label={t("w_name")} />
-      <input bind:value={rarity} placeholder="Ethereal" aria-label={t("w_rarity")} />
+    <h1>{t("my_build")}</h1>
+
+    <div class="drop" class:over={dragging} class:has={shotUrl} role="button" tabindex="0"
+      onclick={() => fileInput.click()} onkeydown={(e) => (e.key === "Enter" || e.key === " ") && fileInput.click()}
+      ondragover={(e) => { e.preventDefault(); dragging = true; }} ondragleave={() => (dragging = false)}
+      ondrop={(e) => { e.preventDefault(); dragging = false; useImage(e.dataTransfer?.files?.[0]); }}>
+      {#if shotUrl}
+        <img src={shotUrl} alt={t("card_alt")} />
+        <span class="state">
+          {#if reading}{t("card_reading")}
+          {:else if readCount != null}{readCount} {t("card_read")}{/if}
+        </span>
+      {:else}
+        <strong>{t("card_drop")}</strong>
+        <span class="faint">{t("card_drop_hint")}</span>
+      {/if}
     </div>
+    <input bind:this={fileInput} type="file" accept="image/*" hidden onchange={(e) => useImage((e.target as HTMLInputElement).files?.[0])} />
+
+    <div class="ident">
+      <select bind:value={weapon} onchange={recompute} aria-label={t("c_weapon")}>{#each WEAPONS as w}<option>{w}</option>{/each}</select>
+      <input bind:value={skin} maxlength="32" placeholder={t("c_skin")} aria-label={t("c_skin")} />
+    </div>
+    <div class="rarity">
+      <span class="chip" style="--rc: {rarityColor(rarity)}">{rarityName(rarity, lang.code)}</span>
+      <input type="range" min="0" max={RARITIES.length - 1} step="1" bind:value={rarityIdx} aria-label={t("w_rarity")}
+        style="--rc: {rarityColor(rarity)}" aria-valuetext={rarityName(rarity, lang.code)} />
+    </div>
+
     <div class="grid">
       {#each FIELDS as [k, label, unit]}
         <label>
@@ -119,39 +175,33 @@
         </label>
       {/each}
     </div>
-    <div class="actions">
-      <button class="primary" onclick={save}>{t("save_as")}</button>
-      {#if configured}<button onclick={openPublish} aria-expanded={pubOpen}>{t("c_publish")}</button>{/if}
-      {#if savedMsg}<span class="ok">{savedMsg}</span>{/if}
-      {#if pubMsg}<span class="ok">{pubMsg}</span>{/if}
-    </div>
-    {#if pubOpen}
-      <div class="pub">
-        <h2>{t("c_publish_title")}</h2>
-        <label><span>{t("c_player")}</span><input bind:value={player} maxlength="24" /></label>
-        <label><span>{t("c_weapon")}</span>
-          <span class="two">
-            <select bind:value={pubWeapon}>{#each WEAPONS as w}<option>{w}</option>{/each}</select>
-            <input bind:value={pubSkin} maxlength="32" placeholder={t("c_skin")} aria-label={t("c_skin")} />
-          </span></label>
-        <label><span>{t("w_rarity")}</span>
-          <span class="rarity">
-            <span class="chip" style="--rc: {rarityColor(pubRar)}">{rarityName(pubRar, lang.code)}</span>
-            <input type="range" min="0" max={RARITIES.length - 1} step="1" bind:value={pubRarity}
-              style="--rc: {rarityColor(pubRar)}" aria-valuetext={rarityName(pubRar, lang.code)} />
-          </span></label>
-        <label><span>{t("c_role")}</span>
-          <select bind:value={role}>
-            <option value="boss">{t("c_role_boss")}</option><option value="farm">{t("c_role_farm")}</option><option value="hybrid">{t("c_role_hybrid")}</option>
-          </select></label>
-        <label><span>{t("c_note")}</span><input bind:value={note} maxlength="140" /></label>
-        <p class="faint small">{t("c_public")}</p>
-        <div class="actions">
-          <button class="primary" onclick={doPublish} disabled={player.trim().length < 2}>{t("c_publish")}</button>
-          {#if pubErr}<span class="err">{pubErr}</span>{/if}
+
+    {#if configured}
+      <div class="vis">
+        <div class="seg" role="group" aria-label={t("visibility")}>
+          <button class:on={!isPublic} aria-pressed={!isPublic} onclick={() => (isPublic = false)}>{t("private")}</button>
+          <button class:on={isPublic} aria-pressed={isPublic} onclick={() => (isPublic = true)}>{t("public")}</button>
         </div>
+        <span class="faint small">{isPublic ? t("public_hint") : t("private_hint")}</span>
       </div>
+      {#if isPublic}
+        <div class="pub">
+          <label><span>{t("c_player")}</span><input bind:value={player} maxlength="24" /></label>
+          <label><span>{t("c_role")}</span>
+            <select bind:value={role}>
+              <option value="boss">{t("c_role_boss")}</option><option value="farm">{t("c_role_farm")}</option><option value="hybrid">{t("c_role_hybrid")}</option>
+            </select></label>
+          <label><span>{t("c_note")}</span><input bind:value={note} maxlength="140" /></label>
+        </div>
+      {/if}
     {/if}
+
+    <div class="actions">
+      <button class="primary" onclick={save} disabled={reading || (isPublic && configured && player.trim().length < 2)}>
+        {isPublic && configured ? t("save_publish") : t("save_as")}</button>
+      {#if msg}<span class="ok">{msg}</span>{/if}
+      {#if err}<span class="err">{err}</span>{/if}
+    </div>
   </section>
 
   <section class="out">
@@ -214,7 +264,7 @@
 
 <style>
   .layout { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 2.5rem; align-items: start; }
-  .ident { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 1rem 0 1.2rem; }
+  .ident { display: grid; grid-template-columns: 8rem 1fr; gap: 0.5rem; margin: 1rem 0 0.8rem; }
   .grid { display: grid; gap: 0.35rem; }
   label { display: grid; grid-template-columns: 1fr 9.5rem; align-items: center; gap: 0.75rem; color: var(--muted); }
   .field { position: relative; }
@@ -223,13 +273,21 @@
   .actions { margin-top: 1.2rem; display: flex; align-items: center; gap: 1rem; }
   .ok { color: var(--good); }
   .err { color: var(--bad); }
-  .pub { margin-top: 1.2rem; padding: 1rem 1.2rem; border: 1px solid var(--brass); border-radius: 6px; display: grid; gap: 0.5rem; }
-  .pub h2 { margin: 0 0 0.3rem; }
-  .pub label { grid-template-columns: 6rem 1fr; }
+  .drop { margin-top: 1rem; border: 1px dashed var(--rule); border-radius: 6px; padding: 1rem; display: grid; gap: 0.3rem;
+    justify-items: center; text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+  .drop:hover, .drop:focus-visible, .drop.over { border-color: var(--brass); background: var(--steel-1); outline: none; }
+  .drop.has { padding: 0.5rem; }
+  .drop img { max-width: 100%; max-height: 150px; border-radius: 4px; }
+  .drop .state { font-size: var(--step--1); color: var(--muted); }
+  .vis { margin-top: 1.4rem; display: grid; gap: 0.4rem; }
+  .seg { display: inline-flex; width: fit-content; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: transparent; color: var(--muted); padding: 0.4rem 1rem; }
+  .seg button + button { border-left: 1px solid var(--rule); }
+  .seg button.on { background: var(--steel-2); color: var(--text); box-shadow: inset 0 -2px var(--brass); }
+  .pub { margin-top: 0.8rem; display: grid; gap: 0.4rem; }
   .pub input, .pub select { width: 100%; }
-  .small { font-size: var(--step--1); margin: 0.2rem 0 0; }
-  .two { display: grid; grid-template-columns: 7rem 1fr; gap: 0.5rem; }
-  .rarity { display: grid; gap: 0.7rem; justify-items: start; padding-top: 0.2rem; }
+  .small { font-size: var(--step--1); }
+  .rarity { display: grid; grid-template-columns: auto 1fr; gap: 0.8rem; align-items: center; margin-bottom: 1.1rem; }
   .rarity input[type="range"] { appearance: none; width: 100%; min-width: 0; height: 6px; border-radius: 3px; padding: 0; border: 0;
     background: linear-gradient(90deg, var(--r-common), var(--r-uncommon), var(--r-rare), var(--r-epic), var(--r-legendary), var(--r-mythic),
       var(--r-ancient), var(--r-celestial), var(--r-immortal), var(--r-supreme), var(--r-eternal), var(--r-divine), var(--r-cosmic),

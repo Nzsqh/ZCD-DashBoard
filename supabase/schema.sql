@@ -22,6 +22,12 @@ create table if not exists public.builds (
   reports     int not null default 0,
   hidden      boolean not null default false
 );
+-- Screenshot of the weapon card, stored with the build as a small WebP data URL (about 300 KB at most).
+alter table public.builds add column if not exists card text;
+alter table public.builds drop constraint if exists builds_card_check;
+alter table public.builds add constraint builds_card_check
+  check (card is null or (card like 'data:image/webp;base64,%' and char_length(card) <= 400000));
+
 -- Rarity names were French in the first release.
 alter table public.builds drop constraint if exists builds_rarity_check;
 update public.builds set rarity = case rarity when 'Suprême' then 'Supreme' when 'Éternel' then 'Eternal'
@@ -68,9 +74,11 @@ language sql stable set search_path = public, extensions as $$
     || ':zcd', 'sha256'), 'hex')
 $$;
 
+drop function if exists public.publish_build(text,text,text,jsonb,text,text,text,text,text);
 create or replace function public.publish_build(
   p_player text, p_weapon text, p_rarity text, p_stats jsonb, p_token text,
-  p_skin text default null, p_role text default 'boss', p_note text default null, p_version text default null)
+  p_skin text default null, p_role text default 'boss', p_note text default null, p_version text default null,
+  p_card text default null)
 returns bigint language plpgsql security definer set search_path = public, extensions as $$
 declare ip text := zcd_ip_hash(); th text; new_id bigint;
 begin
@@ -81,9 +89,9 @@ begin
   end if;
   th := encode(digest(p_token, 'sha256'), 'hex');
   if (select count(*) from builds where token_hash = th) >= 30 then raise exception 'build_limit'; end if;
-  insert into builds (player, weapon, skin, rarity, role, stats, note, app_version, token_hash, ip_hash)
+  insert into builds (player, weapon, skin, rarity, role, stats, note, app_version, token_hash, ip_hash, card)
   values (btrim(p_player), p_weapon, nullif(btrim(p_skin), ''), p_rarity, coalesce(p_role, 'boss'), p_stats,
-          nullif(btrim(p_note), ''), p_version, th, ip)
+          nullif(btrim(p_note), ''), p_version, th, ip, p_card)
   returning id into new_id;
   return new_id;
 end $$;
@@ -104,15 +112,22 @@ begin
   return found;
 end $$;
 
-revoke all on function public.publish_build(text,text,text,jsonb,text,text,text,text,text) from public;
+create or replace function public.build_card(p_id bigint) returns text
+language sql stable security definer set search_path = public as $$
+  select card from builds where id = p_id and not hidden and reports < 3
+$$;
+
+revoke all on function public.publish_build(text,text,text,jsonb,text,text,text,text,text,text) from public;
+revoke all on function public.build_card(bigint) from public;
 revoke all on function public.delete_build(bigint,text) from public;
 revoke all on function public.report_build(bigint) from public;
-grant execute on function public.publish_build(text,text,text,jsonb,text,text,text,text,text) to anon, authenticated;
+grant execute on function public.publish_build(text,text,text,jsonb,text,text,text,text,text,text) to anon, authenticated;
+grant execute on function public.build_card(bigint) to anon, authenticated;
 grant execute on function public.delete_build(bigint,text) to anon, authenticated;
 grant execute on function public.report_build(bigint) to anon, authenticated;
 
 create or replace view public.builds_public as
-  select id, created_at, player, weapon, skin, rarity, role, stats, note, app_version
+  select id, created_at, player, weapon, skin, rarity, role, stats, note, app_version, card is not null as has_card
   from public.builds where not hidden and reports < 3;
 grant select on public.builds_public to anon, authenticated;
 
