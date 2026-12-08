@@ -3,7 +3,8 @@
 ## [Unreleased]
 
 ### Added
-- Published build (the page where you enter your own build): drop, paste or pick a screenshot of the weapon card and the stats are filled in. Reading happens on the PC (Tesseract, bundled), nothing is uploaded unless the build is public.
+- My build: your current weapon, shown on Home. Drop, paste or pick a screenshot of the weapon card and the stats are filled in. Reading happens on the PC (Tesseract, bundled), nothing is uploaded unless the build is public.
+- Publish a build: enter another player's build (a clanmate) from their screenshot without touching your own.
 - Private or public build. A public build is published with its screenshot. There is one published build per player name and weapon: publishing the same one again updates it, so a whole clan can be entered from one computer.
 - Head to head: from the Players page, compare your build with any published one, both screenshots side by side, stat by stat, where the gap comes from and what one stat would need to match it.
 - Players page: builds published by players, sorted by boss DPS, filtered by weapon, max rarity and use. DPS is recalculated in the app from the published stats.

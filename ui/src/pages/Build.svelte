@@ -9,6 +9,12 @@
   import { parseRarity, RARITIES, rarityColor, rarityName } from "../lib/rarity";
   import { compress, readCard } from "../lib/card";
 
+  // "mine": the player's own current build, shown on Home. "publish": any player's build (a clanmate...), published as is.
+  let { mode = "mine" }: { mode?: "mine" | "publish" } = $props();
+  // The page is mounted once per mode, so reading it once is enough.
+  // svelte-ignore state_referenced_locally
+  const mine_ = mode === "mine";
+
   const FIELDS = [
     ["damage", "Damage", ""], ["fire_rate", "Fire Rate", "/min"], ["magazine", "Magazine", ""], ["reload", "Reload", "s"],
     ["crit_chance", "Crit Chance", "%"], ["crit_damage", "Crit Damage", "×"], ["double_shot", "Double Shot", "%"],
@@ -42,15 +48,15 @@
   let savedCard: string | null = $state(null); // screenshot kept with the saved build
 
   // Visibility and the fields needed to publish
-  let isPublic = $state(app.state?.settings?.publish_default === true);
-  let player = $state(app.state?.settings?.community_player ?? "");
+  let isPublic = $state(!mine_ || app.state?.settings?.publish_default === true);
+  let player = $state(mine_ ? app.state?.settings?.community_player ?? "" : "");
   let role: Role = $state("boss");
   let note = $state("");
 
   function snapshot() {
     const values: Record<string, number> = {};
     for (const [k] of FIELDS) { const v = parseGame(raw[k] ?? ""); if (v != null) values[k] = v; }
-    return { name, label: name, rarity, owner: "me", taken_at: new Date().toISOString(),
+    return { name, label: mine_ ? name : `${name} (${player.trim()})`, rarity, owner: mine_ ? "me" : player.trim() || "?", taken_at: new Date().toISOString(),
              score: null, values, absent: FIELDS.map((f) => f[0]).filter((k) => !(k in values)), id: null };
   }
 
@@ -80,7 +86,8 @@
   onMount(async () => {
     window.addEventListener("paste", onPaste);
     const r = app.state?.reference;
-    if (r) {
+    refDps = app.state?.dps?.boss_dps ?? 0;
+    if (r && mine_) {
       const sp = splitName(r.name);
       weapon = sp.weapon ?? weapon; skin = sp.skin ?? "";
       const rr = parseRarity(r.rarity ?? "");
@@ -95,6 +102,11 @@
   });
   onDestroy(() => { window.removeEventListener("paste", onPaste); if (shotUrl) URL.revokeObjectURL(shotUrl); });
 
+  function reset() {
+    shot = null; shotUrl = ""; savedCard = null; readCount = null; skin = ""; player = ""; note = "";
+    for (const [k] of FIELDS) raw[k] = "";
+  }
+
   async function save() {
     err = "";
     const snap = snapshot();
@@ -104,7 +116,7 @@
     // One published build per player and weapon: saving the same one again replaces it, another player's is added.
     const key = `${player.trim().toLowerCase()}|${weapon}|${skin.trim().toLowerCase()}`;
     const published: Record<string, number> = { ...(app.state?.settings?.community_published ?? {}) };
-    await setSetting("publish_default", isPublic);
+    if (mine_) await setSetting("publish_default", isPublic);
     if (configured && isPublic) {
       try {
         const old = published[key];
@@ -113,6 +125,7 @@
           stats: snap.values, note: note.trim() || null, card });
         await setSetting("community_published", published);
         msg = t("c_published");
+        if (!mine_) { reset(); }
       } catch (e: any) { err = String(e.message ?? e); }
     } else if (configured && !isPublic && published[key] != null) {
       await removeBuild(published[key]).catch(() => false);
@@ -145,14 +158,15 @@
   }
 
   const b = $derived(result?.dps);
-  const delta = $derived(refDps > 0 && b ? (b.boss_dps / refDps - 1) * 100 : null);
+  const delta = $derived(refDps > 0 && b?.boss_dps > 0 ? (b.boss_dps / refDps - 1) * 100 : null);
   const FACTOR: Record<string, string> = { damage: "f_damage", fire_rate: "f_fire_rate", crit: "f_crit", double_shot: "f_double_shot",
     uptime: "f_uptime", giant_slayer: "f_giant_slayer" };
 </script>
 
 <div class="layout">
   <section class="stats">
-    <h1>{t("my_build")}</h1>
+    <h1>{mine_ ? t("my_build") : t("published_build")}</h1>
+    <p class="faint small intro">{mine_ ? t("my_build_hint") : t("published_build_hint")}</p>
 
     <div class="drop" class:over={dragging} class:has={shotUrl} role="button" tabindex="0"
       onclick={() => fileInput.click()} onkeydown={(e) => (e.key === "Enter" || e.key === " ") && fileInput.click()}
@@ -193,7 +207,7 @@
       {/each}
     </div>
 
-    {#if configured}
+    {#if configured && mine_}
       <div class="vis">
         <div class="seg" role="group" aria-label={t("visibility")}>
           <button class:on={!isPublic} aria-pressed={!isPublic} onclick={() => (isPublic = false)}>{t("private")}</button>
@@ -201,7 +215,8 @@
         </div>
         <span class="faint small">{isPublic ? t("public_hint") : t("private_hint")}</span>
       </div>
-      {#if isPublic}
+    {/if}
+    {#if configured && isPublic}
         <div class="pub">
           <label><span>{t("c_player")}</span><input bind:value={player} maxlength="24" /></label>
           <label><span>{t("c_role")}</span>
@@ -210,12 +225,11 @@
             </select></label>
           <label><span>{t("c_note")}</span><input bind:value={note} maxlength="140" /></label>
         </div>
-      {/if}
     {/if}
 
     <div class="actions">
       <button class="primary" onclick={save} disabled={reading || (isPublic && configured && player.trim().length < 2)}>
-        {isPublic && configured ? t("save_publish") : t("save_as")}</button>
+        {!mine_ ? t("c_publish") : isPublic && configured ? t("save_publish") : t("save_as")}</button>
       {#if msg}<span class="ok">{msg}</span>{/if}
       {#if err}<span class="err">{err}</span>{/if}
     </div>
@@ -299,6 +313,7 @@
   .drop.has { padding: 0.5rem; }
   .drop img { max-width: 100%; max-height: 150px; border-radius: 4px; }
   .drop .state { font-size: var(--step--1); color: var(--muted); }
+  .intro { margin: 0.3rem 0 0; max-width: 46ch; }
   .vis { margin-top: 1.4rem; display: grid; gap: 0.4rem; }
   .seg { display: inline-flex; width: fit-content; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
   .seg button { border: 0; border-radius: 0; background: transparent; color: var(--muted); padding: 0.4rem 1rem; }

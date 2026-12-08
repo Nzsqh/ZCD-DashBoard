@@ -17,7 +17,7 @@
 {#if !ref}
   <section class="empty">
     <h1>{t("no_build")}</h1>
-    <button class="primary" onclick={() => (app.page = "build")}>{t("no_build_cta")}</button>
+    <button class="primary" onclick={() => (app.page = "mine")}>{t("no_build_cta")}</button>
   </section>
 {:else}
   <section class="hero" style="--frame: {rarityColor(ref.rarity ?? 'Common')}">
