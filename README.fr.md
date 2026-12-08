@@ -27,6 +27,7 @@
 - 📈 **Quoi améliorer ensuite.** Chaque stat est testée à +10 % : tu vois laquelle rapporte le plus sur *ton* build.
 - ⚖️ **Comparer des builds.** Mets ton arme face à un autre build et vois d'où vient l'écart : dégâts, critiques, Double Shot, Giant Slayer, temps de tir.
 - 🌐 **Builds des joueurs.** Garde ton build privé ou rends-le public, avec sa capture comme preuve. Publie en un clic et parcours ceux des autres, triés par DPS boss, filtrés par arme, rareté max (pour trouver des builds abordables) ou usage (boss, farm, hybride). Ouvre-en un pour voir exactement où il bat le tien. Le DPS est toujours recalculé dans l'appli, jamais repris de la base. Voir [docs/community.md](docs/community.md).
+- 💠 **Cores.** Chaque stat de core avec sa valeur par tier, celles qui montent le DPS boss comptées dans tes chiffres, et le meilleur core à ajouter.
 - 🔨 **Chances de forge.** Indique combien d'items tu places par monde : l'appli additionne la chance, estime le taux de chaque rareté à partir de vrais relevés, te dit quelle chance il faut pour viser une rareté, et s'il vaut mieux tout forger d'un coup ou en plusieurs fois.
 - 💰 **Suivi du farm.** Chrono démarrer/arrêter, or par run, et tes meilleures zones classées à l'or par heure (seulement quand il y a assez de runs pour s'y fier).
 - 📚 **Codex.** Toutes les armes, toutes les stats d'accessoires avec leur rareté minimale, et chaque règle connue du jeu avec son degré de certitude : confirmé, observé, estimé ou hypothèse.

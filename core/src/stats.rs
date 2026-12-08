@@ -15,6 +15,8 @@ pub struct Snapshot {
     pub score: Option<f64>,
     pub values: BTreeMap<String, f64>,
     pub absent: BTreeSet<String>,
+    /// Cores fitted on the weapon's attachments.
+    pub cores: Vec<crate::cores::CoreSlot>,
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Serialize)]

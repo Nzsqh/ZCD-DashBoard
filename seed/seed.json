@@ -449,6 +449,22 @@
    "description": "Shown on the official page on 7 December 2026.",
    "title_fr": "Événement de Noël",
    "description_fr": "Affiché sur la page officielle au 7 décembre 2026."
+  },
+  {
+   "key": "cores",
+   "status": "observed",
+   "title": "Cores: one stat each, tiers 1 to 8",
+   "title_fr": "Cores : une stat chacun, tiers 1 à 8",
+   "description": "Every core rolls one of 16 stats; higher core tiers roll it stronger. Some stats only exist from tier 2, 3 or 4 (core book in game).",
+   "description_fr": "Chaque core tire une des 16 stats ; plus le tier du core est haut, plus elle est forte. Certaines stats n'existent qu'à partir du tier 2, 3 ou 4 (livre des cores en jeu)."
+  },
+  {
+   "key": "cores_dps",
+   "status": "hypothesis",
+   "title": "Cores in the DPS: how they are counted",
+   "title_fr": "Cores dans le DPS : comment ils sont comptés",
+   "description": "Burn: one tick per second of value% of the hit (crits and Giant Slayer included), always burning while you keep hitting. Long Shot, Close Combat and Combo add up into one damage bonus. Ammo Saver stretches the magazine. Poison is not counted: its tick rate is unknown.",
+   "description_fr": "Brûler : un tick par seconde de valeur % du tir (critiques et Giant Slayer compris), toujours en feu tant que tu touches. Tir lointain, Combat rapproché et Combo s'additionnent en un seul bonus de dégâts. L'Économiseur allonge le chargeur. Le Poison n'est pas compté : sa fréquence est inconnue."
   }
  ],
  "weapons": [
@@ -1141,6 +1157,152 @@
   {
    "label": "Friend's weapon",
    "legacy_label": "Ami"
+  }
+ ],
+ "cores": [
+  {
+   "key": "burn",
+   "name": "Burn",
+   "name_fr": "Brûler",
+   "text": "Your hits set enemies on fire. The fire hurts them once per second for 3 seconds.",
+   "text_fr": "Tes tirs enflamment les ennemis. Le feu les blesse une fois par seconde pendant 3 secondes.",
+   "notes": "Uses the damage of your hit, so crits and Giant Slayer count. A burning enemy can only be set on fire again when the fire is out.",
+   "notes_fr": "Utilise les dégâts de ton tir : les critiques et Giant Slayer comptent. Un ennemi en feu ne peut être rallumé qu'une fois le feu éteint."
+  },
+  {
+   "key": "drop_chance",
+   "name": "Drop Chance",
+   "name_fr": "Drop Chance",
+   "text": "Enemies drop items more often for you.",
+   "text_fr": "Les ennemis lâchent plus souvent des items pour toi.",
+   "notes": "Only item drops, not attachments or gold. Adds to the Drop Chance of your attachments.",
+   "notes_fr": "Seulement les items, pas les accessoires ni l'or. S'ajoute au Drop Chance de tes accessoires."
+  },
+  {
+   "key": "vitality",
+   "name": "Vitality",
+   "name_fr": "Vitalité",
+   "text": "You have more max health.",
+   "text_fr": "Tu as plus de vie maximale.",
+   "notes": "Works in raids and in normal levels.",
+   "notes_fr": "Marche en raid et dans les niveaux normaux."
+  },
+  {
+   "key": "poison",
+   "name": "Poison",
+   "name_fr": "Poison",
+   "text": "Your hits poison enemies. The poison stacks up while you keep hitting.",
+   "text_fr": "Tes tirs empoisonnent. Le poison se cumule tant que tu continues de toucher.",
+   "notes": "Stacks up to 25 times. Burn and Poison work together on the same gun.",
+   "notes_fr": "Jusqu'à 25 cumuls. Brûler et Poison marchent ensemble sur la même arme."
+  },
+  {
+   "key": "speed_on_kill",
+   "name": "Speed on Kill",
+   "name_fr": "Vitesse lors de l'élimination",
+   "text": "Every kill makes you run faster for a moment.",
+   "text_fr": "Chaque élimination te fait courir plus vite un moment.",
+   "notes": "A new kill starts the time again.",
+   "notes_fr": "Une nouvelle élimination relance le temps."
+  },
+  {
+   "key": "long_range",
+   "name": "Long Shot",
+   "name_fr": "Tir lointain",
+   "text": "More damage to enemies that are far away from you.",
+   "text_fr": "Plus de dégâts aux ennemis éloignés.",
+   "notes": "Counts from 50 studs away. Also works on bosses.",
+   "notes_fr": "Compte à partir de 50 studs. Marche aussi sur les boss."
+  },
+  {
+   "key": "luck",
+   "name": "Luck",
+   "name_fr": "Chance",
+   "text": "Adds to your luck.",
+   "text_fr": "Ajoute à ta chance.",
+   "notes": "Works everywhere while the gun is equipped, also in the lobby. Not at the attachment station.",
+   "notes_fr": "Marche partout tant que l'arme est équipée, aussi dans le lobby. Pas à la station d'accessoires."
+  },
+  {
+   "key": "frost",
+   "name": "Frost",
+   "name_fr": "Givre",
+   "text": "Your hits slow enemies down and freeze them for a moment.",
+   "text_fr": "Tes tirs ralentissent les ennemis et les gèlent un moment.",
+   "notes": "An enemy can freeze at most every 3 seconds. Great against fast enemies.",
+   "notes_fr": "Un ennemi peut geler au plus toutes les 3 secondes. Top contre les ennemis rapides."
+  },
+  {
+   "key": "lifesteal_on_kill",
+   "name": "Lifesteal on Kill",
+   "name_fr": "Vol de vie à l'élimination",
+   "text": "Every kill heals you a bit.",
+   "text_fr": "Chaque élimination te soigne un peu.",
+   "notes": "Heals a part of your max health.",
+   "notes_fr": "Soigne une part de ta vie maximale."
+  },
+  {
+   "key": "ammo_saver",
+   "name": "Ammo Saver",
+   "name_fr": "Économiseur de munitions",
+   "text": "Some of your shots use no bullet.",
+   "text_fr": "Une partie de tes tirs n'utilise pas de balle.",
+   "notes": "Fewer reloads in long fights.",
+   "notes_fr": "Moins de rechargements dans les longs combats."
+  },
+  {
+   "key": "close_combat",
+   "name": "Close Combat",
+   "name_fr": "Combat rapproché",
+   "text": "More damage to enemies close to you.",
+   "text_fr": "Plus de dégâts aux ennemis proches.",
+   "notes": "Counts up to 20 studs away. Does not work on flying bosses.",
+   "notes_fr": "Compte jusqu'à 20 studs. Ne marche pas sur les boss volants."
+  },
+  {
+   "key": "explosion_on_death",
+   "name": "Explosion on Death",
+   "name_fr": "Explosion à la mort",
+   "text": "Enemies you kill explode and hurt the enemies around them.",
+   "text_fr": "Les ennemis tués explosent et blessent ceux autour.",
+   "notes": "The blast uses the max health of the dead enemy. Strong against big waves.",
+   "notes_fr": "L'explosion utilise la vie max de l'ennemi mort. Fort contre les grosses vagues."
+  },
+  {
+   "key": "execute",
+   "name": "Execute",
+   "name_fr": "Exécution",
+   "text": "Enemies with very little health left die at once when you hit them.",
+   "text_fr": "Les ennemis presque morts meurent d'un coup quand tu les touches.",
+   "notes": "Does not work on bosses.",
+   "notes_fr": "Ne marche pas sur les boss."
+  },
+  {
+   "key": "better_roll",
+   "name": "Better Roll",
+   "name_fr": "Meilleure roulade",
+   "text": "Your roll comes back sooner and goes faster and farther.",
+   "text_fr": "Ta roulade revient plus vite et va plus vite et plus loin.",
+   "notes": "Helps you get out of attacks.",
+   "notes_fr": "Aide à sortir des attaques."
+  },
+  {
+   "key": "combo",
+   "name": "Combo",
+   "name_fr": "Combo",
+   "text": "Keep hitting the same enemy and your damage grows.",
+   "text_fr": "Continue de toucher le même ennemi et tes dégâts augmentent.",
+   "notes": "Full bonus after 5 seconds. A short break or a new target starts it over.",
+   "notes_fr": "Bonus complet après 5 secondes. Une courte pause ou une nouvelle cible le remet à zéro."
+  },
+  {
+   "key": "dodge",
+   "name": "Dodge",
+   "name_fr": "Esquive",
+   "text": "A chance that a hit does no damage to you.",
+   "text_fr": "Une chance qu'un coup ne te fasse aucun dégât.",
+   "notes": "Strong against bosses that hit hard.",
+   "notes_fr": "Fort contre les boss qui frappent fort."
   }
  ]
 }

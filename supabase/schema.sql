@@ -28,6 +28,20 @@ alter table public.builds drop constraint if exists builds_card_check;
 alter table public.builds add constraint builds_card_check
   check (card is null or (card like 'data:image/webp;base64,%' and char_length(card) <= 400000));
 
+-- Cores fitted on the weapon: [{"key": "combo", "tier": 8}, ...], one per attachment at most.
+alter table public.builds add column if not exists cores jsonb not null default '[]';
+create or replace function public.zcd_valid_cores(c jsonb) returns boolean
+language sql immutable set search_path = public as $$
+  select jsonb_typeof(c) = 'array' and jsonb_array_length(c) <= 7 and not exists (
+    select 1 from jsonb_array_elements(c) e
+    where jsonb_typeof(e) <> 'object'
+       or not (e ->> 'key' = any (array['burn','drop_chance','vitality','poison','speed_on_kill','long_range','luck','frost',
+              'lifesteal_on_kill','ammo_saver','close_combat','explosion_on_death','execute','better_roll','combo','dodge']))
+       or jsonb_typeof(e -> 'tier') <> 'number' or (e ->> 'tier')::int not between 1 and 8)
+$$;
+alter table public.builds drop constraint if exists builds_cores_check;
+alter table public.builds add constraint builds_cores_check check (zcd_valid_cores(cores));
+
 -- Rarity names were French in the first release.
 alter table public.builds drop constraint if exists builds_rarity_check;
 update public.builds set rarity = case rarity when 'Suprême' then 'Supreme' when 'Éternel' then 'Eternal'
@@ -76,16 +90,18 @@ $$;
 
 drop function if exists public.publish_build(text,text,text,jsonb,text,text,text,text,text);
 drop function if exists public.publish_build(text,text,text,jsonb,text,text,text,text,text,text);
+drop function if exists public.publish_build(text,text,text,jsonb,text,text,text,text,text,text,text);
 -- p_admin_key lets the owner enter a whole clan without hitting the limits.
 create or replace function public.publish_build(
   p_player text, p_weapon text, p_rarity text, p_stats jsonb, p_token text,
   p_skin text default null, p_role text default 'boss', p_note text default null, p_version text default null,
-  p_card text default null, p_admin_key text default null)
+  p_card text default null, p_admin_key text default null, p_cores jsonb default '[]')
 returns bigint language plpgsql security definer set search_path = public, extensions as $$
 declare ip text := zcd_ip_hash(); th text; new_id bigint;
 begin
   if p_token is null or p_token !~ '^[0-9a-f]{64}$' then raise exception 'invalid_token'; end if;
   if not zcd_valid_stats(p_stats) then raise exception 'invalid_stats'; end if;
+  if not zcd_valid_cores(coalesce(p_cores, '[]')) then raise exception 'invalid_stats'; end if;
   th := encode(digest(p_token, 'sha256'), 'hex');
   if not zcd_is_admin(p_admin_key) then
     if (select count(*) from builds where ip_hash = ip and created_at > now() - interval '1 hour') >= 20 then
@@ -93,9 +109,9 @@ begin
     end if;
     if (select count(*) from builds where token_hash = th) >= 100 then raise exception 'build_limit'; end if;
   end if;
-  insert into builds (player, weapon, skin, rarity, role, stats, note, app_version, token_hash, ip_hash, card)
+  insert into builds (player, weapon, skin, rarity, role, stats, note, app_version, token_hash, ip_hash, card, cores)
   values (btrim(p_player), p_weapon, nullif(btrim(p_skin), ''), p_rarity, coalesce(p_role, 'boss'), p_stats,
-          nullif(btrim(p_note), ''), p_version, th, ip, p_card)
+          nullif(btrim(p_note), ''), p_version, th, ip, p_card, coalesce(p_cores, '[]'))
   returning id into new_id;
   return new_id;
 end $$;
@@ -121,17 +137,17 @@ language sql stable security definer set search_path = public as $$
   select card from builds where id = p_id and not hidden and reports < 3
 $$;
 
-revoke all on function public.publish_build(text,text,text,jsonb,text,text,text,text,text,text,text) from public;
+revoke all on function public.publish_build(text,text,text,jsonb,text,text,text,text,text,text,text,jsonb) from public;
 revoke all on function public.build_card(bigint) from public;
 revoke all on function public.delete_build(bigint,text) from public;
 revoke all on function public.report_build(bigint) from public;
-grant execute on function public.publish_build(text,text,text,jsonb,text,text,text,text,text,text,text) to anon, authenticated;
+grant execute on function public.publish_build(text,text,text,jsonb,text,text,text,text,text,text,text,jsonb) to anon, authenticated;
 grant execute on function public.build_card(bigint) to anon, authenticated;
 grant execute on function public.delete_build(bigint,text) to anon, authenticated;
 grant execute on function public.report_build(bigint) to anon, authenticated;
 
 create or replace view public.builds_public as
-  select id, created_at, player, weapon, skin, rarity, role, stats, note, app_version, card is not null as has_card
+  select id, created_at, player, weapon, skin, rarity, role, stats, note, app_version, card is not null as has_card, cores
   from public.builds where not hidden and reports < 3;
 grant select on public.builds_public to anon, authenticated;
 
@@ -172,7 +188,7 @@ begin
   if not zcd_is_admin(p_key) then raise exception 'not_admin'; end if;
   return coalesce((select jsonb_agg(jsonb_build_object('id', id, 'created_at', created_at, 'player', player, 'weapon', weapon,
     'skin', skin, 'rarity', rarity, 'role', role, 'stats', stats, 'note', note, 'app_version', app_version,
-    'has_card', card is not null, 'reports', reports, 'hidden', hidden or reports >= 3) order by created_at desc) from builds), '[]');
+    'has_card', card is not null, 'cores', cores, 'reports', reports, 'hidden', hidden or reports >= 3) order by created_at desc) from builds), '[]');
 end $$;
 
 create or replace function public.admin_delete(p_id bigint, p_key text) returns boolean

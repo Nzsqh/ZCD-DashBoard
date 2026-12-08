@@ -1,15 +1,21 @@
 <script lang="ts">
   import { app } from "../lib/store.svelte";
   import { t, lang } from "../lib/i18n.svelte";
-  import { big, pct, signed } from "../lib/format.svelte";
+  import { big, pct, signed, ratio } from "../lib/format.svelte";
   import { rarityColor, rarityName } from "../lib/rarity";
   import Info from "../lib/Info.svelte";
+  import { onMount } from "svelte";
+  import { loadCores, coreName, coreValue } from "../lib/cores.svelte";
+  onMount(loadCores);
 
   const st = $derived(app.state);
   const ref = $derived(st?.reference);
   const d = $derived(st?.dps);
   const levers = $derived((st?.levers ?? []) as { key: string; gain_pct: number }[]);
   const maxGain = $derived(Math.max(1, ...levers.map((l) => l.gain_pct)));
+  const coreOptions = $derived((st?.core_options ?? []) as { key: string; value: number; gain_pct: number }[]);
+  const coreMax = $derived(Math.max(1, ...coreOptions.map((c) => c.gain_pct)));
+  const coreShare = $derived(d && d.boss_dps > 0 ? d.boss_dps / (d.sustained_dps * d.boss_multiplier) : 1);
   const NAMES: Record<string, string> = { damage: "Damage", crit_damage: "Crit Damage", giant_slayer: "Giant Slayer",
     double_shot: "Double Shot", fire_rate: "Fire Rate", magazine: "Magazine Size", reload: "Reload Speed" };
 </script>
@@ -52,6 +58,26 @@
       {/each}
     </ol>
   </section>
+
+  <section class="levers">
+    <h2>{t("best_core")} (T{st.core_tier})<Info text={t("best_core_info")} /></h2>
+    {#if (ref.cores ?? []).length}
+      <p class="faint now">{t("cores_now")}: <span class="num">{ratio(coreShare)}</span>{#if d?.burn_dps > 0}, {t("burn_dps")} <span class="num">{big(d.burn_dps)}</span>{/if}</p>
+    {/if}
+    {#if coreOptions.length}
+      <ol>
+        {#each coreOptions as c, i}
+          <li class:top={i === 0}>
+            <span class="stat">{coreName(c.key)} <span class="faint">{coreValue(c.key, st.core_tier)}</span></span>
+            <span class="bar"><span style="width: {(c.gain_pct / coreMax) * 100}%"></span></span>
+            <span class="gain num">{signed(c.gain_pct)}</span>
+          </li>
+        {/each}
+      </ol>
+    {:else}
+      <p class="faint">{t("best_core_none")}</p>
+    {/if}
+  </section>
 {/if}
 
 <style>
@@ -72,7 +98,8 @@
   dd { margin: 0; font-size: var(--step-2); font-weight: 600; }
   .levers { margin-top: 2.2rem; max-width: 720px; }
   ol { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.55rem; }
-  li { display: grid; grid-template-columns: 9rem 1fr 4.5rem; align-items: center; gap: 1rem; color: var(--muted); }
+  .now { margin: 0.5rem 0 0; }
+  li { display: grid; grid-template-columns: 12rem 1fr 4.5rem; align-items: center; gap: 1rem; color: var(--muted); }
   li.top { color: var(--text); }
   .bar { height: 8px; background: var(--steel-2); border-radius: 4px; overflow: hidden; }
   .bar span { display: block; height: 100%; background: #5b6372; border-radius: 4px; }

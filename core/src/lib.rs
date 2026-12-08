@@ -1,4 +1,5 @@
 //! Calculation engine for ZCD Analytics: weapon DPS, attachment stacking, forge odds, farm stats and storage.
+pub mod cores;
 pub mod names;
 pub mod numbers;
 pub mod stats;

@@ -158,6 +158,7 @@ impl Store {
             taken_at: r.get(4)?, score: r.get(5)?,
             values: serde_json::from_str(&r.get::<_, String>(6)?).unwrap_or_default(),
             absent: serde_json::from_str(&r.get::<_, String>(7)?).unwrap_or_default(),
+            cores: vec![],
         })).map_err(e)?;
         for s in rows.flatten() { self.add_snapshot(&s)?; n += 1; }
         if let Ok(mut st) = old.prepare("SELECT world, difficulty, duration_s, victory, gold_gained, bosses_killed, build_label, \
@@ -184,10 +185,12 @@ impl Store {
                 let r = self.reference()?;
                 let b = r.as_ref().map(|s| dps::compute(s, &m));
                 let lv = r.as_ref().map(|s| dps::levers(s, &m, Metric::BossDps)).unwrap_or_default();
+                let core_tier = r.as_ref().and_then(|s| s.cores.iter().map(|c| c.tier).max()).unwrap_or(8);
+                let core_options = r.as_ref().map(|s| crate::cores::best_additions(s, &m, core_tier)).unwrap_or_default();
                 let runs = self.runs()?;
                 let hours: f64 = runs.iter().map(|x| x.duration_s).sum::<f64>() / 3600.0;
                 Ok(json!({
-                    "reference": r, "dps": b, "levers": lv,
+                    "reference": r, "dps": b, "levers": lv, "core_tier": core_tier, "core_options": core_options,
                     "farm": { "runs": runs.len(), "gold_per_hour": (hours > 0.0).then(|| runs.iter().map(|x| x.gold).sum::<f64>() / hours) },
                     "settings": { "language": self.get_setting("language"), "boosts": self.boosts(),
                                   "notation": self.get_setting("notation").unwrap_or(json!("game")), "model": m,
@@ -204,7 +207,9 @@ impl Store {
                 let s: Snapshot = serde_json::from_value(a["snapshot"].clone()).map_err(e)?;
                 let b = dps::compute(&s, &m);
                 let lv = dps::levers(&s, &m, Metric::BossDps);
-                Ok(json!({ "dps": b, "levers": lv }))
+                let tier = a["core_tier"].as_u64().map(|t| t as u8)
+                    .unwrap_or_else(|| s.cores.iter().map(|c| c.tier).max().unwrap_or(8)).clamp(1, 8);
+                Ok(json!({ "dps": b, "levers": lv, "core_tier": tier, "core_options": crate::cores::best_additions(&s, &m, tier) }))
             }
             "required" => {
                 let s: Snapshot = serde_json::from_value(a["snapshot"].clone()).map_err(e)?;
@@ -314,8 +319,17 @@ impl Store {
                 let lines: Vec<Line> = serde_json::from_value(a["lines"].clone()).map_err(e)?;
                 Ok(json!(crate::stacking::apply(&base, &lines)))
             }
-            "knowledge" => Ok(json!({ "mechanics": self.seed["mechanics"], "weapons": self.seed["weapons"],
-                                      "attachment_stats": self.seed["attachment_stats"], "boosts": self.seed["boosts"] })),
+            "knowledge" => {
+                // Core values live in the engine; their texts come from the seed.
+                let cores: Vec<Value> = crate::cores::CORES.iter().map(|c| {
+                    let text = self.seed["cores"].as_array().and_then(|l| l.iter().find(|x| x["key"] == c.key)).cloned().unwrap_or(json!({}));
+                    json!({ "key": c.key, "min_tier": c.min_tier, "values": c.values, "effect": c.effect,
+                            "name": text["name"], "name_fr": text["name_fr"], "text": text["text"], "text_fr": text["text_fr"],
+                            "notes": text["notes"], "notes_fr": text["notes_fr"] })
+                }).collect();
+                Ok(json!({ "mechanics": self.seed["mechanics"], "weapons": self.seed["weapons"],
+                           "attachment_stats": self.seed["attachment_stats"], "boosts": self.seed["boosts"], "cores": cores }))
+            }
             "get_setting" => Ok(self.get_setting(a["key"].as_str().ok_or("key")?).unwrap_or(Value::Null)),
             "set_setting" => { self.set_setting(a["key"].as_str().ok_or("key")?, &a["value"])?; Ok(json!(true)) }
             "onboard" => {

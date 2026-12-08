@@ -47,6 +47,19 @@
   </section>
 
   <section>
+    <h2>{t("boss_range")}<Info text={t("boss_range_info")} /></h2>
+    <div class="seg">
+      {#each [["near", "range_near"], ["mid", "range_mid"], ["far", "range_far"]] as [v, key]}
+        <button class:on={(model.range ?? "mid") === v} onclick={() => setSetting("dps_model", { ...model, range: v })}>{t(key as any)}</button>
+      {/each}
+    </div>
+    <label class="check" style="margin-top: 0.8rem">
+      <input type="checkbox" checked={model.combo !== false} onchange={(e) => setSetting("dps_model", { ...model, combo: (e.target as HTMLInputElement).checked })} />
+      {t("combo_on")}<Info text={t("combo_on_info")} />
+    </label>
+  </section>
+
+  <section>
     <label class="check">
       <input type="checkbox" checked={gsTank} onchange={(e) => setSetting("dps_model", { ...model, giant_slayer_vs_tank: (e.target as HTMLInputElement).checked })} />
       {t("gs_tank")}<Info text={t("gs_tank_info")} />

@@ -76,7 +76,7 @@
   const ORDER = ["damage", "fire_rate", "magazine", "reload", "accuracy", "crit_chance", "crit_damage", "double_shot", "bounce",
     "piercing", "giant_slayer", "drop_chance", "gold_drop"];
   const FACTOR: Record<string, string> = { damage: "f_damage", fire_rate: "f_fire_rate", crit: "f_crit", double_shot: "f_double_shot",
-    uptime: "f_uptime", giant_slayer: "f_giant_slayer" };
+    uptime: "f_uptime", giant_slayer: "f_giant_slayer", cores: "f_cores" };
 </script>
 
 <div class="head">

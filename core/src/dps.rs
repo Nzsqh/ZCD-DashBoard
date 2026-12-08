@@ -2,6 +2,7 @@
 //!
 //! From the in-game codex: crits multiply by Crit Damage, Double Shot fires 1 + S projectiles without using ammo,
 //! Giant Slayer has full effect on bosses and half on tanks. Accuracy is ignored by default (its effect is unknown).
+use crate::cores::{self, Effect};
 use crate::stats::{Snapshot, StatState};
 use serde::{Deserialize, Serialize};
 
@@ -17,13 +18,19 @@ pub struct DpsModel {
     pub giant_slayer_vs_tank: bool,
     pub reload_cycle: bool,
     pub absent_as_zero: bool,
+    /// Distance to the boss, for Long Shot (from 50 studs) and Close Combat (up to 20 studs): "near", "mid" or "far".
+    pub range: String,
+    /// Count Combo on bosses (a boss fight keeps you on one target).
+    pub combo: bool,
+    /// Count Burn: one tick per second of the hit's damage while the target keeps burning.
+    pub burn: bool,
 }
 
 impl Default for DpsModel {
     fn default() -> Self {
         Self { crit_cap: Some(1.0), crit_overcap_extra: false, double_shot: true, double_shot_consumes_ammo: false,
                accuracy_linear: false, giant_slayer: true, giant_slayer_vs_tank: false, reload_cycle: true,
-               absent_as_zero: true }
+               absent_as_zero: true, range: "mid".into(), combo: true, burn: true }
     }
 }
 
@@ -47,6 +54,12 @@ pub struct Breakdown {
     pub boss_multiplier: f64,
     pub boss_burst_dps: f64,
     pub boss_dps: f64,
+    /// Damage bonus from cores (Long Shot, Close Combat, Combo), as a multiplier.
+    pub core_damage_multiplier: f64,
+    /// Share of shots that use no bullet (Ammo Saver).
+    pub ammo_saved: f64,
+    /// Burn damage per second on the boss.
+    pub burn_dps: f64,
     pub warnings: Vec<String>,
     pub notes: Vec<String>,
 }
@@ -79,6 +92,7 @@ pub fn compute(s: &Snapshot, m: &DpsModel) -> Breakdown {
     let acc = val(s, "accuracy", m, &mut notes);
 
     let f = fr / 60.0;
+    let saved = cores::total(&s.cores, Effect::AmmoSaver).clamp(0.0, 0.9);
     if f <= 0.0 { warn.push("zero_fire_rate".into()); }
     let (mut c_eff, mut extra) = (c, 0.0);
     if let Some(cap) = m.crit_cap {
@@ -95,7 +109,7 @@ pub fn compute(s: &Snapshot, m: &DpsModel) -> Breakdown {
 
     let (firing, cycle, uptime, reload_t) = match (m.reload_cycle, mag, rel) {
         (true, Some(mg), Some(r)) if mg > 0.0 && f > 0.0 => {
-            let shots = if m.double_shot_consumes_ammo { mg / proj } else { mg };
+            let shots = (if m.double_shot_consumes_ammo { mg / proj } else { mg }) / (1.0 - saved);
             let ft = shots / f;
             (Some(ft), Some(ft + r), ft / (ft + r), r)
         }
@@ -108,12 +122,21 @@ pub fn compute(s: &Snapshot, m: &DpsModel) -> Breakdown {
     let sustained = burst * uptime;
     let gs = if m.giant_slayer_vs_tank { 0.5 } else { 1.0 };
     let boss_mult = if m.giant_slayer { 1.0 + g * gs } else { 1.0 };
+    let core_mult = 1.0
+        + if m.range == "far" { cores::total(&s.cores, Effect::LongRange) } else { 0.0 }
+        + if m.range == "near" { cores::total(&s.cores, Effect::CloseRange) } else { 0.0 }
+        + if m.combo { cores::total(&s.cores, Effect::Combo) } else { 0.0 };
+    // The fire can only be lit again once it is out, so a target hit at least every 3 s burns all the time.
+    let burn_dps = if m.burn && f > 0.0 { cores::total(&s.cores, Effect::Burn) * d * crit_mult * boss_mult * core_mult } else { 0.0 };
+    if cores::total(&s.cores, Effect::Poison) > 0.0 { notes.push("poison_not_counted".into()); }
     Breakdown {
         valid: true, crit_multiplier: crit_mult, projectiles_per_shot: proj, hit_rate: hit,
         avg_damage_per_projectile: d * crit_mult, crit_hit_damage: d * k, shots_per_second: f,
         projectiles_per_second: f * proj * hit, firing_time: firing, cycle_time: cycle, reload_time: reload_t,
         reload_loss: if f > 0.0 { 1.0 - uptime } else { 0.0 }, uptime, burst_dps: burst, sustained_dps: sustained,
-        boss_multiplier: boss_mult, boss_burst_dps: burst * boss_mult, boss_dps: sustained * boss_mult,
+        boss_multiplier: boss_mult, boss_burst_dps: burst * boss_mult * core_mult + burn_dps,
+        boss_dps: sustained * boss_mult * core_mult + burn_dps,
+        core_damage_multiplier: core_mult, ammo_saved: saved, burn_dps,
         warnings: warn, notes,
     }
 }
@@ -178,6 +201,8 @@ pub fn factors(a: &Snapshot, b: &Snapshot, m: &DpsModel) -> Vec<Factor> {
         ("double_shot", ba.projectiles_per_shot, bb.projectiles_per_shot),
         ("uptime", ba.uptime, bb.uptime),
         ("giant_slayer", ba.boss_multiplier, bb.boss_multiplier),
+        // Everything the cores add on top (damage bonus and burn).
+        ("cores", ba.boss_dps / (ba.sustained_dps * ba.boss_multiplier), bb.boss_dps / (bb.sustained_dps * bb.boss_multiplier)),
     ];
     let mut out: Vec<Factor> = pairs.iter().filter(|(_, x, y)| *x > 0.0 && *y > 0.0).map(|(k, x, y)| {
         let r = y / x;
@@ -224,6 +249,27 @@ mod tests {
         let p = pistol();
         let tank = compute(&p, &DpsModel { giant_slayer_vs_tank: true, ..Default::default() });
         assert!((tank.boss_multiplier - 3.06).abs() < 1e-9);
+        // Cores: Burn adds value% of the hit per second, Long Shot only counts from far away, Ammo Saver
+        // stretches the magazine.
+        let m = DpsModel::default();
+        let p = pistol();
+        let base = compute(&p, &m).boss_dps;
+        let mut burnt = p.clone();
+        burnt.cores.push(crate::cores::CoreSlot { key: "burn".into(), tier: 1 });
+        let b1 = compute(&burnt, &m);
+        assert!((b1.burn_dps - 0.8 * b1.avg_damage_per_projectile * b1.boss_multiplier).abs() < 1e-6 * b1.burn_dps);
+        let mut far = p.clone();
+        far.cores.push(crate::cores::CoreSlot { key: "long_range".into(), tier: 8 });
+        assert!((compute(&far, &m).boss_dps - base).abs() < 1e-6 * base); // "mid" by default: no bonus
+        let far_m = DpsModel { range: "far".into(), ..m.clone() };
+        assert!((compute(&far, &far_m).boss_dps / base - 2.06).abs() < 1e-9);
+        let mut saver = p.clone();
+        saver.cores.push(crate::cores::CoreSlot { key: "ammo_saver".into(), tier: 8 });
+        assert!(compute(&saver, &m).uptime > compute(&p, &m).uptime);
+        let best = crate::cores::best_additions(&p, &m, 8);
+        // Burn ticks once per second whatever the fire rate: tiny on a fast pistol (about 260 hits/s), so Combo wins.
+        assert_eq!(best[0].key, "combo");
+        assert!(best.iter().find(|g| g.key == "burn").unwrap().gain_pct < 3.0);
         // A card read without Magazine or Crit Damage must still give a DPS (not 0).
         let partial = snap(&[("damage", 1286407.0), ("fire_rate", 1333.0), ("reload", 0.62), ("crit_chance", 100.0)],
                            &["magazine", "crit_damage"]);

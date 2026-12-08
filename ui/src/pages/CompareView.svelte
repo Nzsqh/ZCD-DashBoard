@@ -17,7 +17,7 @@
   // Stats that can close a boss DPS gap on their own.
   const LEVERS = ["damage", "crit_damage", "giant_slayer", "double_shot", "fire_rate"];
   const FACTOR: Record<string, string> = { damage: "f_damage", fire_rate: "f_fire_rate", crit: "f_crit", double_shot: "f_double_shot",
-    uptime: "f_uptime", giant_slayer: "f_giant_slayer" };
+    uptime: "f_uptime", giant_slayer: "f_giant_slayer", cores: "f_cores" };
 
   const me = app.state?.reference;
   let myCard: string | null = $state(null);

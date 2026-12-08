@@ -8,6 +8,7 @@
   import { configured, mine, publish, removeBuild, splitName, WEAPONS, type Role } from "../lib/community";
   import { parseRarity, RARITIES, rarityColor, rarityName } from "../lib/rarity";
   import { compress, readCard } from "../lib/card";
+  import { cores, loadCores, coreName, coreValue, coreDef, TIER_COLOR, type CoreSlot } from "../lib/cores.svelte";
 
   // "mine": the player's own current build, shown on Home. "publish": any player's build (a clanmate...), published as is.
   let { mode = "mine" }: { mode?: "mine" | "publish" } = $props();
@@ -28,6 +29,8 @@
   const rarity = $derived(RARITIES[rarityIdx]);
   const name = $derived(`${skin.trim() ? skin.trim() + " " : ""}${weapon}`);
   let raw: Record<string, string> = $state({});
+  let slots: CoreSlot[] = $state([]);
+  const MAX_CORES = 7; // one per attachment
   let result: any = $state(null);
   let refDps = $state(0);
   let snaps: any[] = $state([]);
@@ -57,7 +60,7 @@
   function snapshot() {
     const values: Record<string, number> = {};
     for (const [k] of FIELDS) { const v = parseGame(raw[k] ?? ""); if (v != null) values[k] = v; }
-    return { name, label: mine_ ? name : `${name} (${player.trim()})`, rarity, owner: mine_ ? "me" : player.trim() || "?", taken_at: new Date().toISOString(),
+    return { name, cores: slots.map((c) => ({ ...c })), label: mine_ ? name : `${name} (${player.trim()})`, rarity, owner: mine_ ? "me" : player.trim() || "?", taken_at: new Date().toISOString(),
              score: null, values, absent: FIELDS.map((f) => f[0]).filter((k) => !(k in values)), id: null };
   }
 
@@ -86,6 +89,7 @@
 
   onMount(async () => {
     window.addEventListener("paste", onPaste);
+    loadCores();
     const r = app.state?.reference;
     refDps = app.state?.dps?.boss_dps ?? 0;
     if (r && mine_) {
@@ -94,6 +98,7 @@
       const rr = parseRarity(r.rarity ?? "");
       if (rr) rarityIdx = RARITIES.indexOf(rr);
       for (const [k] of FIELDS) raw[k] = r.values[k] != null ? String(r.values[k]) : "";
+      slots = (r.cores ?? []).map((c: CoreSlot) => ({ ...c }));
       refDps = app.state.dps?.boss_dps ?? 0;
       savedCard = await call("get_setting", { key: `card_${r.id}` });
       if (savedCard) shotUrl = savedCard;
@@ -104,7 +109,7 @@
   onDestroy(() => { window.removeEventListener("paste", onPaste); if (shotUrl) URL.revokeObjectURL(shotUrl); });
 
   function reset() {
-    shot = null; shotUrl = ""; savedCard = null; readCount = null; skin = ""; player = ""; note = "";
+    shot = null; shotUrl = ""; savedCard = null; readCount = null; skin = ""; player = ""; note = ""; slots = [];
     for (const [k] of FIELDS) raw[k] = "";
   }
 
@@ -122,7 +127,7 @@
         const old = published[key];
         if (old != null && mine().includes(old)) await removeBuild(old).catch(() => false);
         published[key] = await publish({ player: player.trim(), weapon, skin: skin.trim() || null, rarity, role,
-          stats: snap.values, note: note.trim() || null, card });
+          stats: snap.values, note: note.trim() || null, card, cores: snap.cores });
         await setSetting("community_published", published);
         msg = t("c_published");
         if (!mine_) { reset(); }
@@ -155,7 +160,7 @@
   const b = $derived(result?.dps);
   const delta = $derived(refDps > 0 && b?.boss_dps > 0 ? (b.boss_dps / refDps - 1) * 100 : null);
   const FACTOR: Record<string, string> = { damage: "f_damage", fire_rate: "f_fire_rate", crit: "f_crit", double_shot: "f_double_shot",
-    uptime: "f_uptime", giant_slayer: "f_giant_slayer" };
+    uptime: "f_uptime", giant_slayer: "f_giant_slayer", cores: "f_cores" };
 </script>
 
 <div class="layout">
@@ -200,6 +205,28 @@
           </span>
         </label>
       {/each}
+    </div>
+
+    <div class="cores">
+      <h2>{t("cores")}<Info text={t("cores_info")} /></h2>
+      {#each slots as c, i}
+        <div class="slot">
+          <select bind:value={c.key} onchange={() => { const d = coreDef(c.key); if (d && c.tier < d.min_tier) c.tier = d.min_tier; recompute(); }}
+            aria-label={t("cores")}>
+            {#each cores.list as d}<option value={d.key}>{lang.code === "fr" ? d.name_fr : d.name}</option>{/each}
+          </select>
+          <select bind:value={c.tier} onchange={recompute} class="tier" style="--tc: {TIER_COLOR[c.tier - 1]}" aria-label={t("core_tier")}>
+            {#each [1, 2, 3, 4, 5, 6, 7, 8] as n}
+              {#if n >= (coreDef(c.key)?.min_tier ?? 1)}<option value={n}>T{n}</option>{/if}
+            {/each}
+          </select>
+          <span class="num cv">{coreValue(c.key, c.tier)}</span>
+          <button class="ghost" onclick={() => { slots.splice(i, 1); recompute(); }} aria-label={t("delete")}>×</button>
+        </div>
+      {/each}
+      {#if slots.length < MAX_CORES}
+        <button class="ghost add" onclick={() => { slots.push({ key: "combo", tier: 8 }); recompute(); }}>+ {t("add_core")}</button>
+      {/if}
     </div>
 
     {#if configured && isPublic}
@@ -303,6 +330,13 @@
   .pub { margin-top: 0.8rem; display: grid; gap: 0.4rem; }
   .pub input, .pub select { width: 100%; }
   .small { font-size: var(--step--1); }
+  .cores { margin-top: 1.4rem; display: grid; gap: 0.4rem; }
+  .cores h2 { margin: 0 0 0.3rem; }
+  .slot { display: grid; grid-template-columns: 1fr 4.2rem 4.6rem 1.6rem; gap: 0.4rem; align-items: center; }
+  .slot select { width: 100%; }
+  .tier { border-left: 4px solid var(--tc); }
+  .cv { text-align: right; color: var(--muted); }
+  .add { justify-self: start; }
   .rarity { display: grid; grid-template-columns: auto 1fr; gap: 0.8rem; align-items: center; margin-bottom: 1.1rem; }
   .rarity input[type="range"] { appearance: none; width: 100%; min-width: 0; height: 6px; border-radius: 3px; padding: 0; border: 0;
     background: linear-gradient(90deg, var(--r-common), var(--r-uncommon), var(--r-rare), var(--r-epic), var(--r-legendary), var(--r-mythic),

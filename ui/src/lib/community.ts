@@ -8,6 +8,7 @@ export type Role = "boss" | "farm" | "hybrid";
 export interface CommunityBuild {
   id: number; created_at: string; player: string; weapon: string; skin: string | null; rarity: string;
   role: Role; stats: Record<string, number>; note: string | null; app_version: string | null; has_card: boolean;
+  cores?: { key: string; tier: number }[];
   reports?: number; hidden?: boolean; // admin list only
 }
 
@@ -51,11 +52,11 @@ async function token(): Promise<string> {
 export function mine(): number[] { return (app.state?.settings?.community_mine as number[]) ?? []; }
 
 export async function publish(b: { player: string; weapon: string; skin: string | null; rarity: string; role: Role;
-  stats: Record<string, number>; note: string | null; card?: string | null }): Promise<number> {
+  stats: Record<string, number>; note: string | null; card?: string | null; cores?: { key: string; tier: number }[] }): Promise<number> {
   const id: number = await rest("rpc/publish_build", {
     p_player: b.player, p_weapon: b.weapon, p_rarity: b.rarity, p_stats: b.stats, p_token: await token(),
     p_skin: b.skin, p_role: b.role, p_note: b.note, p_version: "1.0.0-alpha.1", p_card: b.card ?? null,
-    p_admin_key: adminKey(),
+    p_admin_key: adminKey(), p_cores: b.cores ?? [],
   });
   await setSetting("community_mine", [...mine(), id]);
   await setSetting("community_player", b.player);
@@ -83,7 +84,7 @@ export function splitName(name: string): { weapon: string | null; skin: string |
 
 export function toSnapshot(b: CommunityBuild) {
   return { name: b.weapon, label: `${b.skin ? b.skin + " " : ""}${b.weapon} (${b.player})`, rarity: b.rarity, owner: b.player,
-    values: b.stats, absent: ["piercing", "bounce", "drop_chance", "gold_drop"].filter((k) => !(k in b.stats)) };
+    values: b.stats, cores: b.cores ?? [], absent: ["piercing", "bounce", "drop_chance", "gold_drop"].filter((k) => !(k in b.stats)) };
 }
 
 // Moderation, for the owner of the database. The key never leaves this computer except to call these functions.

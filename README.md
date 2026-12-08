@@ -27,6 +27,7 @@
 - 📈 **What to upgrade next.** Every stat is tested at +10 %, so you see which one pays off most for *your* build, not in general.
 - ⚖️ **Compare builds.** Put your gun next to any other build and see where the gap comes from: damage, crits, Double Shot, Giant Slayer, firing time.
 - 🌐 **Players' builds.** Keep your build private or make it public, with its screenshot as proof. Publish in one click and browse everyone else's, sorted by boss DPS, filtered by weapon, max rarity (to find affordable builds) or use (boss, farm, hybrid). Open one to see exactly where it beats yours. DPS is always recalculated in the app, never taken from the database. See [docs/community.md](docs/community.md).
+- 💠 **Cores.** Every core stat with its value per tier, the ones that raise boss DPS counted in your numbers, and the best core to add next.
 - 🔨 **Forge odds.** Enter how many items you place from each world: the app adds up the luck, estimates the rate for every rarity from real readings, tells you how much luck you need for a target and whether to forge all at once or in small batches.
 - 💰 **Farm tracker.** Start/stop timer, gold per run, and your best zones ranked by gold per hour (only once there are enough runs to trust it).
 - 📚 **Codex.** All weapons, all attachment stats with their minimum rarity, and every known game rule with how sure we are of it: confirmed, observed, estimated or hypothesis.

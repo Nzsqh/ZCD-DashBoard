@@ -5,7 +5,10 @@
   import { rarityColor, rarityName } from "../lib/rarity";
 
   let k: any = $state(null);
-  let tab = $state<"weapons" | "stats" | "knowledge">("weapons");
+  let tab = $state<"weapons" | "stats" | "cores" | "knowledge">("weapons");
+  const TIER_COLOR = ["#3e8a4f", "#2aa3a3", "#9a6a35", "#c4473f", "#7b4fd6", "#7f8ea3", "#3b5fd1", "#9cc8ef"];
+  const PLUS = ["drop_chance", "vitality", "long_range", "luck", "close_combat", "combo"];
+  const COUNTED = ["burn", "long_range", "close_combat", "combo", "ammo_saver"];
   onMount(async () => (k = await call("knowledge")));
 
   const STATUS_COLOR: Record<string, string> = {
@@ -17,7 +20,7 @@
 
 <h1>Codex</h1>
 <div class="tabs" role="tablist">
-  {#each [["weapons", "codex_weapons"], ["stats", "codex_stats"], ["knowledge", "codex_knowledge"]] as [id, key]}
+  {#each [["weapons", "codex_weapons"], ["stats", "codex_stats"], ["cores", "cores"], ["knowledge", "codex_knowledge"]] as [id, key]}
     <button role="tab" aria-selected={tab === id} class:on={tab === id} onclick={() => (tab = id as any)}>{t(key as any)}</button>
   {/each}
 </div>
@@ -32,6 +35,24 @@
           <span class="bar" aria-label="{b} {w.bars[b] ?? 0}/5">
             {#each [1, 2, 3, 4, 5] as i}<i class:f={i <= (w.bars[b] ?? 0)}></i>{/each}
           </span>
+        {/each}
+      </div>
+    {/each}
+  </div>
+{:else if k && tab === "cores"}
+  <p class="faint lead">{t("cores_lead")}</p>
+  <div class="ctable">
+    <div class="chead"><span></span>{#each TIER_COLOR as col, i}<span class="tn" style="--tc: {col}">{i + 1}</span>{/each}</div>
+    {#each k.cores as c}
+      <div class="crow">
+        <span class="cn">
+          <strong>{fr ? c.name_fr : c.name}</strong>
+          {#if COUNTED.includes(c.key)}<span class="dps">{t("core_in_dps")}</span>{/if}
+          <small class="muted">{fr ? c.text_fr : c.text}</small>
+          <small class="faint">{fr ? c.notes_fr : c.notes}</small>
+        </span>
+        {#each c.values as v, i}
+          <span class="num cvv" class:off={v == null}>{v == null ? "—" : `${PLUS.includes(c.key) && v > 0 ? "+" : ""}${v}%`}</span>
         {/each}
       </div>
     {/each}
@@ -63,6 +84,17 @@
   .tabs button { background: none; border: 0; padding: 0 0 0.6rem; color: var(--muted); border-radius: 0; font-size: var(--step-0); }
   .tabs button.on { color: var(--text); box-shadow: inset 0 -2px var(--brass); }
   .weapons { display: grid; max-width: 820px; }
+  .lead { margin: 0 0 1rem; max-width: 70ch; }
+  .ctable { display: grid; max-width: 1060px; }
+  .chead, .crow { display: grid; grid-template-columns: minmax(16rem, 2.4fr) repeat(8, minmax(3.2rem, 1fr)); gap: 0.4rem; align-items: start; }
+  .chead { position: sticky; top: 0; background: var(--steel-0); padding-bottom: 0.4rem; }
+  .tn { text-align: right; font-weight: 700; color: var(--tc); font-size: var(--step--1); }
+  .crow { border-top: 1px solid var(--rule); padding: 0.6rem 0; }
+  .cn { display: grid; gap: 0.15rem; }
+  .cn small { font-size: var(--step--1); }
+  .dps { font-size: var(--step--1); color: var(--brass); }
+  .cvv { text-align: right; padding-top: 0.1rem; }
+  .cvv.off { color: var(--faint); }
   .head, .w { display: grid; grid-template-columns: 9rem repeat(5, 1fr); gap: 1rem; align-items: center; padding: 0.45rem 0; }
   .head { color: var(--faint); font-size: var(--step--1); }
   .w { border-top: 1px solid var(--rule); }
