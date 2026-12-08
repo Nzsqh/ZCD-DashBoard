@@ -10,6 +10,7 @@
 - Community database on Supabase (`supabase/schema.sql`) with stat checks, spam limits and hidden tokens. Setup in `docs/community.md`.
 - Codex fully translated: attachment stats in French, game rules and weapons in English. Example build names follow the language too.
 - Saved builds can be removed from the comparison list.
+- Moderation for the database owner: with an admin key (only its hash is stored online), the Players page can delete, hide, show again or replace the screenshot of any build.
 
 ### Changed
 - Rarities use their English names everywhere (Supreme, Eternal, Divine, Transcendent); the French interface still shows the French names. Saves from earlier versions are read as before.

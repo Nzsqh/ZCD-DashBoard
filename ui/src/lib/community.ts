@@ -8,6 +8,7 @@ export type Role = "boss" | "farm" | "hybrid";
 export interface CommunityBuild {
   id: number; created_at: string; player: string; weapon: string; skin: string | null; rarity: string;
   role: Role; stats: Record<string, number>; note: string | null; app_version: string | null; has_card: boolean;
+  reports?: number; hidden?: boolean; // admin list only
 }
 
 const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || SUPABASE_URL;
@@ -17,6 +18,7 @@ export const configured = Boolean(url && key);
 // Error codes raised by supabase/schema.sql.
 const ERRORS: Record<string, string> = {
   invalid_stats: "c_err_stats", invalid_token: "c_err_generic", rate_limited: "c_err_rate", build_limit: "c_err_limit",
+  not_admin: "admin_refused",
 };
 
 async function rest(path: string, body?: unknown): Promise<any> {
@@ -82,3 +84,19 @@ export function toSnapshot(b: CommunityBuild) {
   return { name: b.weapon, label: `${b.skin ? b.skin + " " : ""}${b.weapon} (${b.player})`, rarity: b.rarity, owner: b.player,
     values: b.stats, absent: ["piercing", "bounce", "drop_chance", "gold_drop"].filter((k) => !(k in b.stats)) };
 }
+
+// Moderation, for the owner of the database. The key never leaves this computer except to call these functions.
+export function adminKey(): string | null {
+  const k = app.state?.settings?.admin_key;
+  return typeof k === "string" && k.length >= 32 ? k : null;
+}
+export async function adminCheck(key: string): Promise<boolean> { return rest("rpc/admin_check", { p_key: key }); }
+export async function adminList(): Promise<CommunityBuild[]> { return rest("rpc/admin_list", { p_key: adminKey() }); }
+export async function adminDelete(id: number): Promise<boolean> { return rest("rpc/admin_delete", { p_id: id, p_key: adminKey() }); }
+export async function adminHide(id: number, hidden: boolean): Promise<boolean> {
+  return rest("rpc/admin_set_hidden", { p_id: id, p_hidden: hidden, p_key: adminKey() });
+}
+export async function adminSetCard(id: number, card: string): Promise<boolean> {
+  return rest("rpc/admin_set_card", { p_id: id, p_card: card, p_key: adminKey() });
+}
+export async function adminCard(id: number): Promise<string | null> { return rest("rpc/admin_card", { p_id: id, p_key: adminKey() }); }

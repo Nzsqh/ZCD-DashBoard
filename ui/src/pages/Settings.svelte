@@ -3,6 +3,19 @@
   import { t, lang } from "../lib/i18n.svelte";
   import Info from "../lib/Info.svelte";
   import Boosts from "../lib/Boosts.svelte";
+  import { adminCheck, adminKey, configured } from "../lib/community";
+
+  let keyText = $state("");
+  let keyErr = $state("");
+  let busy = $state(false);
+  async function enableAdmin() {
+    keyErr = ""; busy = true;
+    try {
+      if (await adminCheck(keyText.trim())) { await setSetting("admin_key", keyText.trim()); keyText = ""; }
+      else keyErr = t("admin_refused");
+    } catch (e: any) { keyErr = String(e.message ?? e); }
+    busy = false;
+  }
 
   let boosts: string[] = $state([...(app.state?.settings?.boosts ?? [])]);
   const model = $derived(app.state?.settings?.model ?? {});
@@ -40,6 +53,24 @@
     </label>
   </section>
 
+
+  {#if configured}
+    <section>
+      <h2>{t("admin")}<Info text={t("admin_info")} /></h2>
+      {#if adminKey()}
+        <div class="row">
+          <span class="ok">{t("admin_on")}</span>
+          <button class="ghost" onclick={() => setSetting("admin_key", null)}>{t("admin_off")}</button>
+        </div>
+      {:else}
+        <div class="row">
+          <input type="password" bind:value={keyText} placeholder={t("admin_key")} aria-label={t("admin_key")} autocomplete="off" style="width: 22rem" />
+          <button onclick={enableAdmin} disabled={busy || keyText.trim().length < 32}>{t("admin_enable")}</button>
+          {#if keyErr}<span class="err">{keyErr}</span>{/if}
+        </div>
+      {/if}
+    </section>
+  {/if}
 </div>
 
 <style>
@@ -50,4 +81,7 @@
   .seg button + button { border-left: 1px solid var(--rule); }
   .seg button.on { background: var(--steel-2); color: var(--text); box-shadow: inset 0 -2px var(--brass); }
   .check { display: flex; align-items: center; gap: 0.6rem; }
+  .row { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }
+  .ok { color: var(--good); }
+  .err { color: var(--bad); }
 </style>

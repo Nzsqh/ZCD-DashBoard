@@ -142,3 +142,73 @@ select * from (values
    'Shared on Discord', 'seed', timestamptz '2026-12-07 22:47+01')
 ) v where not exists (select 1 from public.builds where token_hash = 'seed');
 update public.builds set note = 'Shared on Discord' where token_hash = 'seed' and note = 'Capture Discord';
+
+-- Moderation. The admin key is a long random secret kept in the owner's app; only its SHA-256 hash is stored here.
+-- Add one with: insert into public.zcd_admins (key_hash) values (encode(extensions.digest('<key>', 'sha256'), 'hex'));
+create table if not exists public.zcd_admins (
+  key_hash   text primary key check (key_hash ~ '^[0-9a-f]{64}$'),
+  created_at timestamptz not null default now()
+);
+alter table public.zcd_admins enable row level security;
+revoke all on public.zcd_admins from anon, authenticated;
+
+create or replace function public.zcd_is_admin(p_key text) returns boolean
+language sql stable security definer set search_path = public, extensions as $$
+  select coalesce(char_length(p_key) >= 32, false)
+     and exists (select 1 from zcd_admins where key_hash = encode(digest(p_key, 'sha256'), 'hex'))
+$$;
+
+create or replace function public.admin_check(p_key text) returns boolean
+language sql stable security definer set search_path = public as $$ select zcd_is_admin(p_key) $$;
+
+-- Every build, hidden or reported ones included (never tokens, addresses or screenshots).
+create or replace function public.admin_list(p_key text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not zcd_is_admin(p_key) then raise exception 'not_admin'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', id, 'created_at', created_at, 'player', player, 'weapon', weapon,
+    'skin', skin, 'rarity', rarity, 'role', role, 'stats', stats, 'note', note, 'app_version', app_version,
+    'has_card', card is not null, 'reports', reports, 'hidden', hidden or reports >= 3) order by created_at desc) from builds), '[]');
+end $$;
+
+create or replace function public.admin_delete(p_id bigint, p_key text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if not zcd_is_admin(p_key) then raise exception 'not_admin'; end if;
+  delete from builds where id = p_id;
+  return found;
+end $$;
+
+-- Hiding keeps the build; showing it again also clears its reports.
+create or replace function public.admin_set_hidden(p_id bigint, p_hidden boolean, p_key text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if not zcd_is_admin(p_key) then raise exception 'not_admin'; end if;
+  update builds set hidden = p_hidden, reports = case when p_hidden then reports else 0 end where id = p_id;
+  if not found then return false; end if;
+  if not p_hidden then delete from build_reports where build_id = p_id; end if;
+  return true;
+end $$;
+
+create or replace function public.admin_set_card(p_id bigint, p_card text, p_key text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if not zcd_is_admin(p_key) then raise exception 'not_admin'; end if;
+  update builds set card = p_card where id = p_id;
+  return found;
+end $$;
+
+-- The admin can open screenshots of hidden builds too.
+create or replace function public.admin_card(p_id bigint, p_key text) returns text
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not zcd_is_admin(p_key) then raise exception 'not_admin'; end if;
+  return (select card from builds where id = p_id);
+end $$;
+
+revoke all on function public.zcd_is_admin(text) from public, anon, authenticated;
+revoke all on function public.admin_check(text), public.admin_list(text), public.admin_delete(bigint,text),
+  public.admin_set_hidden(bigint,boolean,text), public.admin_set_card(bigint,text,text), public.admin_card(bigint,text) from public;
+grant execute on function public.admin_check(text), public.admin_list(text), public.admin_delete(bigint,text),
+  public.admin_set_hidden(bigint,boolean,text), public.admin_set_card(bigint,text,text), public.admin_card(bigint,text)
+  to anon, authenticated;

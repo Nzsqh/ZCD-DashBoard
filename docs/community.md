@@ -25,7 +25,15 @@ The anon key is meant to be public. It can't touch the table directly: it can on
 
 ## Moderation
 
-In Supabase, **Table Editor → builds**: set `hidden` to true to hide a build, or delete the row. `reports` counts reports; set it back to 0 to show a reported build again.
+**From the app.** Create an admin key once: run this in the SQL Editor with a long random secret of your own (64 hex characters, for example from a password manager), and keep the secret somewhere safe:
+
+```sql
+insert into public.zcd_admins (key_hash) values (encode(extensions.digest('YOUR-SECRET', 'sha256'), 'hex'));
+```
+
+Then in the app, **Settings → Moderation**, paste the secret. The Players page switches to admin mode: hidden and reported builds show up too, and every build can be deleted, hidden, shown again or get a new screenshot. Only the hash is stored in the database, so reading the database doesn't reveal the key. To revoke it, delete its row from `zcd_admins`.
+
+**From Supabase.** In **Table Editor → builds**: set `hidden` to true to hide a build, or delete the row. `reports` counts reports; set it back to 0 to show a reported build again.
 
 ---
 
@@ -54,4 +62,12 @@ La clé anon est faite pour être publique. Elle ne peut pas toucher la table di
 
 ### Modération
 
-Dans Supabase, **Table Editor → builds** : mets `hidden` à true pour masquer un build, ou supprime la ligne. `reports` compte les signalements ; remets-le à 0 pour réafficher un build signalé.
+**Depuis l'appli.** Crée une clé admin une fois : lance ceci dans le SQL Editor avec un long secret aléatoire à toi (64 caractères hexadécimaux, par exemple tirés d'un gestionnaire de mots de passe), et garde ce secret en lieu sûr :
+
+```sql
+insert into public.zcd_admins (key_hash) values (encode(extensions.digest('TON-SECRET', 'sha256'), 'hex'));
+```
+
+Puis dans l'appli, **Réglages → Modération**, colle le secret. La page Joueurs passe en mode admin : les builds masqués et signalés apparaissent aussi, et chaque build peut être supprimé, masqué, réaffiché ou recevoir une nouvelle capture. Seule l'empreinte est stockée dans la base : la lire ne révèle pas la clé. Pour la révoquer, supprime sa ligne dans `zcd_admins`.
+
+**Depuis Supabase.** Dans **Table Editor → builds** : mets `hidden` à true pour masquer un build, ou supprime la ligne. `reports` compte les signalements ; remets-le à 0 pour réafficher un build signalé.

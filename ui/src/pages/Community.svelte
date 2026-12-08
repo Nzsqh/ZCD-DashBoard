@@ -5,7 +5,9 @@
   import { t, lang } from "../lib/i18n.svelte";
   import { big, ratio } from "../lib/format.svelte";
   import { RARITIES, rarityColor, rarityName } from "../lib/rarity";
-  import { configured, getCard, listBuilds, mine, removeBuild, reportBuild, toSnapshot, WEAPONS, type CommunityBuild } from "../lib/community";
+  import { adminCard, adminDelete, adminHide, adminKey, adminList, adminSetCard, configured, getCard, listBuilds, mine, removeBuild,
+    reportBuild, toSnapshot, WEAPONS, type CommunityBuild } from "../lib/community";
+  import { compress } from "../lib/card";
   import Info from "../lib/Info.svelte";
 
   type Row = CommunityBuild & { boss: number };
@@ -17,12 +19,16 @@
   let card: string | null = $state(null);
   let zoom = $state(false);
   let reported: number[] = $state([]);
+  const admin = $derived(adminKey() != null);
+  let confirmId: number | null = $state(null);
+  let cardInput: HTMLInputElement | undefined = $state();
+  let actErr = $state("");
 
   async function load() {
     if (!configured) return;
     status = "loading";
     try {
-      const list = await listBuilds();
+      const list = admin ? await adminList() : await listBuilds();
       const dps: any[] = await call("compute_many", { snapshots: list.map(toSnapshot) });
       rows = list.map((b, i) => ({ ...b, boss: dps[i]?.boss_dps ?? 0 }));
       status = "ok";
@@ -44,10 +50,24 @@
     open = r.id; cmp = null; card = null;
     const ref = app.state?.reference;
     if (ref) cmp = await call("compare_raw", { a: ref, b: toSnapshot(r) });
-    if (r.has_card) card = await getCard(r.id).catch(() => null);
+    if (r.has_card) card = await (admin ? adminCard(r.id) : getCard(r.id)).catch(() => null);
   }
   async function report(id: number) { await reportBuild(id); reported = [...reported, id]; }
   async function del(id: number) { if (await removeBuild(id)) rows = rows.filter((r) => r.id !== id); }
+
+  async function act(f: () => Promise<unknown>) {
+    actErr = "";
+    try { await f(); await load(); } catch (e: any) { actErr = String(e.message ?? e); }
+  }
+  function adminRemove(id: number) {
+    if (confirmId !== id) { confirmId = id; return; }
+    confirmId = null; open = null;
+    act(() => adminDelete(id));
+  }
+  async function replaceCard(id: number, file: File | undefined) {
+    if (!file) return;
+    await act(async () => { const c = await compress(file); await adminSetCard(id, c); card = c; });
+  }
 
   const date = (s: string) => new Date(s).toLocaleDateString(lang.code === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "short" });
   // Same order as the in-game card.
@@ -59,6 +79,7 @@
 
 <div class="head">
   <h1>{t("c_title")}</h1>
+  {#if admin}<span class="badge">{t("admin_on")}</span>{/if}
   {#if status === "ok"}<span class="faint">{rows.length} {t("c_count")}</span>{/if}
 </div>
 
@@ -97,7 +118,7 @@
     <div class="table">
       <div class="th"><span></span><span></span><span class="r">{t("boss_dps")}</span><span class="r">{t("c_vs_mine")}<Info text={t("c_vs_mine_info")} /></span><span></span></div>
       {#each shown as r (r.id)}
-        <div class="row" class:open={open === r.id} style="--rc: {rarityColor(r.rarity)}">
+        <div class="row" class:open={open === r.id} class:hidden-row={r.hidden} style="--rc: {rarityColor(r.rarity)}">
           <button class="main" onclick={() => toggle(r)} aria-expanded={open === r.id}>
             <span class="who">
               <strong>{r.skin ? `${r.skin} ` : ""}{r.weapon}</strong>
@@ -108,7 +129,10 @@
             <span class="r num" class:up={myBoss > 0 && r.boss > myBoss}>{myBoss > 0 ? ratio(r.boss / myBoss) : "—"}</span>
           </button>
           <span class="acts">
-            {#if mineIds.includes(r.id)}
+            {#if admin}
+              <button class="ghost" class:danger={confirmId === r.id} onclick={() => adminRemove(r.id)}>
+                {confirmId === r.id ? t("admin_confirm") : t("c_delete")}</button>
+            {:else if mineIds.includes(r.id)}
               <button class="ghost" onclick={() => del(r.id)}>{t("c_delete")}</button>
             {:else if reported.includes(r.id)}
               <span class="faint small">{t("c_reported")}</span>
@@ -122,6 +146,16 @@
             {#if r.note}<p class="note">{r.note}</p>{/if}
             {#if card}
               <button class="card" onclick={() => (zoom = true)} aria-label={t("card_show")}><img src={card} alt={t("card_show")} /></button>
+            {/if}
+            {#if admin}
+              <div class="admin">
+                <span class="faint small">{t("admin_reports")}: {r.reports ?? 0}{r.hidden ? `, ${t("admin_hidden")}` : ""}</span>
+                <button class="ghost" onclick={() => act(() => adminHide(r.id, !r.hidden))}>{r.hidden ? t("admin_show") : t("admin_hide")}</button>
+                <button class="ghost" onclick={() => cardInput?.click()}>{t("admin_card")}</button>
+                <input bind:this={cardInput} type="file" accept="image/*" hidden
+                  onchange={(e) => replaceCard(r.id, (e.target as HTMLInputElement).files?.[0])} />
+                {#if actErr}<span class="err small">{actErr}</span>{/if}
+              </div>
             {/if}
             <dl>
               {#each ORDER.filter((k) => k in r.stats).map((k) => [k, r.stats[k]] as const) as [k, v]}
@@ -172,6 +206,11 @@
   .r { text-align: right; }
   .dps { font-weight: 600; font-size: var(--step-1); }
   .acts { width: 6.5rem; text-align: right; }
+  .danger { color: var(--bad); }
+  .hidden-row { opacity: 0.5; }
+  .badge { font-size: var(--step--1); color: var(--brass); border: 1px solid var(--brass); border-radius: 4px; padding: 0.05rem 0.45rem; }
+  .admin { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding-top: 0.6rem; border-top: 1px dashed var(--rule); }
+  .err { color: var(--bad); }
   .small { font-size: var(--step--1); }
   .up { color: var(--good); }
   .down { color: var(--bad); }
