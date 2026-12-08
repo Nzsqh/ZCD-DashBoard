@@ -792,7 +792,9 @@
      "drop_chance": 74,
      "gold_drop": 243
     },
-    "absent": []
+    "absent": [],
+    "label_fr": "AK47, ancienne config (farm/hybride)",
+    "legacy_label": "AK47 — ancienne config (farm/hybride)"
    },
    {
     "id": null,
@@ -818,7 +820,9 @@
      "drop_chance",
      "gold_drop",
      "piercing"
-    ]
+    ],
+    "label_fr": "AK47, full DPS (intermédiaire)",
+    "legacy_label": "AK47 — intermédiaire full DPS"
    },
    {
     "id": null,
@@ -844,33 +848,9 @@
      "drop_chance",
      "gold_drop",
      "piercing"
-    ]
-   },
-   {
-    "id": null,
-    "name": "Friend's weapon",
-    "label": "Friend's weapon",
-    "rarity": null,
-    "owner": "friend",
-    "taken_at": "2026-12-04",
-    "score": null,
-    "values": {
-     "damage": 18934,
-     "fire_rate": 5339,
-     "magazine": 239,
-     "reload": 2.0,
-     "accuracy": 64,
-     "crit_chance": 84,
-     "crit_damage": 13.76,
-     "double_shot": 378,
-     "giant_slayer": 506,
-     "drop_chance": 245
-    },
-    "absent": [
-     "bounce",
-     "gold_drop",
-     "piercing"
-    ]
+    ],
+    "label_fr": "AK47, 4 déc. 2026",
+    "legacy_label": "AK47 — actuelle (4 déc. 2026)"
    },
    {
     "id": null,
@@ -896,7 +876,9 @@
      "double_shot",
      "drop_chance",
      "gold_drop"
-    ]
+    ],
+    "label_fr": "Gift Wrap Barrett (joueur avancé)",
+    "legacy_label": "Joueur avancé — Gift Wrap Barrett"
    },
    {
     "id": null,
@@ -923,7 +905,9 @@
      "gold_drop",
      "move_speed",
      "piercing"
-    ]
+    ],
+    "label_fr": "Pistol Ethereal, 7 déc. 2026",
+    "legacy_label": "Pistol Ethereal — actuel (7 déc. 2026)"
    }
   ],
   "attachments": [
@@ -1122,7 +1106,8 @@
     "piercing",
     "drop_chance",
     "gold_drop"
-   ]
+   ],
+   "label_fr": "Frostbite Barrett (Discord)"
   },
   {
    "id": null,
@@ -1148,7 +1133,14 @@
     "piercing",
     "drop_chance",
     "gold_drop"
-   ]
+   ],
+   "label_fr": "Galaxy Deagle (Discord)"
+  }
+ ],
+ "retired_examples": [
+  {
+   "label": "Friend's weapon",
+   "legacy_label": "Ami"
   }
  ]
 }

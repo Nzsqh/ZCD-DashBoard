@@ -36,18 +36,48 @@ impl Store {
                 s.conn.execute("INSERT INTO forge_obs(data) VALUES (?1)", [o.to_string()]).map_err(e)?;
             }
         }
+        s.rename_examples()?;
         s.sync_community()?;
         Ok(s)
     }
     /// Adds the community builds shipped with the app, once each (matched by label).
     pub fn sync_community(&self) -> R<usize> {
         let have: Vec<String> = self.snapshots()?.into_iter().map(|s| s.label).collect();
+        let removed = self.get_setting("community_removed").unwrap_or(json!([]));
         let mut n = 0;
         for v in self.seed["community"].as_array().cloned().unwrap_or_default() {
             let s: Snapshot = serde_json::from_value(v).map_err(e)?;
-            if !have.contains(&s.label) { self.add_snapshot(&s)?; n += 1; }
+            let gone = removed.as_array().is_some_and(|r| r.iter().any(|x| x.as_str() == Some(s.label.as_str())));
+            if !have.contains(&s.label) && !gone { self.add_snapshot(&s)?; n += 1; }
         }
         Ok(n)
+    }
+
+    /// Example builds and labels shipped with the app, with their French label (and the label older versions used).
+    fn shipped_labels(&self) -> Vec<(String, String, String)> {
+        let mut out = vec![];
+        for v in self.seed["examples"]["snapshots"].as_array().into_iter().flatten().chain(self.seed["community"].as_array().into_iter().flatten()) {
+            let get = |k: &str| v[k].as_str().unwrap_or_default().to_string();
+            out.push((get("label"), get("label_fr"), get("legacy_label")));
+        }
+        out
+    }
+
+    /// Older versions stored the example labels in French only, and shipped examples that were later dropped.
+    fn rename_examples(&self) -> R<()> {
+        for r in self.seed["retired_examples"].as_array().into_iter().flatten() {
+            for l in [&r["label"], &r["legacy_label"]] {
+                self.conn.execute("DELETE FROM snapshots WHERE json_extract(data, '$.label') = ?1", [l.as_str().unwrap_or("\u{0}")]).map_err(e)?;
+            }
+        }
+        for s in self.snapshots()? {
+            if let Some((en, _, _)) = self.shipped_labels().into_iter().find(|(_, _, old)| !old.is_empty() && *old == s.label) {
+                let mut s2 = s.clone();
+                s2.label = en;
+                self.conn.execute("UPDATE snapshots SET data=?1 WHERE id=?2", rusqlite::params![serde_json::to_string(&s2).map_err(e)?, s.id]).map_err(e)?;
+            }
+        }
+        Ok(())
     }
     /// Builds the player entered or imported, not counting the shipped community builds.
     fn own_count(&self) -> R<i64> {
@@ -179,7 +209,13 @@ impl Store {
                 let target = a["target"].as_f64().ok_or("target")?;
                 Ok(json!(dps::required_stat(&s, key, target, &m, Metric::BossDps)))
             }
-            "snapshots" => Ok(json!(self.snapshots()?.into_iter().map(|s| { let b = dps::compute(&s, &m); json!({"snapshot": s, "dps": b}) }).collect::<Vec<_>>())),
+            "snapshots" => {
+                let labels = self.shipped_labels();
+                Ok(json!(self.snapshots()?.into_iter().map(|s| {
+                    let fr = labels.iter().find(|(en, _, _)| *en == s.label).map(|(_, fr, _)| fr.clone());
+                    json!({"snapshot": s, "dps": dps::compute(&s, &m), "label_fr": fr})
+                }).collect::<Vec<_>>()))
+            }
             "save_snapshot" => {
                 let mut s: Snapshot = serde_json::from_value(a["snapshot"].clone()).map_err(e)?;
                 s.id = None;
@@ -187,7 +223,18 @@ impl Store {
                 Ok(json!(self.add_snapshot(&s)?))
             }
             "set_reference" => { self.set_setting("reference", &a["id"])?; Ok(json!(true)) }
-            "delete_snapshot" => { self.conn.execute("DELETE FROM snapshots WHERE id=?1", [a["id"].as_i64().unwrap_or(-1)]).map_err(e)?; Ok(json!(true)) }
+            "delete_snapshot" => {
+                let id = a["id"].as_i64().unwrap_or(-1);
+                // A deleted community build must not come back on the next launch.
+                if let Some(s) = self.snapshots()?.into_iter().find(|s| s.id == Some(id) && s.owner == "Discord") {
+                    let mut removed = self.get_setting("community_removed").unwrap_or(json!([]));
+                    if let Some(r) = removed.as_array_mut() { r.push(json!(s.label)); }
+                    self.set_setting("community_removed", &removed)?;
+                }
+                self.conn.execute("DELETE FROM snapshots WHERE id=?1", [id]).map_err(e)?;
+                if self.get_setting("reference").and_then(|v| v.as_i64()) == Some(id) { self.set_setting("reference", &Value::Null)?; }
+                Ok(json!(true))
+            }
             "compare" => {
                 let snaps = self.snapshots()?;
                 let find = |id: &Value| snaps.iter().find(|s| s.id == id.as_i64()).cloned();
@@ -282,12 +329,30 @@ impl Store {
 mod tests {
     use super::*;
     #[test]
+    fn renames_old_example_labels() {
+        let mut s = Store::memory().unwrap();
+        for label in ["AK47 — intermédiaire full DPS", "Ami"] {
+            s.add_snapshot(&Snapshot { name: "x".into(), label: label.into(), owner: "moi".into(), ..Default::default() }).unwrap();
+        }
+        s.rename_examples().unwrap();
+        let list = s.call("snapshots", &json!({})).unwrap();
+        let list: Vec<&Value> = list.as_array().unwrap().iter().filter(|x| x["snapshot"]["owner"] != "Discord").collect();
+        assert_eq!(list.len(), 1); // the retired "Ami" example is gone
+        assert_eq!(list[0]["snapshot"]["label"], "AK47, full DPS (intermediate)");
+        assert_eq!(list[0]["label_fr"], "AK47, full DPS (intermédiaire)");
+    }
+
+    #[test]
     fn api_end_to_end() {
         let mut s = Store::memory().unwrap();
         let st = s.call("state", &json!({})).unwrap();
         assert_eq!(st["first_run"], json!(true));
         assert!(st["reference"].is_null()); // shipped community builds are never the player's own
         assert_eq!(s.sync_community().unwrap(), 0); // and they are added only once
+        let list = s.call("snapshots", &json!({})).unwrap();
+        let barrett = list.as_array().unwrap().iter().find(|x| x["snapshot"]["name"] == "Frostbite Barrett").unwrap();
+        s.call("delete_snapshot", &json!({"id": barrett["snapshot"]["id"]})).unwrap();
+        assert_eq!(s.sync_community().unwrap(), 0); // a deleted community build stays deleted
         let deagle = s.call("snapshots", &json!({})).unwrap().as_array().unwrap().iter()
             .find(|x| x["snapshot"]["name"] == "Galaxy Deagle").cloned().unwrap();
         assert!((deagle["dps"]["boss_dps"].as_f64().unwrap() / 1.4715e12 - 1.0).abs() < 1e-3);

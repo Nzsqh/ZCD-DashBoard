@@ -117,6 +117,14 @@
     setTimeout(() => (msg = ""), 3000);
   }
 
+  const label = (s: any) => (lang.code === "fr" && s.label_fr) || s.snapshot.label || s.snapshot.name;
+  async function removeSaved() {
+    if (cmpId == null) return;
+    await call("delete_snapshot", { id: cmpId });
+    cmpId = null; cmp = null;
+    snaps = await call("snapshots");
+  }
+
   async function compare() {
     const ref = app.state?.reference;
     cmp = cmpId && ref?.id ? await call("compare", { a: ref.id, b: cmpId }) : null;
@@ -238,14 +246,17 @@
 
     <div class="block">
       <h2>{t("compare_with")}</h2>
-      <select bind:value={cmpId} onchange={compare}>
-        <option value={null}>—</option>
-        {#each snaps as s}
-          {#if s.snapshot.id !== app.state?.reference?.id}
-            <option value={s.snapshot.id}>{s.snapshot.label || s.snapshot.name} ({big(s.dps.boss_dps)})</option>
-          {/if}
-        {/each}
-      </select>
+      <div class="row">
+        <select bind:value={cmpId} onchange={compare}>
+          <option value={null}>—</option>
+          {#each snaps as s}
+            {#if s.snapshot.id !== app.state?.reference?.id}
+              <option value={s.snapshot.id}>{label(s)} ({big(s.dps.boss_dps)})</option>
+            {/if}
+          {/each}
+        </select>
+        {#if cmpId != null}<button class="ghost" onclick={removeSaved}>{t("remove_build")}</button>{/if}
+      </div>
       {#if cmp}
         <p class="ratio"><span class="num">{ratio(cmp.b.boss_dps / cmp.a.boss_dps)}</span>
           <span class="muted">{t("gap")}</span><Info text={t("gap_info")} /></p>

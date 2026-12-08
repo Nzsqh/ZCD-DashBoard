@@ -8,7 +8,8 @@
 - Players page: builds published by players, sorted by boss DPS, filtered by weapon, max rarity and use. DPS is recalculated in the app from the published stats.
 - Publish button on the Build page (player name, use, note). Your own builds can be deleted from the computer that published them; others can be reported.
 - Community database on Supabase (`supabase/schema.sql`) with stat checks, spam limits and hidden tokens. Setup in `docs/community.md`.
-- Codex fully translated: attachment stats in French, game rules and weapons in English.
+- Codex fully translated: attachment stats in French, game rules and weapons in English. Example build names follow the language too.
+- Saved builds can be removed from the comparison list.
 
 ### Changed
 - Rarities use their English names everywhere (Supreme, Eternal, Divine, Transcendent); the French interface still shows the French names. Saves from earlier versions are read as before.
