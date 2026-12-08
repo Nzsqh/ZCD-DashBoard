@@ -48,7 +48,8 @@
   let savedCard: string | null = $state(null); // screenshot kept with the saved build
 
   // Visibility and the fields needed to publish
-  let isPublic = $state(!mine_ || app.state?.settings?.publish_default === true);
+  // My build stays on this computer; publishing happens on the Publish a build page.
+  const isPublic = !mine_;
   let player = $state(mine_ ? app.state?.settings?.community_player ?? "" : "");
   let role: Role = $state("boss");
   let note = $state("");
@@ -116,7 +117,6 @@
     // One published build per player and weapon: saving the same one again replaces it, another player's is added.
     const key = `${player.trim().toLowerCase()}|${weapon}|${skin.trim().toLowerCase()}`;
     const published: Record<string, number> = { ...(app.state?.settings?.community_published ?? {}) };
-    if (mine_) await setSetting("publish_default", isPublic);
     if (configured && isPublic) {
       try {
         const old = published[key];
@@ -127,11 +127,6 @@
         msg = t("c_published");
         if (!mine_) { reset(); }
       } catch (e: any) { err = String(e.message ?? e); }
-    } else if (configured && !isPublic && published[key] != null) {
-      await removeBuild(published[key]).catch(() => false);
-      delete published[key];
-      await setSetting("community_published", published);
-      msg = t("saved");
     } else msg = t("saved");
     snaps = await call("snapshots");
     await refresh();
@@ -207,15 +202,6 @@
       {/each}
     </div>
 
-    {#if configured && mine_}
-      <div class="vis">
-        <div class="seg" role="group" aria-label={t("visibility")}>
-          <button class:on={!isPublic} aria-pressed={!isPublic} onclick={() => (isPublic = false)}>{t("private")}</button>
-          <button class:on={isPublic} aria-pressed={isPublic} onclick={() => (isPublic = true)}>{t("public")}</button>
-        </div>
-        <span class="faint small">{isPublic ? t("public_hint") : t("private_hint")}</span>
-      </div>
-    {/if}
     {#if configured && isPublic}
         <div class="pub">
           <label><span>{t("c_player")}</span><input bind:value={player} maxlength="24" /></label>
@@ -228,8 +214,8 @@
     {/if}
 
     <div class="actions">
-      <button class="primary" onclick={save} disabled={reading || (isPublic && configured && player.trim().length < 2)}>
-        {!mine_ ? t("c_publish") : isPublic && configured ? t("save_publish") : t("save_as")}</button>
+      <button class="primary" onclick={save} disabled={reading || (!mine_ && player.trim().length < 2)}>
+        {mine_ ? t("save_as") : t("c_publish")}</button>
       {#if msg}<span class="ok">{msg}</span>{/if}
       {#if err}<span class="err">{err}</span>{/if}
     </div>
@@ -314,11 +300,6 @@
   .drop img { max-width: 100%; max-height: 150px; border-radius: 4px; }
   .drop .state { font-size: var(--step--1); color: var(--muted); }
   .intro { margin: 0.3rem 0 0; max-width: 46ch; }
-  .vis { margin-top: 1.4rem; display: grid; gap: 0.4rem; }
-  .seg { display: inline-flex; width: fit-content; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
-  .seg button { border: 0; border-radius: 0; background: transparent; color: var(--muted); padding: 0.4rem 1rem; }
-  .seg button + button { border-left: 1px solid var(--rule); }
-  .seg button.on { background: var(--steel-2); color: var(--text); box-shadow: inset 0 -2px var(--brass); }
   .pub { margin-top: 0.8rem; display: grid; gap: 0.4rem; }
   .pub input, .pub select { width: 100%; }
   .small { font-size: var(--step--1); }
