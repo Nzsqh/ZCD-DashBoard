@@ -195,7 +195,7 @@
         <label>
           <span>{label}</span>
           <span class="field">
-            <input class="num" bind:value={raw[k]} oninput={recompute} inputmode="decimal" placeholder="—" />
+            <input class="num" bind:value={raw[k]} oninput={recompute} inputmode="decimal" placeholder={k === "crit_damage" ? "1.5" : "—"} />
             <span class="unit">{unit}</span>
           </span>
         </label>

@@ -48,10 +48,60 @@ function getWorker() {
   return worker;
 }
 
+/**
+ * Two passes: the whole image first, to find where the stat lines are; then that area alone, enlarged 4x
+ * with more contrast and read as one block of text. Small digits ("311", "110") are only reliable in the second pass.
+ */
 export async function readCard(image: Blob): Promise<CardReading> {
   const w = await getWorker();
-  const { data } = await w.recognize(image);
-  return parseCard(data.text);
+  await w.setParameters({ tessedit_pageseg_mode: "3" });
+  const { data } = await w.recognize(image, {}, { text: true, blocks: true });
+  const first = parseCard(data.text);
+
+  const lines: any[] = (data.blocks ?? []).flatMap((b: any) => b.paragraphs.flatMap((p: any) => p.lines));
+  const hits = lines.filter((l) => LABELS.some(([, re]) => re.test(l.text)));
+  if (hits.length < 3) return first;
+  const bmp = await createImageBitmap(image);
+  const x0 = Math.max(0, Math.min(...hits.map((l) => l.bbox.x0)) - 40);
+  const y0 = Math.max(0, Math.min(...hits.map((l) => l.bbox.y0)) - 20);
+  const x1 = bmp.width; // values sit to the right of the labels
+  const y1 = Math.min(bmp.height, Math.max(...hits.map((l) => l.bbox.y1)) + 20);
+  const scale = Math.min(4, 3000 / (x1 - x0));
+  const c = document.createElement("canvas");
+  c.width = Math.round((x1 - x0) * scale); c.height = Math.round((y1 - y0) * scale);
+  const ctx = c.getContext("2d")!;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bmp, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
+  contrast(ctx, c.width, c.height);
+  await w.setParameters({ tessedit_pageseg_mode: "6" });
+  const second = parseCard((await w.recognize(c)).data.text);
+  await w.setParameters({ tessedit_pageseg_mode: "3" });
+  const values = { ...first.values };
+  for (const [k, v] of Object.entries(second.values)) {
+    const f = first.values[k];
+    // The enlarged pass sometimes loses a decimal point ("0.32" read as "32"): keep the first reading then.
+    const lostPoint = f != null && !Number.isInteger(f) && Number.isInteger(v) && Math.abs(Math.log10(v / f) % 1) < 1e-9;
+    if (!lostPoint && !(k === "reload" && v > 10)) values[k] = v;
+  }
+  // Reload is always a few tenths of a second: "32" is "0.32" with the point lost.
+  if (values.reload != null && values.reload >= 10 && Number.isInteger(values.reload)) {
+    values.reload = values.reload / 10 ** String(values.reload).length;
+  }
+  return { ...first, values };
+}
+
+/** Grayscale, then stretch the darkest and lightest tones to black and white. */
+function contrast(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  let lo = 255, hi = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000;
+    d[i] = v; if (v < lo) lo = v; if (v > hi) hi = v;
+  }
+  const k = hi > lo ? 255 / (hi - lo) : 1;
+  for (let i = 0; i < d.length; i += 4) { const v = (d[i] - lo) * k; d[i] = d[i + 1] = d[i + 2] = v; }
+  ctx.putImageData(img, 0, 0);
 }
 
 /** Shrinks a screenshot to a WebP small enough to store with a public build. */

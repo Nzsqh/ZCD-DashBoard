@@ -51,10 +51,13 @@ pub struct Breakdown {
     pub notes: Vec<String>,
 }
 
+/// Stats every weapon card shows. When one is missing it wasn't read, so it must not count as 0.
+const ALWAYS_SHOWN: [&str; 5] = ["magazine", "reload", "crit_damage", "crit_chance", "accuracy"];
+
 fn val(s: &Snapshot, k: &str, m: &DpsModel, notes: &mut Vec<String>) -> Option<f64> {
     match s.state(k) {
         StatState::Known | StatState::Zero => s.get(k).filter(|v| v.is_finite()),
-        StatState::Absent if m.absent_as_zero => { notes.push(format!("absent:{k}")); Some(0.0) }
+        StatState::Absent if m.absent_as_zero && !ALWAYS_SHOWN.contains(&k) => { notes.push(format!("absent:{k}")); Some(0.0) }
         _ => None,
     }
 }
@@ -67,7 +70,8 @@ pub fn compute(s: &Snapshot, m: &DpsModel) -> Breakdown {
         _ => return Breakdown { warnings: vec!["missing_required".into()], ..Default::default() },
     };
     let c = val(s, "crit_chance", m, &mut notes).unwrap_or(0.0) / 100.0;
-    let k = val(s, "crit_damage", m, &mut notes).unwrap_or(1.0);
+    // Unread Crit Damage falls back to the game's base x1.5.
+    let k = val(s, "crit_damage", m, &mut notes).unwrap_or_else(|| { warn.push("missing:crit_damage".into()); 1.5 });
     let ds = val(s, "double_shot", m, &mut notes).unwrap_or(0.0) / 100.0;
     let g = val(s, "giant_slayer", m, &mut notes).unwrap_or(0.0) / 100.0;
     let mag = val(s, "magazine", m, &mut notes);
@@ -96,7 +100,10 @@ pub fn compute(s: &Snapshot, m: &DpsModel) -> Breakdown {
             (Some(ft), Some(ft + r), ft / (ft + r), r)
         }
         (true, Some(mg), Some(r)) if mg <= 0.0 => { warn.push("zero_magazine".into()); (Some(0.0), Some(r), 0.0, r) }
-        _ => (None, None, if f > 0.0 { 1.0 } else { 0.0 }, rel.unwrap_or(0.0)),
+        _ => {
+            if m.reload_cycle { warn.push("missing:magazine_or_reload".into()); }
+            (None, None, if f > 0.0 { 1.0 } else { 0.0 }, rel.unwrap_or(0.0))
+        }
     };
     let sustained = burst * uptime;
     let gs = if m.giant_slayer_vs_tank { 0.5 } else { 1.0 };
@@ -217,6 +224,11 @@ mod tests {
         let p = pistol();
         let tank = compute(&p, &DpsModel { giant_slayer_vs_tank: true, ..Default::default() });
         assert!((tank.boss_multiplier - 3.06).abs() < 1e-9);
+        // A card read without Magazine or Crit Damage must still give a DPS (not 0).
+        let partial = snap(&[("damage", 1286407.0), ("fire_rate", 1333.0), ("reload", 0.62), ("crit_chance", 100.0)],
+                           &["magazine", "crit_damage"]);
+        let bp = compute(&partial, &DpsModel::default());
+        assert!(bp.boss_dps > 0.0 && bp.warnings.iter().any(|w| w.starts_with("missing:")));
         let z = snap(&[("damage", 1.0), ("fire_rate", 0.0), ("magazine", 10.0), ("reload", 1.0)], &[]);
         assert_eq!(compute(&z, &DpsModel::default()).sustained_dps, 0.0);
         assert!(!compute(&snap(&[("damage", 1.0)], &[]), &DpsModel::default()).valid);
