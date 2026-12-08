@@ -50,6 +50,9 @@
   async function del(id: number) { if (await removeBuild(id)) rows = rows.filter((r) => r.id !== id); }
 
   const date = (s: string) => new Date(s).toLocaleDateString(lang.code === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "short" });
+  // Same order as the in-game card.
+  const ORDER = ["damage", "fire_rate", "magazine", "reload", "accuracy", "crit_chance", "crit_damage", "double_shot", "bounce",
+    "piercing", "giant_slayer", "drop_chance", "gold_drop"];
   const FACTOR: Record<string, string> = { damage: "f_damage", fire_rate: "f_fire_rate", crit: "f_crit", double_shot: "f_double_shot",
     uptime: "f_uptime", giant_slayer: "f_giant_slayer" };
 </script>
@@ -121,7 +124,7 @@
               <button class="card" onclick={() => (zoom = true)} aria-label={t("card_show")}><img src={card} alt={t("card_show")} /></button>
             {/if}
             <dl>
-              {#each Object.entries(r.stats) as [k, v]}
+              {#each ORDER.filter((k) => k in r.stats).map((k) => [k, r.stats[k]] as const) as [k, v]}
                 <div><dt>{k.split("_").map((x) => x[0].toUpperCase() + x.slice(1)).join(" ")}</dt><dd class="num">{v >= 1e6 ? big(v) : v.toLocaleString(lang.code === "fr" ? "fr-FR" : "en-US")}</dd></div>
               {/each}
             </dl>
