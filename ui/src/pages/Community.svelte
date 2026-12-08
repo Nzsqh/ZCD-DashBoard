@@ -8,6 +8,7 @@
   import { adminCard, adminDelete, adminHide, adminKey, adminList, adminSetCard, configured, getCard, listBuilds, mine, removeBuild,
     reportBuild, toSnapshot, WEAPONS, type CommunityBuild } from "../lib/community";
   import { compress } from "../lib/card";
+  import CompareView from "./CompareView.svelte";
   import Info from "../lib/Info.svelte";
 
   type Row = CommunityBuild & { boss: number };
@@ -23,6 +24,7 @@
   let confirmId: number | null = $state(null);
   let cardInput: HTMLInputElement | undefined = $state();
   let actErr = $state("");
+  let comparing: Row | null = $state(null);
 
   async function load() {
     if (!configured) return;
@@ -129,6 +131,7 @@
             <span class="r num" class:up={myBoss > 0 && r.boss > myBoss}>{myBoss > 0 ? ratio(r.boss / myBoss) : "—"}</span>
           </button>
           <span class="acts">
+            <button class="ghost cmpb" onclick={() => (comparing = r)}>{t("c_compare")}</button>
             {#if admin}
               <button class="ghost" class:danger={confirmId === r.id} onclick={() => adminRemove(r.id)}>
                 {confirmId === r.id ? t("admin_confirm") : t("c_delete")}</button>
@@ -177,6 +180,10 @@
   {/if}
 {/if}
 
+{#if comparing}
+  <CompareView other={comparing} onclose={() => (comparing = null)} />
+{/if}
+
 {#if zoom && card}
   <button class="zoom" onclick={() => (zoom = false)} aria-label={t("c_close")}><img src={card} alt={t("card_show")} /></button>
 {/if}
@@ -192,7 +199,7 @@
   .seg button.on { background: var(--steel-2); color: var(--text); box-shadow: inset 0 -2px var(--brass); }
   .table { max-width: 1000px; }
   .th, .main { display: grid; grid-template-columns: minmax(180px, 1.2fr) minmax(160px, 1.4fr) 7rem 6rem; gap: 1rem; align-items: center; }
-  .th { color: var(--faint); font-size: var(--step--1); padding: 0 6.5rem 0.4rem 0.9rem; }
+  .th { color: var(--faint); font-size: var(--step--1); padding: 0 12rem 0.4rem 0.9rem; }
   .row { position: relative; display: flex; align-items: center; border-top: 1px solid var(--rule); }
   .row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--rc); }
   .main { flex: 1; all: unset; flex: 1; display: grid; grid-template-columns: minmax(180px, 1.2fr) minmax(160px, 1.4fr) 7rem 6rem; gap: 1rem;
@@ -205,7 +212,8 @@
   .meta { font-size: var(--step--1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .r { text-align: right; }
   .dps { font-weight: 600; font-size: var(--step-1); }
-  .acts { width: 6.5rem; text-align: right; }
+  .acts { width: 12rem; display: flex; justify-content: flex-end; gap: 0.2rem; }
+  .cmpb { color: var(--brass); }
   .danger { color: var(--bad); }
   .hidden-row { opacity: 0.5; }
   .badge { font-size: var(--step--1); color: var(--brass); border: 1px solid var(--brass); border-radius: 4px; padding: 0.05rem 0.45rem; }

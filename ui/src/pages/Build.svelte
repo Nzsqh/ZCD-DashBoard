@@ -39,6 +39,7 @@
   let readCount: number | null = $state(null);
   let dragging = $state(false);
   let fileInput: HTMLInputElement;
+  let savedCard: string | null = $state(null); // screenshot kept with the saved build
 
   // Visibility and the fields needed to publish
   let isPublic = $state(app.state?.settings?.publish_default === true);
@@ -86,6 +87,8 @@
       if (rr) rarityIdx = RARITIES.indexOf(rr);
       for (const [k] of FIELDS) raw[k] = r.values[k] != null ? String(r.values[k]) : "";
       refDps = app.state.dps?.boss_dps ?? 0;
+      savedCard = await call("get_setting", { key: `card_${r.id}` });
+      if (savedCard) shotUrl = savedCard;
     }
     snaps = await call("snapshots");
     await recompute();
@@ -95,7 +98,9 @@
   async function save() {
     err = "";
     const snap = snapshot();
-    await call("save_snapshot", { snapshot: snap });
+    const savedId: number = await call("save_snapshot", { snapshot: snap });
+    const card = shot ? await compress(shot).catch(() => null) : savedCard;
+    if (card) { await call("set_setting", { key: `card_${savedId}`, value: card }); savedCard = card; }
     // One published build per player and weapon: saving the same one again replaces it, another player's is added.
     const key = `${player.trim().toLowerCase()}|${weapon}|${skin.trim().toLowerCase()}`;
     const published: Record<string, number> = { ...(app.state?.settings?.community_published ?? {}) };
@@ -104,7 +109,6 @@
       try {
         const old = published[key];
         if (old != null && mine().includes(old)) await removeBuild(old).catch(() => false);
-        const card = shot ? await compress(shot) : null;
         published[key] = await publish({ player: player.trim(), weapon, skin: skin.trim() || null, rarity, role,
           stats: snap.values, note: note.trim() || null, card });
         await setSetting("community_published", published);

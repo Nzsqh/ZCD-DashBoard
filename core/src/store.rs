@@ -235,6 +235,7 @@ impl Store {
                     self.set_setting("community_removed", &removed)?;
                 }
                 self.conn.execute("DELETE FROM snapshots WHERE id=?1", [id]).map_err(e)?;
+                self.conn.execute("DELETE FROM settings WHERE key=?1", [format!("card_{id}")]).map_err(e)?;
                 if self.get_setting("reference").and_then(|v| v.as_i64()) == Some(id) { self.set_setting("reference", &Value::Null)?; }
                 Ok(json!(true))
             }
@@ -315,6 +316,7 @@ impl Store {
             }
             "knowledge" => Ok(json!({ "mechanics": self.seed["mechanics"], "weapons": self.seed["weapons"],
                                       "attachment_stats": self.seed["attachment_stats"], "boosts": self.seed["boosts"] })),
+            "get_setting" => Ok(self.get_setting(a["key"].as_str().ok_or("key")?).unwrap_or(Value::Null)),
             "set_setting" => { self.set_setting(a["key"].as_str().ok_or("key")?, &a["value"])?; Ok(json!(true)) }
             "onboard" => {
                 self.set_setting("language", &a["language"])?;
