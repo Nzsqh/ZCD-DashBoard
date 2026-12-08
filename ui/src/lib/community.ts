@@ -55,6 +55,7 @@ export async function publish(b: { player: string; weapon: string; skin: string 
   const id: number = await rest("rpc/publish_build", {
     p_player: b.player, p_weapon: b.weapon, p_rarity: b.rarity, p_stats: b.stats, p_token: await token(),
     p_skin: b.skin, p_role: b.role, p_note: b.note, p_version: "1.0.0-alpha.1", p_card: b.card ?? null,
+    p_admin_key: adminKey(),
   });
   await setSetting("community_mine", [...mine(), id]);
   await setSetting("community_player", b.player);

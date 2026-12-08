@@ -41,7 +41,7 @@
   let fileInput: HTMLInputElement;
 
   // Visibility and the fields needed to publish
-  let isPublic = $state(Boolean(app.state?.settings?.community_current));
+  let isPublic = $state(app.state?.settings?.publish_default === true);
   let player = $state(app.state?.settings?.community_player ?? "");
   let role: Role = $state("boss");
   let note = $state("");
@@ -96,19 +96,24 @@
     err = "";
     const snap = snapshot();
     await call("save_snapshot", { snapshot: snap });
+    // One published build per player and weapon: saving the same one again replaces it, another player's is added.
+    const key = `${player.trim().toLowerCase()}|${weapon}|${skin.trim().toLowerCase()}`;
+    const published: Record<string, number> = { ...(app.state?.settings?.community_published ?? {}) };
+    await setSetting("publish_default", isPublic);
     if (configured && isPublic) {
       try {
-        const old = app.state?.settings?.community_current;
-        if (typeof old === "number" && mine().includes(old)) await removeBuild(old).catch(() => false);
+        const old = published[key];
+        if (old != null && mine().includes(old)) await removeBuild(old).catch(() => false);
         const card = shot ? await compress(shot) : null;
-        const id = await publish({ player: player.trim(), weapon, skin: skin.trim() || null, rarity, role,
+        published[key] = await publish({ player: player.trim(), weapon, skin: skin.trim() || null, rarity, role,
           stats: snap.values, note: note.trim() || null, card });
-        await setSetting("community_current", id);
+        await setSetting("community_published", published);
         msg = t("c_published");
       } catch (e: any) { err = String(e.message ?? e); }
-    } else if (configured && !isPublic && typeof app.state?.settings?.community_current === "number") {
-      await removeBuild(app.state.settings.community_current).catch(() => false);
-      await setSetting("community_current", null);
+    } else if (configured && !isPublic && published[key] != null) {
+      await removeBuild(published[key]).catch(() => false);
+      delete published[key];
+      await setSetting("community_published", published);
       msg = t("saved");
     } else msg = t("saved");
     snaps = await call("snapshots");

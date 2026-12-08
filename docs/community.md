@@ -18,7 +18,7 @@ The anon key is meant to be public. It can't touch the table directly: it can on
 | Risk | Protection |
 |---|---|
 | Absurd or fake numbers | Each stat is checked against limits (Crit Chance ≤ 100 %, known stat names only, known weapons and rarities) |
-| Spam | 5 publications per hour per connection, 30 builds per computer |
+| Spam | 20 publications per hour per connection, 100 builds per computer (no limit with the admin key) |
 | Someone deleting your build | Each computer gets a secret token; only its hash is stored, and only that token can delete the build |
 | Bad builds | 3 reports from 3 different connections hide a build. You can show it again in **Table Editor → builds** (`hidden`, `reports`) |
 | Privacy | No account, no Roblox login. Only the name the player types is public. Connection addresses are stored hashed, never in clear |
@@ -55,7 +55,7 @@ La clé anon est faite pour être publique. Elle ne peut pas toucher la table di
 | Risque | Protection |
 |---|---|
 | Chiffres absurdes ou inventés | Chaque stat est vérifiée (Crit Chance ≤ 100 %, seulement des stats, armes et raretés connues) |
-| Spam | 5 publications par heure et par connexion, 30 builds par ordinateur |
+| Spam | 20 publications par heure et par connexion, 100 builds par ordinateur (sans limite avec la clé admin) |
 | Quelqu'un qui supprime ton build | Chaque ordinateur a un jeton secret ; seule son empreinte est stockée, et seul ce jeton peut supprimer le build |
 | Mauvais builds | 3 signalements venant de 3 connexions différentes masquent un build. Tu peux le réafficher dans **Table Editor → builds** (`hidden`, `reports`) |
 | Vie privée | Pas de compte, pas de connexion Roblox. Seul le pseudo tapé par le joueur est public. Les adresses de connexion sont stockées sous forme d'empreinte, jamais en clair |

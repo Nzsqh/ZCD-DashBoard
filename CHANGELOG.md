@@ -4,7 +4,7 @@
 
 ### Added
 - My build: drop, paste or pick a screenshot of the weapon card and the stats are filled in. Reading happens on the PC (Tesseract, bundled), nothing is uploaded unless the build is public.
-- Private or public build. A public build is published with its screenshot, and saving again replaces the published version.
+- Private or public build. A public build is published with its screenshot. There is one published build per player name and weapon: publishing the same one again updates it, so a whole clan can be entered from one computer.
 - Players page: builds published by players, sorted by boss DPS, filtered by weapon, max rarity and use. DPS is recalculated in the app from the published stats.
 - Publish button on the Build page (player name, use, note). Your own builds can be deleted from the computer that published them; others can be reported.
 - Community database on Supabase (`supabase/schema.sql`) with stat checks, spam limits and hidden tokens. Setup in `docs/community.md`.

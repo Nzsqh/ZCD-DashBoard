@@ -75,20 +75,24 @@ language sql stable set search_path = public, extensions as $$
 $$;
 
 drop function if exists public.publish_build(text,text,text,jsonb,text,text,text,text,text);
+drop function if exists public.publish_build(text,text,text,jsonb,text,text,text,text,text,text);
+-- p_admin_key lets the owner enter a whole clan without hitting the limits.
 create or replace function public.publish_build(
   p_player text, p_weapon text, p_rarity text, p_stats jsonb, p_token text,
   p_skin text default null, p_role text default 'boss', p_note text default null, p_version text default null,
-  p_card text default null)
+  p_card text default null, p_admin_key text default null)
 returns bigint language plpgsql security definer set search_path = public, extensions as $$
 declare ip text := zcd_ip_hash(); th text; new_id bigint;
 begin
   if p_token is null or p_token !~ '^[0-9a-f]{64}$' then raise exception 'invalid_token'; end if;
   if not zcd_valid_stats(p_stats) then raise exception 'invalid_stats'; end if;
-  if (select count(*) from builds where ip_hash = ip and created_at > now() - interval '1 hour') >= 5 then
-    raise exception 'rate_limited';
-  end if;
   th := encode(digest(p_token, 'sha256'), 'hex');
-  if (select count(*) from builds where token_hash = th) >= 30 then raise exception 'build_limit'; end if;
+  if not zcd_is_admin(p_admin_key) then
+    if (select count(*) from builds where ip_hash = ip and created_at > now() - interval '1 hour') >= 20 then
+      raise exception 'rate_limited';
+    end if;
+    if (select count(*) from builds where token_hash = th) >= 100 then raise exception 'build_limit'; end if;
+  end if;
   insert into builds (player, weapon, skin, rarity, role, stats, note, app_version, token_hash, ip_hash, card)
   values (btrim(p_player), p_weapon, nullif(btrim(p_skin), ''), p_rarity, coalesce(p_role, 'boss'), p_stats,
           nullif(btrim(p_note), ''), p_version, th, ip, p_card)
@@ -117,11 +121,11 @@ language sql stable security definer set search_path = public as $$
   select card from builds where id = p_id and not hidden and reports < 3
 $$;
 
-revoke all on function public.publish_build(text,text,text,jsonb,text,text,text,text,text,text) from public;
+revoke all on function public.publish_build(text,text,text,jsonb,text,text,text,text,text,text,text) from public;
 revoke all on function public.build_card(bigint) from public;
 revoke all on function public.delete_build(bigint,text) from public;
 revoke all on function public.report_build(bigint) from public;
-grant execute on function public.publish_build(text,text,text,jsonb,text,text,text,text,text,text) to anon, authenticated;
+grant execute on function public.publish_build(text,text,text,jsonb,text,text,text,text,text,text,text) to anon, authenticated;
 grant execute on function public.build_card(bigint) to anon, authenticated;
 grant execute on function public.delete_build(bigint,text) to anon, authenticated;
 grant execute on function public.report_build(bigint) to anon, authenticated;
