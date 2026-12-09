@@ -45,6 +45,10 @@ ZCD Analytics never touches the game. No injection, no memory reading, no automa
 
 ## 🚀 Installation
 
+**On a phone, or any computer without installing:** open **[nzsqh.github.io/ZCD-DashBoard](https://nzsqh.github.io/ZCD-DashBoard/)**. Same engine, same Players page; your builds stay in that browser (Settings has a button to save a copy). On a phone you can add it to the home screen.
+
+**On Windows:**
+
 1. Download `ZCD.Analytics_x.y.z_x64-setup.exe` from the [Releases](../../releases) page.
 2. Run it. No admin rights needed.
 3. Pick your language and gamepasses, and you're in.

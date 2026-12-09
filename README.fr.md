@@ -45,6 +45,10 @@ ZCD Analytics ne touche jamais au jeu. Pas d'injection, pas de lecture mémoire,
 
 ## 🚀 Installation
 
+**Sur téléphone, ou sur n'importe quel ordinateur sans rien installer :** ouvre **[nzsqh.github.io/ZCD-DashBoard](https://nzsqh.github.io/ZCD-DashBoard/)**. Même moteur, même page Joueurs ; tes builds restent dans ce navigateur (Réglages a un bouton pour en garder une copie). Sur téléphone, tu peux l'ajouter à l'écran d'accueil.
+
+**Sur Windows :**
+
 1. Télécharge `ZCD.Analytics_x.y.z_x64-setup.exe` sur la page [Releases](../../releases).
 2. Lance-le. Pas besoin de droits administrateur.
 3. Choisis ta langue et tes gamepasses, c'est parti.
