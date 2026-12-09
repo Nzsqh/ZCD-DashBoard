@@ -7,4 +7,5 @@ pub mod dps;
 pub mod stacking;
 pub mod forge;
 pub mod farm;
+pub mod db;
 pub mod store;

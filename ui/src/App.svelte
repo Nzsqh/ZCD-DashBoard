@@ -23,6 +23,15 @@
 </script>
 
 <div class="shell">
+  <header class="top">
+    <div class="mark"><span class="logo">ZCD</span><span class="sub">Analytics</span></div>
+    <div class="lang" role="group" aria-label={t("language")}>
+      {#each [["en", "EN"], ["fr", "FR"]] as [code, label]}
+        <button class:on={lang.code === code} aria-pressed={lang.code === code}
+          onclick={() => { lang.code = code as "en" | "fr"; setSetting("language", code); }}>{label}</button>
+      {/each}
+    </div>
+  </header>
   <nav aria-label="Navigation">
     <div class="mark">
       <span class="logo">ZCD</span>
@@ -31,13 +40,13 @@
     {#each NAV as n}
       <button class="nav" class:on={app.page === n.id} onclick={() => (app.page = n.id)} aria-current={app.page === n.id}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d={n.d} /></svg>
-        {t(n.key)}
+        <span class="long">{t(n.key)}</span><span class="short">{t(`${n.key}_short` as any)}</span>
       </button>
     {/each}
     <div class="spacer"></div>
     <button class="nav" class:on={app.page === "settings"} onclick={() => (app.page = "settings")}>
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6" /><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6" /></svg>
-      {t("nav_settings")}
+      <span class="long">{t("nav_settings")}</span><span class="short">{t("nav_settings_short")}</span>
     </button>
     <div class="lang" role="group" aria-label={t("language")}>
       {#each [["en", "EN"], ["fr", "FR"]] as [code, label]}
@@ -84,12 +93,25 @@
   .passive { margin: 0.8rem 0.6rem 0; font-size: var(--step--1); color: var(--faint); line-height: 1.35; }
   main { overflow-y: auto; padding: 2rem 2.4rem 3rem; }
   .error { color: var(--bad); }
+  .top { display: none; }
+  .short { display: none; }
   @media (max-width: 760px) {
-    .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-    nav { flex-direction: row; overflow-x: auto; padding: 0.5rem; border-right: none; border-bottom: 1px solid var(--rule); }
-    .mark, .spacer, .passive { display: none; }
-    .lang { margin: 0 0 0 auto; }
+    .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; height: 100dvh; }
+    .top { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 1rem;
+      padding-top: max(0.6rem, env(safe-area-inset-top)); border-bottom: 1px solid var(--rule); background: var(--steel-1); }
+    .top .mark { padding: 0; }
+    .top .lang { margin: 0; }
+    .top .lang button { padding: 0.3rem 0.7rem; }
+    nav { grid-row: 3; flex-direction: row; gap: 0; padding: 0.25rem 0.25rem max(0.25rem, env(safe-area-inset-bottom));
+      border-right: none; border-top: 1px solid var(--rule); }
+    nav > .mark, nav > .lang, .spacer, .passive { display: none; }
+    .nav { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 0.2rem; padding: 0.45rem 0.1rem; text-align: center;
+      font-size: 0.6875rem; line-height: 1.1; border-radius: 8px; }
+    .nav.on { background: transparent; color: var(--brass); }
     .nav.on::before { display: none; }
-    main { padding: 1.25rem; }
+    .long { display: none; }
+    .short { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    svg { width: 21px; height: 21px; }
+    main { grid-row: 2; padding: 1.1rem 1rem 2rem; }
   }
 </style>

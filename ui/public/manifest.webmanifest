@@ -1,0 +1,13 @@
+{
+  "name": "ZCD Analytics",
+  "short_name": "ZCD",
+  "description": "Builds, DPS and forge odds for Zombie Castle Defense.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#14171c",
+  "theme_color": "#1b1f26",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

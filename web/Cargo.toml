@@ -1,0 +1,12 @@
+[package]
+name = "zcd-web"
+version.workspace = true
+edition.workspace = true
+description = "The calculation engine compiled to WebAssembly for the web version."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde_json.workspace = true
+zcd-core = { path = "../core", default-features = false }

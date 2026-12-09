@@ -1,0 +1,5 @@
+/engine/*
+  Content-Type: application/wasm
+  Cache-Control: public, max-age=300
+/ocr/*
+  Cache-Control: public, max-age=86400

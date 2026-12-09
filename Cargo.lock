@@ -4321,6 +4321,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "zcd-web"
+version = "1.0.0-alpha.1"
+dependencies = [
+ "serde_json",
+ "zcd-core",
+]
+
+[[package]]
 name = "zerocopy"
 version = "0.8.66"
 source = "registry+https://github.com/rust-lang/crates.io-index"

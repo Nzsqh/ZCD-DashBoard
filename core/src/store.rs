@@ -6,34 +6,30 @@ use crate::forge::{self, Observation};
 use crate::names::{self, is_me, ME};
 use crate::stacking::Line;
 use crate::stats::Snapshot;
-use rusqlite::{params, Connection, OptionalExtension};
+use crate::db::Db;
 use serde_json::{json, Value};
+#[cfg(feature = "sqlite")]
 use std::path::Path;
 
 pub const SEED: &str = include_str!("../../seed/seed.json");
 
-pub struct Store { pub conn: Connection, seed: Value, tracker: GoldTracker }
+pub struct Store { pub db: Db, seed: Value, tracker: GoldTracker }
 
 type R<T> = Result<T, String>;
 fn e<E: std::fmt::Display>(x: E) -> String { x.to_string() }
 
-const SCHEMA: &str = "
-CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS snapshots (id INTEGER PRIMARY KEY, data TEXT NOT NULL, created_at TEXT DEFAULT (datetime('now')));
-CREATE TABLE IF NOT EXISTS attachments (id INTEGER PRIMARY KEY, data TEXT NOT NULL, equipped INTEGER DEFAULT 0,
-    created_at TEXT DEFAULT (datetime('now')));
-CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, data TEXT NOT NULL, created_at TEXT DEFAULT (datetime('now')));
-CREATE TABLE IF NOT EXISTS forge_obs (id INTEGER PRIMARY KEY, data TEXT NOT NULL, created_at TEXT DEFAULT (datetime('now')));
-";
 
 impl Store {
-    pub fn open(path: &Path) -> R<Self> {
-        let conn = Connection::open(path).map_err(e)?;
-        conn.execute_batch(SCHEMA).map_err(e)?;
-        let s = Store { conn, seed: serde_json::from_str(SEED).map_err(e)?, tracker: GoldTracker::default() };
+    #[cfg(feature = "sqlite")]
+    pub fn open(path: &Path) -> R<Self> { Self::with(Db::open(path)?) }
+    /// The web version: data saved by the page as JSON (empty to start fresh).
+    pub fn from_json(saved: &str) -> R<Self> { Self::with(Db::from_json(saved)?) }
+    pub fn to_json(&self) -> R<String> { self.db.to_json() }
+    fn with(db: Db) -> R<Self> {
+        let s = Store { db, seed: serde_json::from_str(SEED).map_err(e)?, tracker: GoldTracker::default() };
         if s.count("forge_obs")? == 0 {
             for o in s.seed["forge_observations"].as_array().cloned().unwrap_or_default() {
-                s.conn.execute("INSERT INTO forge_obs(data) VALUES (?1)", [o.to_string()]).map_err(e)?;
+                s.db.insert("forge_obs", &o.to_string())?;
             }
         }
         s.rename_examples()?;
@@ -66,15 +62,17 @@ impl Store {
     /// Older versions stored the example labels in French only, and shipped examples that were later dropped.
     fn rename_examples(&self) -> R<()> {
         for r in self.seed["retired_examples"].as_array().into_iter().flatten() {
-            for l in [&r["label"], &r["legacy_label"]] {
-                self.conn.execute("DELETE FROM snapshots WHERE json_extract(data, '$.label') = ?1", [l.as_str().unwrap_or("\u{0}")]).map_err(e)?;
+            for s in self.snapshots()? {
+                if [&r["label"], &r["legacy_label"]].iter().any(|l| l.as_str() == Some(s.label.as_str())) {
+                    self.db.delete("snapshots", s.id.unwrap_or(-1))?;
+                }
             }
         }
         for s in self.snapshots()? {
             if let Some((en, _, _)) = self.shipped_labels().into_iter().find(|(_, _, old)| !old.is_empty() && *old == s.label) {
                 let mut s2 = s.clone();
                 s2.label = en;
-                self.conn.execute("UPDATE snapshots SET data=?1 WHERE id=?2", rusqlite::params![serde_json::to_string(&s2).map_err(e)?, s.id]).map_err(e)?;
+                self.db.update("snapshots", s.id.unwrap_or(-1), &serde_json::to_string(&s2).map_err(e)?)?;
             }
         }
         Ok(())
@@ -83,25 +81,19 @@ impl Store {
     fn own_count(&self) -> R<i64> {
         Ok(self.snapshots()?.iter().filter(|s| s.owner != "Discord").count() as i64)
     }
-    pub fn memory() -> R<Self> { Self::open(Path::new(":memory:")) }
+    pub fn memory() -> R<Self> { Self::from_json("") }
 
     fn count(&self, table: &str) -> R<i64> {
-        self.conn.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0)).map_err(e)
+        self.db.count(table)
     }
     pub fn get_setting(&self, key: &str) -> Option<Value> {
-        self.conn.query_row("SELECT value FROM settings WHERE key=?1", [key], |r| r.get::<_, String>(0))
-            .optional().ok().flatten().and_then(|s| serde_json::from_str(&s).ok())
+        self.db.get(key).and_then(|s| serde_json::from_str(&s).ok())
     }
     pub fn set_setting(&self, key: &str, v: &Value) -> R<()> {
-        self.conn.execute("INSERT INTO settings(key,value) VALUES (?1,?2) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-                          params![key, v.to_string()]).map(|_| ()).map_err(e)
+        self.db.set(key, &v.to_string())
     }
     fn rows<T: serde::de::DeserializeOwned>(&self, table: &str) -> R<Vec<(i64, T)>> {
-        let mut st = self.conn.prepare(&format!("SELECT id, data FROM {table} ORDER BY id")).map_err(e)?;
-        let it = st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))).map_err(e)?;
-        let mut out = Vec::new();
-        for x in it { let (id, d) = x.map_err(e)?; if let Ok(v) = serde_json::from_str(&d) { out.push((id, v)); } }
-        Ok(out)
+        Ok(self.db.rows(table)?.into_iter().filter_map(|(id, d)| serde_json::from_str(&d).ok().map(|v| (id, v))).collect())
     }
     pub fn snapshots(&self) -> R<Vec<Snapshot>> {
         Ok(self.rows::<Snapshot>("snapshots")?.into_iter().map(|(id, mut s)| { s.id = Some(id); s }).collect())
@@ -128,8 +120,7 @@ impl Store {
     }
 
     pub fn add_snapshot(&self, s: &Snapshot) -> R<i64> {
-        self.conn.execute("INSERT INTO snapshots(data) VALUES (?1)", [serde_json::to_string(s).map_err(e)?]).map_err(e)?;
-        let id = self.conn.last_insert_rowid();
+        let id = self.db.insert("snapshots", &serde_json::to_string(s).map_err(e)?)?;
         if is_me(&s.owner) { self.set_setting("reference", &json!(id))?; }
         Ok(id)
     }
@@ -141,15 +132,16 @@ impl Store {
             self.add_snapshot(&s)?;
         }
         for a in self.seed["examples"]["attachments"].as_array().cloned().unwrap_or_default() {
-            self.conn.execute("INSERT INTO attachments(data, equipped) VALUES (?1, 0)", [a.to_string()]).map_err(e)?;
+            self.db.insert("attachments", &a.to_string())?;
         }
         Ok(())
     }
 
     /// Imports builds, runs and settings from the first (Python) version when this database is new.
+    #[cfg(feature = "sqlite")]
     pub fn import_legacy(&self, legacy: &Path) -> R<usize> {
         if !legacy.exists() || self.own_count()? > 0 { return Ok(0); }
-        let old = Connection::open(legacy).map_err(e)?;
+        let old = rusqlite::Connection::open(legacy).map_err(e)?;
         let mut n = 0;
         let mut st = old.prepare("SELECT w.name, w.owner, w.rarity, s.label, s.taken_at, s.score, s.stats_json, s.absent_json \
             FROM weapon_snapshots s JOIN weapons w ON w.id=s.weapon_id WHERE s.is_test_data=0 ORDER BY s.id").map_err(e)?;
@@ -168,7 +160,7 @@ impl Store {
                 victory: if r.get::<_, i64>(8)? == 1 { Some(r.get::<_, i64>(3)? == 1) } else { None },
                 gold: r.get::<_, Option<f64>>(4)?.unwrap_or(0.0), bosses: r.get::<_, Option<i64>>(5)?.unwrap_or(0),
                 build: r.get::<_, Option<String>>(6)?.unwrap_or_default(), source: r.get(7)? })).map_err(e)?;
-            for r in it.flatten() { self.conn.execute("INSERT INTO runs(data) VALUES (?1)", [json!(r).to_string()]).map_err(e)?; n += 1; }
+            for r in it.flatten() { self.db.insert("runs", &json!(r).to_string())?; n += 1; }
         }
         for key in ["boosts", "language", "notation"] {
             if let Ok(v) = old.query_row("SELECT value_json FROM settings WHERE key=?1", [key], |r| r.get::<_, String>(0)) {
@@ -239,8 +231,8 @@ impl Store {
                     if let Some(r) = removed.as_array_mut() { r.push(json!(s.label)); }
                     self.set_setting("community_removed", &removed)?;
                 }
-                self.conn.execute("DELETE FROM snapshots WHERE id=?1", [id]).map_err(e)?;
-                self.conn.execute("DELETE FROM settings WHERE key=?1", [format!("card_{id}")]).map_err(e)?;
+                self.db.delete("snapshots", id)?;
+                self.db.unset(&format!("card_{id}"))?;
                 if self.get_setting("reference").and_then(|v| v.as_i64()) == Some(id) { self.set_setting("reference", &Value::Null)?; }
                 Ok(json!(true))
             }
@@ -297,15 +289,15 @@ impl Store {
                 let mut o: Observation = serde_json::from_value(a["observation"].clone()).map_err(e)?;
                 o.luck_mult = self.luck_mult();
                 o.source = format!("entered by hand; gamepasses: {}", self.boosts().join(", "));
-                self.conn.execute("INSERT INTO forge_obs(data) VALUES (?1)", [json!(o).to_string()]).map_err(e)?;
+                self.db.insert("forge_obs", &json!(o).to_string())?;
                 Ok(json!(true))
             }
-            "delete_observation" => { self.conn.execute("DELETE FROM forge_obs WHERE id=?1", [a["id"].as_i64().unwrap_or(-1)]).map_err(e)?; Ok(json!(true)) }
+            "delete_observation" => { self.db.delete("forge_obs", a["id"].as_i64().unwrap_or(-1))?; Ok(json!(true)) }
             "runs" => Ok(json!({ "runs": self.runs()?, "zones": farm::rank_zones(&self.runs()?, 5) })),
             "add_run" => {
                 let r: Run = serde_json::from_value(a["run"].clone()).map_err(e)?;
                 if r.duration_s <= 0.0 { return Err("invalid duration".into()); }
-                self.conn.execute("INSERT INTO runs(data) VALUES (?1)", [json!(r).to_string()]).map_err(e)?;
+                self.db.insert("runs", &json!(r).to_string())?;
                 Ok(json!(true))
             }
             "gold_reading" => {
@@ -359,6 +351,35 @@ mod tests {
         assert_eq!(list.len(), 1); // the retired "Ami" example is gone
         assert_eq!(list[0]["snapshot"]["label"], "AK47, full DPS (intermediate)");
         assert_eq!(list[0]["label_fr"], "AK47, full DPS (intermédiaire)");
+    }
+
+    #[test]
+    fn web_save_round_trip() {
+        let s = Store::memory().unwrap();
+        let id = s.add_snapshot(&Snapshot { name: "Deagle".into(), owner: "me".into(), ..Default::default() }).unwrap();
+        s.set_setting(&format!("card_{id}"), &json!("data:image/webp;base64,AA")).unwrap();
+        let saved = s.to_json().unwrap();
+        let back = Store::from_json(&saved).unwrap();
+        assert_eq!(back.reference().unwrap().unwrap().id, Some(id));
+        assert_eq!(back.get_setting(&format!("card_{id}")), Some(json!("data:image/webp;base64,AA")));
+        // A new build after reloading never reuses an id.
+        assert!(back.add_snapshot(&Snapshot::default()).unwrap() > id);
+    }
+
+    #[test]
+    fn sqlite_file_matches_memory() {
+        let p = std::env::temp_dir().join(format!("zcd-test-{}.sqlite3", std::process::id()));
+        let _ = std::fs::remove_file(&p);
+        let mut a = Store::open(&p).unwrap();
+        let mut b = Store::memory().unwrap();
+        for s in [&mut a, &mut b] {
+            s.call("onboard", &json!({"language": "en", "boosts": [], "examples": true})).unwrap();
+        }
+        let (x, y) = (a.call("state", &json!({})).unwrap(), b.call("state", &json!({})).unwrap());
+        assert_eq!(x["dps"], y["dps"]);
+        assert_eq!(a.snapshots().unwrap().len(), b.snapshots().unwrap().len());
+        drop(a);
+        let _ = std::fs::remove_file(&p);
     }
 
     #[test]

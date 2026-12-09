@@ -3,6 +3,8 @@ export const lang = $state({ code: (navigator.language?.startsWith("fr") ? "fr" 
 
 const EN = {
   nav_home: "Home", nav_community: "Players", nav_mine: "My build", nav_build: "Publish a build", nav_forge: "Forge", nav_farm: "Farm", nav_codex: "Codex", nav_settings: "Settings",
+  nav_home_short: "Home", nav_mine_short: "My build", nav_build_short: "Publish", nav_community_short: "Players", nav_forge_short: "Forge", nav_codex_short: "Codex", nav_settings_short: "Settings",
+  my_data: "Your data", my_data_info: "Your builds and settings are kept in this browser only. Save a copy to keep them safe or to move them to another phone or computer.", data_save: "Save a copy", data_load: "Load a copy", data_loaded: "Copy loaded.", data_bad: "This file is not a ZCD Analytics copy.",
   boss_dps: "Boss DPS", boss_dps_info: "Theoretical DPS against a boss, including Giant Slayer and reload time. Calculated, not measured.",
   normal_dps: "Normal DPS", burst_dps: "Without reload", uptime: "Firing time", uptime_info: "Share of time the weapon is firing. The rest is reloading.",
   next_upgrade: "What pays off most", next_upgrade_info: "Boss DPS gain for +10 % on each stat. Recalculated whenever the build changes.",
@@ -60,7 +62,7 @@ const EN = {
   admin: "Moderation", admin_info: "For the owner of the community database. Paste the admin key to delete, hide or fix any published build. The key stays on this computer.",
   admin_key: "Admin key", admin_enable: "Turn on", admin_on: "Admin mode", admin_off: "Turn off", admin_refused: "This key isn't an admin key.",
   admin_confirm: "Confirm?", admin_hide: "Hide", admin_show: "Show again", admin_hidden: "hidden", admin_reports: "Reports", admin_card: "Replace screenshot",
-  remove_build: "Remove from list", my_build: "My build", published_build: "Publish a build", my_build_hint: "Your current weapon. It's the one on Home and in every comparison. Update it each time your weapon changes.", published_build_hint: "Publish another player's build, a clanmate for example, from their screenshot. Your own build stays as it is.", card_drop: "Drop a screenshot of your weapon card", card_drop_hint: "or paste it (Ctrl+V), or click to pick a file",
+  remove_build: "Remove from list", my_build: "My build", published_build: "Publish a build", my_build_hint: "Your current weapon. It's the one on Home and in every comparison. Update it each time your weapon changes.", published_build_hint: "Publish another player's build, a clanmate for example, from their screenshot. Your own build stays as it is.", card_drop: "Drop a screenshot of your weapon card", card_drop_hint: "or paste it (Ctrl+V), or click to pick a file", card_drop_touch: "Tap to pick a screenshot of your weapon card", card_drop_touch_hint: "From your photos or files",
   card_reading: "Reading the card…", card_read: "stats read. Check them before saving.", card_alt: "Your weapon card",
   card_unreadable: "Couldn't read this image. Type the stats by hand.", visibility: "Visibility", private: "Private", public: "Public",
   private_hint: "Only on this computer.", public_hint: "Visible on the Players page with the screenshot. One build per player name and weapon: publishing the same one again updates it.",
@@ -72,6 +74,8 @@ const EN = {
 type Key = keyof typeof EN;
 const FR: Record<Key, string> = {
   nav_home: "Accueil", nav_community: "Joueurs", nav_mine: "Mon build", nav_build: "Publier un build", nav_forge: "Forge", nav_farm: "Farm", nav_codex: "Codex", nav_settings: "Réglages",
+  nav_home_short: "Accueil", nav_mine_short: "Mon build", nav_build_short: "Publier", nav_community_short: "Joueurs", nav_forge_short: "Forge", nav_codex_short: "Codex", nav_settings_short: "Réglages",
+  my_data: "Tes données", my_data_info: "Tes builds et tes réglages sont gardés dans ce navigateur seulement. Enregistre une copie pour les garder en sécurité ou les passer sur un autre téléphone ou ordinateur.", data_save: "Enregistrer une copie", data_load: "Charger une copie", data_loaded: "Copie chargée.", data_bad: "Ce fichier n'est pas une copie de ZCD Analytics.",
   boss_dps: "DPS boss", boss_dps_info: "DPS théorique contre un boss, avec Giant Slayer et le temps de rechargement. Calculé, pas mesuré.",
   normal_dps: "DPS normal", burst_dps: "Sans rechargement", uptime: "Temps de tir", uptime_info: "Part du temps où l'arme tire. Le reste part en rechargement.",
   next_upgrade: "Ce qui rapporte le plus", next_upgrade_info: "Gain de DPS boss pour +10 % sur chaque stat. Recalculé à chaque changement de build.",
@@ -129,7 +133,7 @@ const FR: Record<Key, string> = {
   admin: "Modération", admin_info: "Pour le propriétaire de la base communautaire. Colle la clé admin pour supprimer, masquer ou corriger n'importe quel build publié. La clé reste sur cet ordinateur.",
   admin_key: "Clé admin", admin_enable: "Activer", admin_on: "Mode admin", admin_off: "Désactiver", admin_refused: "Cette clé n'est pas une clé admin.",
   admin_confirm: "Confirmer ?", admin_hide: "Masquer", admin_show: "Réafficher", admin_hidden: "masqué", admin_reports: "Signalements", admin_card: "Remplacer la capture",
-  remove_build: "Retirer de la liste", my_build: "Mon build", published_build: "Publier un build", my_build_hint: "Ton arme actuelle. C'est elle qui s'affiche dans Accueil et sert à toutes les comparaisons. Mets-la à jour à chaque changement.", published_build_hint: "Publie le build d'un autre joueur, quelqu'un de ton clan par exemple, à partir de sa capture. Ton build à toi ne change pas.", card_drop: "Glisse une capture de ta carte d'arme", card_drop_hint: "ou colle-la (Ctrl+V), ou clique pour choisir un fichier",
+  remove_build: "Retirer de la liste", my_build: "Mon build", published_build: "Publier un build", my_build_hint: "Ton arme actuelle. C'est elle qui s'affiche dans Accueil et sert à toutes les comparaisons. Mets-la à jour à chaque changement.", published_build_hint: "Publie le build d'un autre joueur, quelqu'un de ton clan par exemple, à partir de sa capture. Ton build à toi ne change pas.", card_drop: "Glisse une capture de ta carte d'arme", card_drop_hint: "ou colle-la (Ctrl+V), ou clique pour choisir un fichier", card_drop_touch: "Touche pour choisir une capture de ta carte d'arme", card_drop_touch_hint: "Depuis tes photos ou tes fichiers",
   card_reading: "Lecture de la carte…", card_read: "stats lues. Vérifie-les avant d'enregistrer.", card_alt: "Ta carte d'arme",
   card_unreadable: "Image illisible. Saisis les stats à la main.", visibility: "Visibilité", private: "Privé", public: "Public",
   private_hint: "Seulement sur cet ordinateur.", public_hint: "Visible dans Joueurs avec la capture. Un build par pseudo et par arme : republier le même le met à jour.",

@@ -1,7 +1,14 @@
-// Calls the engine: through Tauri in the desktop app, through the dev server in a browser.
+// Calls the engine: through Tauri in the desktop app, in WebAssembly in the web version,
+// through the dev server otherwise.
 type Json = any;
 
+export const WEB = import.meta.env.VITE_TARGET === "web";
+
 export async function call<T = Json>(cmd: string, args: Json = {}): Promise<T> {
+  if (WEB) {
+    const { engineCall } = await import("./engine");
+    return engineCall<T>(cmd, args);
+  }
   const w = window as any;
   if (w.__TAURI_INTERNALS__) {
     const { invoke } = await import("@tauri-apps/api/core");

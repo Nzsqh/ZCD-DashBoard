@@ -1,4 +1,6 @@
 <script lang="ts">
+  // Phones and tablets: no dragging or pasting, the zone opens the photo picker.
+  const touch = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
   import { onMount, onDestroy } from "svelte";
   import { call } from "../lib/api";
   import { app, refresh, setSetting } from "../lib/store.svelte";
@@ -179,8 +181,8 @@
           {:else if readCount != null}{readCount} {t("card_read")}{/if}
         </span>
       {:else}
-        <strong>{t("card_drop")}</strong>
-        <span class="faint">{t("card_drop_hint")}</span>
+        <strong>{t(touch ? "card_drop_touch" : "card_drop")}</strong>
+        <span class="faint">{t(touch ? "card_drop_touch_hint" : "card_drop_hint")}</span>
       {/if}
     </div>
     <input bind:this={fileInput} type="file" accept="image/*" hidden onchange={(e) => useImage((e.target as HTMLInputElement).files?.[0])} />
