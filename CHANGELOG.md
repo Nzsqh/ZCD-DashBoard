@@ -6,6 +6,7 @@
 - The Farm page, until gold can be read from the screen: typing the gold of every run by hand gave too little to go on. Runs already saved are kept.
 
 ### Added
+- Web version for phones and any computer: the same engine, compiled to WebAssembly, runs in the browser. Builds and settings stay in that browser (with a button to save and load a copy); the Players page and publishing use the same database as the desktop app. On a phone the menu moves to the bottom of the screen.
 - Cores: the 16 core stats with their value at each tier (1 to 8) in the Codex. Fit up to 7 cores on your build; Burn, Long Shot, Close Combat, Combo and Ammo Saver count in boss DPS. Home lists the best core to add, and a setting sets your usual distance to the boss.
 - My build: your current weapon, shown on Home. Screenshots are read in two passes (whole image, then the stat lines enlarged), which fixes small numbers like "311" or "110". Drop, paste or pick a screenshot of the weapon card and the stats are filled in. Reading happens on the PC (Tesseract, bundled), nothing is uploaded unless the build is public.
 - Publish a build: enter another player's build (a clanmate) from their screenshot without touching your own.

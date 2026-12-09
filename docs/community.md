@@ -71,3 +71,16 @@ insert into public.zcd_admins (key_hash) values (encode(extensions.digest('TON-S
 Puis dans l'appli, **Réglages → Modération**, colle le secret. La page Joueurs passe en mode admin : les builds masqués et signalés apparaissent aussi, et chaque build peut être supprimé, masqué, réaffiché ou recevoir une nouvelle capture. Seule l'empreinte est stockée dans la base : la lire ne révèle pas la clé. Pour la révoquer, supprime sa ligne dans `zcd_admins`.
 
 **Depuis Supabase.** Dans **Table Editor → builds** : mets `hidden` à true pour masquer un build, ou supprime la ligne. `reports` compte les signalements ; remets-le à 0 pour réafficher un build signalé.
+
+## Web version
+
+The `web` crate compiles the engine to WebAssembly; `ui/public/engine/zcd.wasm` is the built file, committed so the site builds without Rust.
+After changing anything in `core`, rebuild it:
+
+```
+rustup target add wasm32-unknown-unknown
+cargo build -p zcd-web --release --target wasm32-unknown-unknown
+copy target\wasm32-unknown-unknown\release\zcd_web.wasm ui\public\engine\zcd.wasm
+```
+
+Hosting (Cloudflare Pages): root directory `ui`, build command `npm ci && npm run build:web`, output directory `dist`.
