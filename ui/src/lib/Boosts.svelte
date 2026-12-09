@@ -18,7 +18,7 @@
 <div class="boosts">
   {#each BOOSTS as [k, fr, en, dfr, den]}
     <button class="b" class:on={value.includes(k)} aria-pressed={value.includes(k)} onclick={() => toggle(k)}>
-      <img src="/{k}.png" alt="" width="44" height="44" />
+      <img src="{import.meta.env.BASE_URL}{k}.png" alt="" width="44" height="44" />
       <span class="n">{lang.code === "en" ? en : fr}</span>
       <span class="d">{lang.code === "en" ? den : dfr}</span>
     </button>
