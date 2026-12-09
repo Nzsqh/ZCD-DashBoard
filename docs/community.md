@@ -83,4 +83,4 @@ cargo build -p zcd-web --release --target wasm32-unknown-unknown
 copy target\wasm32-unknown-unknown\release\zcd_web.wasm ui\public\engine\zcd.wasm
 ```
 
-Hosting (Cloudflare Pages): root directory `ui`, build command `npm ci && npm run build:web`, output directory `dist`.
+Hosting (Cloudflare Workers, static files): root directory `ui`, build command `npm ci && npm run build:web`, deploy command `npx wrangler deploy` (settings in `ui/wrangler.jsonc`).
