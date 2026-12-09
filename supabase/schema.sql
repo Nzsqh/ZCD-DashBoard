@@ -22,11 +22,12 @@ create table if not exists public.builds (
   reports     int not null default 0,
   hidden      boolean not null default false
 );
--- Screenshot of the weapon card, stored with the build as a small WebP data URL (about 300 KB at most).
+-- Screenshot of the weapon card, stored with the build as a small WebP data URL (about 300 KB at most),
+-- or JPEG from browsers that can't write WebP (Safari on iPhone).
 alter table public.builds add column if not exists card text;
 alter table public.builds drop constraint if exists builds_card_check;
 alter table public.builds add constraint builds_card_check
-  check (card is null or (card like 'data:image/webp;base64,%' and char_length(card) <= 400000));
+  check (card is null or ((card like 'data:image/webp;base64,%' or card like 'data:image/jpeg;base64,%') and char_length(card) <= 400000));
 
 -- Cores fitted on the weapon: [{"key": "combo", "tier": 8}, ...], one per attachment at most.
 alter table public.builds add column if not exists cores jsonb not null default '[]';

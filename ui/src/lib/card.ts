@@ -104,16 +104,19 @@ function contrast(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.putImageData(img, 0, 0);
 }
 
-/** Shrinks a screenshot to a WebP small enough to store with a public build. */
+/** Shrinks a screenshot to a WebP (or a JPEG where the browser can't write WebP, as on iPhone)
+ *  small enough to store with a public build. */
 export async function compress(image: Blob, maxChars = 380_000): Promise<string> {
   const bmp = await createImageBitmap(image);
-  for (const [width, q] of [[1100, 0.8], [900, 0.7], [700, 0.6]] as const) {
+  for (const [width, q] of [[1100, 0.8], [900, 0.7], [700, 0.6], [600, 0.5]] as const) {
     const scale = Math.min(1, width / bmp.width);
     const c = document.createElement("canvas");
     c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
     c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
-    const url = c.toDataURL("image/webp", q);
-    if (url.startsWith("data:image/webp") && url.length <= maxChars) return url;
+    for (const type of ["image/webp", "image/jpeg"]) {
+      const url = c.toDataURL(type, q);
+      if (url.startsWith(`data:${type};`) && url.length <= maxChars) return url;
+    }
   }
   throw new Error("image too large");
 }
