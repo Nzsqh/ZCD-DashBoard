@@ -238,8 +238,20 @@
   .factors li { display: flex; justify-content: space-between; color: var(--muted); }
   @media (max-width: 860px) {
     .th { display: none; }
-    .main { grid-template-columns: 1fr auto; }
-    .meta { grid-column: 1; }
+    .main { grid-template-columns: 1fr auto; row-gap: 0.15rem; }
+    .who { grid-area: 1 / 1; }
+    .dps { grid-area: 1 / 2; }
+    .meta { grid-area: 2 / 1; }
+    .main > .r:last-child { grid-area: 2 / 2; }
     .detail { grid-template-columns: 1fr; }
+    .detail.with-card { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .row { flex-wrap: wrap; }
+    .main { flex-basis: 100%; padding: 0.65rem 0.2rem 0.2rem 0.9rem; }
+    .who { flex-wrap: wrap; gap: 0.1rem 0.5rem; }
+    .meta { white-space: normal; }
+    .acts { width: auto; flex-basis: 100%; justify-content: flex-start; padding: 0 0 0.45rem 0.35rem; }
+    .acts button { padding: 0.35rem 0.55rem; }
   }
 </style>
