@@ -19,7 +19,7 @@ export const configured = Boolean(url && key);
 // Error codes raised by supabase/schema.sql.
 const ERRORS: Record<string, string> = {
   invalid_stats: "c_err_stats", invalid_token: "c_err_generic", rate_limited: "c_err_rate", build_limit: "c_err_limit",
-  not_admin: "admin_refused",
+  not_admin: "admin_refused", invalid_feedback: "fb_err_invalid",
 };
 
 async function rest(path: string, body?: unknown): Promise<any> {
@@ -102,3 +102,22 @@ export async function adminSetCard(id: number, card: string): Promise<boolean> {
   return rest("rpc/admin_set_card", { p_id: id, p_card: card, p_key: adminKey() });
 }
 export async function adminCard(id: number): Promise<string | null> { return rest("rpc/admin_card", { p_id: id, p_key: adminKey() }); }
+
+// Feedback: anyone can send, only the admin key can read.
+export type FeedbackKind = "bug" | "idea" | "other";
+export interface Feedback {
+  id: number; created_at: string; kind: FeedbackKind; rating: number | null; message: string; contact: string | null;
+  platform: string | null; app_version: string | null; lang: string | null; done: boolean;
+}
+export async function sendFeedback(f: { kind: FeedbackKind; message: string; rating: number | null; contact: string | null;
+  platform: "web" | "windows"; lang: string }): Promise<boolean> {
+  return rest("rpc/send_feedback", { p_kind: f.kind, p_message: f.message, p_rating: f.rating, p_contact: f.contact,
+    p_platform: f.platform, p_version: "1.0.0-alpha.1", p_lang: f.lang });
+}
+export async function adminFeedback(): Promise<Feedback[]> { return rest("rpc/admin_feedback", { p_key: adminKey() }); }
+export async function adminFeedbackDone(id: number, done: boolean): Promise<boolean> {
+  return rest("rpc/admin_feedback_done", { p_id: id, p_done: done, p_key: adminKey() });
+}
+export async function adminFeedbackDelete(id: number): Promise<boolean> {
+  return rest("rpc/admin_feedback_delete", { p_id: id, p_key: adminKey() });
+}

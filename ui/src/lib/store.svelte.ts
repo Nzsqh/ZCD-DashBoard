@@ -7,6 +7,7 @@ export const app = $state({
   error: "",
   page: "home" as "home" | "mine" | "build" | "community" | "forge" | "codex" | "settings",
   state: null as any,
+  feedback: false, // the feedback form is open
 });
 
 export async function refresh() {

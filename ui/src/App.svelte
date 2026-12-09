@@ -9,6 +9,9 @@
   import Community from "./pages/Community.svelte";
   import Settings from "./pages/Settings.svelte";
   import Welcome from "./pages/Welcome.svelte";
+  import Feedback from "./lib/Feedback.svelte";
+  import { configured } from "./lib/community";
+  const FB_ICON = "M3.5 4.5h13v9h-7l-3.5 3v-3h-2.5z";
 
   onMount(refresh);
 
@@ -25,6 +28,11 @@
 <div class="shell">
   <header class="top">
     <div class="mark"><span class="logo">ZCD</span><span class="sub">Analytics</span></div>
+    {#if configured}
+      <button class="fb-top" onclick={() => (app.feedback = true)}>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d={FB_ICON} /></svg>{t("fb_open_short")}
+      </button>
+    {/if}
     <div class="lang" role="group" aria-label={t("language")}>
       {#each [["en", "EN"], ["fr", "FR"]] as [code, label]}
         <button class:on={lang.code === code} aria-pressed={lang.code === code}
@@ -44,6 +52,12 @@
       </button>
     {/each}
     <div class="spacer"></div>
+    {#if configured}
+      <button class="nav fb" onclick={() => (app.feedback = true)}>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d={FB_ICON} /></svg>
+        <span class="long">{t("fb_open")}</span>
+      </button>
+    {/if}
     <button class="nav" class:on={app.page === "settings"} onclick={() => (app.page = "settings")}>
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6" /><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6" /></svg>
       <span class="long">{t("nav_settings")}</span><span class="short">{t("nav_settings_short")}</span>
@@ -73,6 +87,7 @@
 </div>
 
 {#if app.loaded && app.state?.first_run}<Welcome />{/if}
+{#if app.feedback}<Feedback onclose={() => (app.feedback = false)} />{/if}
 
 <style>
   .shell { display: grid; grid-template-columns: 196px 1fr; height: 100vh; }
@@ -94,6 +109,8 @@
   main { overflow-y: auto; padding: 2rem 2.4rem 3rem; }
   .error { color: var(--bad); }
   .top { display: none; }
+  .fb-top { display: inline-flex; align-items: center; gap: 0.35rem; margin-left: auto; margin-right: 0.5rem; padding: 0.3rem 0.6rem;
+    background: transparent; color: var(--muted); font-size: var(--step--1); }
   .short { display: none; }
   @media (max-width: 760px) {
     .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; height: 100dvh; }
@@ -104,7 +121,7 @@
     .top .lang button { padding: 0.3rem 0.7rem; }
     nav { grid-row: 3; flex-direction: row; gap: 0; padding: 0.25rem 0.25rem max(0.25rem, env(safe-area-inset-bottom));
       border-right: none; border-top: 1px solid var(--rule); }
-    nav > .mark, nav > .lang, .spacer, .passive { display: none; }
+    nav > .mark, nav > .lang, .spacer, .passive, .nav.fb { display: none; }
     .nav { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 0.2rem; padding: 0.45rem 0.1rem; text-align: center;
       font-size: 0.6875rem; line-height: 1.1; border-radius: 8px; }
     .nav.on { background: transparent; color: var(--brass); }

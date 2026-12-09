@@ -3,6 +3,15 @@ export const lang = $state({ code: (navigator.language?.startsWith("fr") ? "fr" 
 
 const EN = {
   nav_home: "Home", nav_community: "Players", nav_mine: "My build", nav_build: "Publish a build", nav_forge: "Forge", nav_farm: "Farm", nav_codex: "Codex", nav_settings: "Settings",
+  fb_open: "Give feedback", fb_open_short: "Feedback", fb_title: "Your feedback", fb_sub: "A bug, an idea, or just what you think of the app: it's read, and it decides what comes next.",
+  fb_kind: "Type", fb_bug: "Bug", fb_idea: "Idea", fb_other: "Opinion", fb_rating: "Your rating (optional)",
+  fb_msg: "Your message", fb_msg_bug: "What happened?", fb_ph_bug: "What you did, what you expected, what you got instead. On which page?",
+  fb_ph_idea: "What would you like to see in the app?", fb_ph_other: "What you like, what bothers you…",
+  fb_contact: "Discord or Roblox name (optional)", fb_contact_ph: "To get an answer", fb_contact_short: "Contact:",
+  fb_private: "Only the developer reads it. Don't write an email address, a password or anything personal.",
+  fb_send: "Send", fb_thanks: "Thanks, it's sent.", fb_err_rate: "Too many messages from this connection. Try again later.", fb_err_invalid: "The message is too short or too long.",
+  fb_inbox: "Feedback received", fb_show_done: "Show handled", fb_reload: "Refresh", fb_none: "Nothing new.", fb_web: "Website",
+  fb_mark_done: "Mark as handled", fb_reopen: "Mark as new",
   nav_home_short: "Home", nav_mine_short: "My build", nav_build_short: "Publish", nav_community_short: "Players", nav_forge_short: "Forge", nav_codex_short: "Codex", nav_settings_short: "Settings",
   my_data: "Your data", my_data_info: "Your builds and settings are kept in this browser only. Save a copy to keep them safe or to move them to another phone or computer.", data_save: "Save a copy", data_load: "Load a copy", data_loaded: "Copy loaded.", data_bad: "This file is not a ZCD Analytics copy.",
   boss_dps: "Boss DPS", boss_dps_info: "Theoretical DPS against a boss, including Giant Slayer and reload time. Calculated, not measured.",
@@ -74,6 +83,15 @@ const EN = {
 type Key = keyof typeof EN;
 const FR: Record<Key, string> = {
   nav_home: "Accueil", nav_community: "Joueurs", nav_mine: "Mon build", nav_build: "Publier un build", nav_forge: "Forge", nav_farm: "Farm", nav_codex: "Codex", nav_settings: "Réglages",
+  fb_open: "Donner mon avis", fb_open_short: "Avis", fb_title: "Ton avis", fb_sub: "Un bug, une idée, ou juste ce que tu penses de l'appli : tout est lu, et ça décide de la suite.",
+  fb_kind: "Type", fb_bug: "Bug", fb_idea: "Idée", fb_other: "Avis", fb_rating: "Ta note (facultatif)",
+  fb_msg: "Ton message", fb_msg_bug: "Qu'est-ce qui s'est passé ?", fb_ph_bug: "Ce que tu as fait, ce que tu attendais, ce qui s'est passé à la place. Sur quelle page ?",
+  fb_ph_idea: "Qu'est-ce que tu aimerais voir dans l'appli ?", fb_ph_other: "Ce qui te plaît, ce qui te gêne…",
+  fb_contact: "Pseudo Discord ou Roblox (facultatif)", fb_contact_ph: "Pour avoir une réponse", fb_contact_short: "Contact :",
+  fb_private: "Seul le développeur le lit. N'écris pas d'adresse e-mail, de mot de passe ni rien de personnel.",
+  fb_send: "Envoyer", fb_thanks: "Merci, c'est envoyé.", fb_err_rate: "Trop de messages depuis cette connexion. Réessaie plus tard.", fb_err_invalid: "Le message est trop court ou trop long.",
+  fb_inbox: "Avis reçus", fb_show_done: "Afficher ceux traités", fb_reload: "Actualiser", fb_none: "Rien de nouveau.", fb_web: "Site",
+  fb_mark_done: "Marquer comme traité", fb_reopen: "Remettre en nouveau",
   nav_home_short: "Accueil", nav_mine_short: "Mon build", nav_build_short: "Publier", nav_community_short: "Joueurs", nav_forge_short: "Forge", nav_codex_short: "Codex", nav_settings_short: "Réglages",
   my_data: "Tes données", my_data_info: "Tes builds et tes réglages sont gardés dans ce navigateur seulement. Enregistre une copie pour les garder en sécurité ou les passer sur un autre téléphone ou ordinateur.", data_save: "Enregistrer une copie", data_load: "Charger une copie", data_loaded: "Copie chargée.", data_bad: "Ce fichier n'est pas une copie de ZCD Analytics.",
   boss_dps: "DPS boss", boss_dps_info: "DPS théorique contre un boss, avec Giant Slayer et le temps de rechargement. Calculé, pas mesuré.",

@@ -6,6 +6,7 @@
   import { adminCheck, adminKey, configured } from "../lib/community";
   import { WEB } from "../lib/api";
   import { refresh } from "../lib/store.svelte";
+  import AdminFeedback from "../lib/AdminFeedback.svelte";
 
   let dataMsg = $state("");
   async function saveCopy() {
@@ -107,12 +108,19 @@
 
   {#if configured}
     <section>
+      <h2>{t("fb_title")}</h2>
+      <p class="muted note">{t("fb_sub")}</p>
+      <button onclick={() => (app.feedback = true)}>{t("fb_open")}</button>
+    </section>
+
+    <section>
       <h2>{t("admin")}<Info text={t("admin_info")} /></h2>
       {#if adminKey()}
         <div class="row">
           <span class="ok">{t("admin_on")}</span>
           <button class="ghost" onclick={() => setSetting("admin_key", null)}>{t("admin_off")}</button>
         </div>
+        <AdminFeedback />
       {:else}
         <div class="row">
           <input type="password" bind:value={keyText} placeholder={t("admin_key")} aria-label={t("admin_key")} autocomplete="off" style="width: 22rem; max-width: 100%" />
