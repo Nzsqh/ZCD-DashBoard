@@ -1,6 +1,6 @@
 // Cloudflare hosting for the web version: the built site in dist/, served as static files.
 {
-  "name": "zcd-analytics",
+  "name": "zcd-dashboard",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
