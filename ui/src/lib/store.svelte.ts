@@ -5,7 +5,7 @@ import { settings } from "./format.svelte";
 export const app = $state({
   loaded: false,
   error: "",
-  page: "home" as "home" | "mine" | "build" | "community" | "forge" | "farm" | "codex" | "settings",
+  page: "home" as "home" | "mine" | "build" | "community" | "forge" | "codex" | "settings",
   state: null as any,
 });
 

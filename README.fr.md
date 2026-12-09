@@ -2,7 +2,7 @@
 
 # 🧟 ZCD Analytics
 
-**Sache exactement ce que vaut ton arme dans Zombie Castle Defense. DPS boss, meilleures améliorations, chances de forge et rentabilité du farm, dans une petite appli de bureau.**
+**Sache exactement ce que vaut ton arme dans Zombie Castle Defense. DPS boss, meilleures améliorations, cores, chances de forge et builds des autres joueurs, dans une petite appli de bureau.**
 
 [English](README.md) · **Français**
 
@@ -29,7 +29,6 @@
 - 🌐 **Builds des joueurs.** Garde ton build privé ou rends-le public, avec sa capture comme preuve. Publie en un clic et parcours ceux des autres, triés par DPS boss, filtrés par arme, rareté max (pour trouver des builds abordables) ou usage (boss, farm, hybride). Ouvre-en un pour voir exactement où il bat le tien. Le DPS est toujours recalculé dans l'appli, jamais repris de la base. Voir [docs/community.md](docs/community.md).
 - 💠 **Cores.** Chaque stat de core avec sa valeur par tier, celles qui montent le DPS boss comptées dans tes chiffres, et le meilleur core à ajouter.
 - 🔨 **Chances de forge.** Indique combien d'items tu places par monde : l'appli additionne la chance, estime le taux de chaque rareté à partir de vrais relevés, te dit quelle chance il faut pour viser une rareté, et s'il vaut mieux tout forger d'un coup ou en plusieurs fois.
-- 💰 **Suivi du farm.** Chrono démarrer/arrêter, or par run, et tes meilleures zones classées à l'or par heure (seulement quand il y a assez de runs pour s'y fier).
 - 📚 **Codex.** Toutes les armes, toutes les stats d'accessoires avec leur rareté minimale, et chaque règle connue du jeu avec son degré de certitude : confirmé, observé, estimé ou hypothèse.
 - 🎟️ **Gamepasses.** Coche ceux que tu as (2x Chance, 2x Drops, 2x Or, 2x Niveau, 2x Raid) : les calculs de forge suivent.
 - 🇫🇷🇬🇧 **Français et anglais**, au choix dans les Réglages.
@@ -71,7 +70,6 @@ L'installeur sort dans `target\release\bundle\nsis\`. Pousser un tag `v*` le con
 ```
 stats de l'arme ──► modèle de DPS (critiques, Double Shot, Giant Slayer, rechargement) ──► DPS boss + meilleures améliorations
 items de forge ──► chance par monde ──► interpolation entre vrais relevés ──► taux, chance nécessaire, taille de forge
-runs de farm ──► or par heure ──► zones classées sur la borne basse à 95 %
 ```
 
 | Dossier | Rôle |
@@ -97,11 +95,11 @@ runs de farm ──► or par heure ──► zones classées sur la borne basse
 
 - [x] DPS boss, meilleures améliorations, comparaison de builds, calcul d'objectif
 - [x] Chances de forge selon les items par monde, avec les gamepasses
-- [x] Chrono de farm et classement des zones
 - [x] Français et anglais
-- [ ] Lire l'or et la vague sur l'écran du jeu pendant un run (capture d'écran uniquement)
+- [ ] Farm : or par heure lu sur l'écran du jeu pendant un run (capture d'écran uniquement)
 - [ ] Accessoires : saisir ses lignes, voir les stats finales et quoi reroll en premier
 - [x] Builds des joueurs : publier, parcourir, comparer
+- [x] Cores : valeurs par tier, comptés dans le DPS boss, meilleur core à ajouter
 - [ ] Clans : regrouper les builds par clan et par rôle d'arme
 
 ## 🙌 Un coup de main

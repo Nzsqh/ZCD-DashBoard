@@ -2,7 +2,7 @@
 
 # 🧟 ZCD Analytics
 
-**Know exactly what your gun is worth in Zombie Castle Defense. Boss DPS, best upgrades, forge odds and farm profits, in one small desktop app.**
+**Know exactly what your gun is worth in Zombie Castle Defense. Boss DPS, best upgrades, cores, forge odds and other players' builds, in one small desktop app.**
 
 **English** · [Français](README.fr.md)
 
@@ -29,7 +29,6 @@
 - 🌐 **Players' builds.** Keep your build private or make it public, with its screenshot as proof. Publish in one click and browse everyone else's, sorted by boss DPS, filtered by weapon, max rarity (to find affordable builds) or use (boss, farm, hybrid). Open one to see exactly where it beats yours. DPS is always recalculated in the app, never taken from the database. See [docs/community.md](docs/community.md).
 - 💠 **Cores.** Every core stat with its value per tier, the ones that raise boss DPS counted in your numbers, and the best core to add next.
 - 🔨 **Forge odds.** Enter how many items you place from each world: the app adds up the luck, estimates the rate for every rarity from real readings, tells you how much luck you need for a target and whether to forge all at once or in small batches.
-- 💰 **Farm tracker.** Start/stop timer, gold per run, and your best zones ranked by gold per hour (only once there are enough runs to trust it).
 - 📚 **Codex.** All weapons, all attachment stats with their minimum rarity, and every known game rule with how sure we are of it: confirmed, observed, estimated or hypothesis.
 - 🎟️ **Gamepasses.** Tick the ones you own (2x Luck, 2x Drops, 2x Coins, 2x Level, 2x Raid); forge numbers follow.
 - 🇬🇧🇫🇷 **English and French**, switchable in Settings.
@@ -71,7 +70,6 @@ The installer lands in `target\release\bundle\nsis\`. Pushing a `v*` tag builds 
 ```
 weapon stats ──► DPS model (crits, Double Shot, Giant Slayer, reload) ──► boss DPS + best upgrades
 forge items ──► luck per world ──► interpolation between real readings ──► rates, luck needed, batch size
-farm runs ──► gold per hour ──► zones ranked on the 95 % lower bound
 ```
 
 | Folder | Role |
@@ -97,11 +95,11 @@ farm runs ──► gold per hour ──► zones ranked on the 95 % lower bound
 
 - [x] Boss DPS, best upgrades, build comparison, goal calculator
 - [x] Forge odds from items per world, with gamepasses
-- [x] Farm timer and zone ranking
 - [x] English and French
-- [ ] Read gold and wave from the game screen during a run (screen capture only)
+- [ ] Farm: gold per hour read from the game screen during a run (screen capture only)
 - [ ] Attachments: type your lines, see the final stats and what to reroll first
 - [x] Players' builds: publish, browse, compare
+- [x] Cores: values per tier, counted in boss DPS, best core to add
 - [ ] Clans: group builds by clan and weapon role
 
 ## 🙌 Help wanted

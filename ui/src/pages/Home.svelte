@@ -39,10 +39,6 @@
       <div><dt>{t("normal_dps")}</dt><dd class="num">{big(d?.sustained_dps)}</dd></div>
       <div><dt>{t("burst_dps")}</dt><dd class="num">{big(d?.burst_dps)}</dd></div>
       <div><dt>{t("uptime")}<Info text={t("uptime_info")} /></dt><dd class="num">{pct((d?.uptime ?? 0) * 100)}</dd></div>
-      <div>
-        <dt>{t("gold_h")}<Info text={t("gold_h_info")} /></dt>
-        <dd class="num">{st.farm.gold_per_hour ? big(st.farm.gold_per_hour) : "—"}</dd>
-      </div>
     </dl>
   </section>
 
