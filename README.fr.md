@@ -85,6 +85,12 @@ items de forge ──► chance par monde ──► interpolation entre vrais re
 | `supabase/` | La base communautaire : tables, contrôles et les trois fonctions publiques |
 | `seed/` | Données de départ : relevés de forge, armes, stats d'accessoires, règles connues, builds de la communauté |
 
+## 🤝 Partenaires
+
+Des serveurs de la communauté qui partagent ZCD Analytics avec leurs membres (aussi dans l'appli, dans la section Partenaires). Ce ne sont pas les serveurs officiels du jeu.
+
+- **[OCT | Zombie Castle Defense](https://discord.gg/G9SCZ5h5N)** : un clan compétitif avec une communauté active, des carries gratuites et payantes (payées en tokens offerts dans le jeu).
+
 ## ❓ FAQ
 
 **C'est autorisé ?** L'appli ne touche jamais au jeu, ne lit rien dans Roblox et n'automatise rien. C'est une calculatrice, comme un tableur qu'on garderait à côté du jeu.
