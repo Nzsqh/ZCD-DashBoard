@@ -81,8 +81,7 @@
 {/if}
 
 <style>
-  .tabs { display: flex; gap: 1.6rem; margin: 1.2rem 0 1.8rem; border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; }
-  .tabs button { white-space: nowrap; }
+  .tabs { display: flex; gap: 1.6rem; margin: 1.2rem 0 1.8rem; border-bottom: 1px solid var(--rule); }
   .tabs button { background: none; border: 0; padding: 0 0 0.6rem; color: var(--muted); border-radius: 0; font-size: var(--step-0); }
   .tabs button.on { color: var(--text); box-shadow: inset 0 -2px var(--brass); }
   .weapons { display: grid; max-width: 820px; }

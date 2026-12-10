@@ -6,7 +6,6 @@
 - The Farm page, until gold can be read from the screen: typing the gold of every run by hand gave too little to go on. Runs already saved are kept.
 
 ### Added
-- Partners section (menu on computers, top bar on phones), with the OCT Discord server and a button that opens its invite.
 - Feedback: players send a bug, an idea or an opinion (with an optional rating and Discord or Roblox name) from the menu, the phone's top bar or Settings. Only the admin key can read them, in Settings.
 - Web version for phones and any computer: the same engine, compiled to WebAssembly, runs in the browser. Builds and settings stay in that browser (with a button to save and load a copy); the Players page and publishing use the same database as the desktop app. On a phone the menu moves to the bottom of the screen.
 - Cores: the 16 core stats with their value at each tier (1 to 8) in the Codex. Fit up to 7 cores on your build; Burn, Long Shot, Close Combat, Combo and Ammo Saver count in boss DPS. Home lists the best core to add, and a setting sets your usual distance to the boss.
