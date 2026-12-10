@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { statName, gameName } from "../lib/stats.svelte";
   import { app } from "../lib/store.svelte";
   import { t, lang } from "../lib/i18n.svelte";
   import { big, pct, signed, ratio } from "../lib/format.svelte";
@@ -16,8 +17,6 @@
   const coreOptions = $derived((st?.core_options ?? []) as { key: string; value: number; gain_pct: number }[]);
   const coreMax = $derived(Math.max(1, ...coreOptions.map((c) => c.gain_pct)));
   const coreShare = $derived(d && d.boss_dps > 0 ? d.boss_dps / (d.sustained_dps * d.boss_multiplier) : 1);
-  const NAMES: Record<string, string> = { damage: "Damage", crit_damage: "Crit Damage", giant_slayer: "Giant Slayer",
-    double_shot: "Double Shot", fire_rate: "Fire Rate", magazine: "Magazine Size", reload: "Reload Speed" };
 </script>
 
 {#if !ref}
@@ -47,7 +46,7 @@
     <ol>
       {#each levers as l, i}
         <li class:top={i === 0}>
-          <span class="stat">{NAMES[l.key] ?? l.key}</span>
+          <span class="stat" title={gameName(l.key)}>{statName(l.key)}</span>
           <span class="bar"><span style="width: {(Math.max(0, l.gain_pct) / maxGain) * 100}%"></span></span>
           <span class="gain num">{signed(l.gain_pct)}</span>
         </li>

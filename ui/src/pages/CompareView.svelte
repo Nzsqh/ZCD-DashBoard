@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { statName, gameName } from "../lib/stats.svelte";
   import { onMount } from "svelte";
   import { call } from "../lib/api";
   import { app } from "../lib/store.svelte";
@@ -97,7 +98,7 @@
               {#each STATS.filter(([k]) => me.values[k] != null || other.stats[k] != null) as [k, label]}
                 {@const d = better(k, me.values[k], other.stats[k])}
                 <tr class:miss={d > 0} class:lead={d < 0}>
-                  <td>{label}</td><td class="r num">{fmt(k, me.values[k])}</td><td class="r num">{fmt(k, other.stats[k])}</td>
+                  <td title={gameName(k)}>{statName(k)}</td><td class="r num">{fmt(k, me.values[k])}</td><td class="r num">{fmt(k, other.stats[k])}</td>
                 </tr>
               {/each}
             </tbody>
@@ -115,7 +116,7 @@
               <h2>{t("cmp_to_match")}</h2>
               <ul class="factors">
                 {#each needs as [k, v]}
-                  <li><span>{STATS.find((s) => s[0] === k)?.[1]}</span>
+                  <li><span>{statName(k)}</span>
                     <span class="num">{v == null ? t("unreachable") : `${fmt(k, me.values[k])} → ${fmt(k, v)}`}</span></li>
                 {/each}
               </ul>

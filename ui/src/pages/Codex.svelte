@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { statName, gameName } from "../lib/stats.svelte";
   import { onMount } from "svelte";
   import { call } from "../lib/api";
   import { t, lang } from "../lib/i18n.svelte";
@@ -27,12 +28,12 @@
 
 {#if k && tab === "weapons"}
   <div class="weapons">
-    <div class="head"><span></span>{#each BARS as b}<span>{b}</span>{/each}</div>
+    <div class="head"><span></span>{#each BARS as b}<span title={gameName(b)}>{statName(b)}</span>{/each}</div>
     {#each k.weapons as w}
       <div class="w">
         <span class="name" title={fr ? w.description_fr : w.description}>{w.name}<small>{fr ? w.class_fr : w.class}</small></span>
         {#each BARS as b}
-          <span class="bar" aria-label="{b} {w.bars[b] ?? 0}/5">
+          <span class="bar" aria-label="{statName(b)} {w.bars[b] ?? 0}/5">
             {#each [1, 2, 3, 4, 5] as i}<i class:f={i <= (w.bars[b] ?? 0)}></i>{/each}
           </span>
         {/each}

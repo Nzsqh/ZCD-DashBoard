@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { statName, gameName } from "../lib/stats.svelte";
   // Phones and tablets: no dragging or pasting, the zone opens the photo picker.
   const touch = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
   import { onMount, onDestroy } from "svelte";
@@ -200,7 +201,7 @@
     <div class="grid">
       {#each FIELDS as [k, label, unit]}
         <label>
-          <span>{label}</span>
+          <span title={gameName(k)}>{statName(k)}</span>
           <span class="field">
             <input class="num" bind:value={raw[k]} oninput={recompute} inputmode="decimal" placeholder={k === "crit_damage" ? "1.5" : "—"} />
             <span class="unit">{unit}</span>
@@ -272,7 +273,7 @@
       <div class="row">
         <select bind:value={goalStat}>
           {#each ["damage", "crit_damage", "giant_slayer", "double_shot", "fire_rate", "magazine", "reload"] as k}
-            <option value={k}>{FIELDS.find((f) => f[0] === k)?.[1]}</option>
+            <option value={k}>{statName(k)}</option>
           {/each}
         </select>
         <input class="num" bind:value={goalText} style="width: 7rem" aria-label={t("goal")} />
