@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { PARTNERS, openInvite } from "../lib/partners";
   import { statName, gameName } from "../lib/stats.svelte";
   import { onMount } from "svelte";
   import { call } from "../lib/api";
@@ -6,7 +7,7 @@
   import { rarityColor, rarityName } from "../lib/rarity";
 
   let k: any = $state(null);
-  let tab = $state<"weapons" | "stats" | "cores" | "knowledge">("weapons");
+  let tab = $state<"weapons" | "stats" | "cores" | "knowledge" | "partners">("weapons");
   const TIER_COLOR = ["#3e8a4f", "#2aa3a3", "#9a6a35", "#c4473f", "#7b4fd6", "#7f8ea3", "#3b5fd1", "#9cc8ef"];
   const PLUS = ["drop_chance", "vitality", "long_range", "luck", "close_combat", "combo"];
   const COUNTED = ["burn", "long_range", "close_combat", "combo", "ammo_saver"];
@@ -21,12 +22,29 @@
 
 <h1>Codex</h1>
 <div class="tabs" role="tablist">
-  {#each [["weapons", "codex_weapons"], ["stats", "codex_stats"], ["cores", "cores"], ["knowledge", "codex_knowledge"]] as [id, key]}
+  {#each [["weapons", "codex_weapons"], ["stats", "codex_stats"], ["cores", "cores"], ["knowledge", "codex_knowledge"], ["partners", "partners"]] as [id, key]}
     <button role="tab" aria-selected={tab === id} class:on={tab === id} onclick={() => (tab = id as any)}>{t(key as any)}</button>
   {/each}
 </div>
 
-{#if k && tab === "weapons"}
+{#if tab === "partners"}
+  <p class="muted psub">{t("partners_sub")}</p>
+  <ul class="partners">
+    {#each PARTNERS as p (p.invite)}
+      <li class="partner">
+        <img src="{import.meta.env.BASE_URL}partners/{p.logo}" alt="" width="72" height="72" loading="lazy" />
+        <div class="ptext">
+          <h2>{p.name}</h2>
+          <p>{lang.code === "fr" ? p.text.fr : p.text.en}</p>
+        </div>
+        <button class="primary join" onclick={() => openInvite(p.invite)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.3 15.3 0 0 0-5.4 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C2.1 9.2 1.400 13 1.700 16.700a16.700 16.700 0 0 0 5 2.6l1.100-1.700a10.800 10.800 0 0 1-1.700-.8l.4-.3a11.900 11.900 0 0 0 11 0l.4.3c-.5.3-1.100.6-1.700.8l1.100 1.700a16.700 16.700 0 0 0 5-2.600c.4-4.200-.6-8-3-11.400ZM8.700 14.500c-1 0-1.800-.9-1.800-2s.8-2 1.800-2 1.800.9 1.800 2-.8 2-1.800 2Zm6.600 0c-1 0-1.800-.9-1.800-2s.8-2 1.800-2 1.800.9 1.800 2-.8 2-1.800 2Z" /></svg>
+          {t("partner_join")}
+        </button>
+      </li>
+    {/each}
+  </ul>
+{:else if k && tab === "weapons"}
   <div class="weapons">
     <div class="head"><span></span>{#each BARS as b}<span title={gameName(b)}>{statName(b)}</span>{/each}</div>
     {#each k.weapons as w}
@@ -81,7 +99,22 @@
 {/if}
 
 <style>
-  .tabs { display: flex; gap: 1.6rem; margin: 1.2rem 0 1.8rem; border-bottom: 1px solid var(--rule); }
+  .tabs { display: flex; gap: 1.6rem; margin: 1.2rem 0 1.8rem; border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; }
+  .tabs button { white-space: nowrap; }
+  .psub { margin: -0.6rem 0 1.2rem; max-width: 62ch; }
+  .partners { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; max-width: 760px; }
+  .partner { display: grid; grid-template-columns: 72px 1fr auto; gap: 1.1rem; align-items: center; padding: 1rem 1.1rem;
+    background: var(--steel-1); border: 1px solid var(--rule); border-radius: 8px; }
+  .partner img { width: 72px; height: 72px; border-radius: 10px; display: block; }
+  .partner h2 { font-size: var(--step-1); margin: 0 0 0.25rem; }
+  .partner p { margin: 0; color: var(--muted); max-width: 52ch; }
+  .join { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+  .join svg { width: 18px; height: 18px; fill: currentColor; }
+  @media (max-width: 600px) {
+    .partner { grid-template-columns: 56px 1fr; gap: 0.8rem; }
+    .partner img { width: 56px; height: 56px; }
+    .join { grid-column: 1 / -1; justify-content: center; }
+  }
   .tabs button { background: none; border: 0; padding: 0 0 0.6rem; color: var(--muted); border-radius: 0; font-size: var(--step-0); }
   .tabs button.on { color: var(--text); box-shadow: inset 0 -2px var(--brass); }
   .weapons { display: grid; max-width: 820px; }
