@@ -87,7 +87,7 @@ items de forge ──► chance par monde ──► interpolation entre vrais re
 
 ## 🤝 Partenaires
 
-Des serveurs de la communauté qui partagent ZCD Analytics avec leurs membres (aussi listés dans l'appli, dans Codex > Partenaires). Ce ne sont pas les serveurs officiels du jeu.
+Des serveurs de la communauté qui partagent ZCD Analytics avec leurs membres (aussi dans l'appli, dans la section Partenaires). Ce ne sont pas les serveurs officiels du jeu.
 
 - **[OCT | Zombie Castle Defense](https://discord.gg/G9SCZ5h5N)** : un clan compétitif avec une communauté active, des carries gratuites et payantes (payées en tokens offerts dans le jeu).
 

@@ -1,4 +1,4 @@
-// Partner servers shown in Codex > Partners. To add one: put its logo in ui/public/partners/ and add an entry here.
+// Partner servers shown on the Partners page. To add one: put its logo in ui/public/partners/ and add an entry here.
 export interface Partner {
   name: string;
   logo: string; // file in ui/public/partners/
