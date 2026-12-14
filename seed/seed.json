@@ -167,8 +167,9 @@
    },
    "luck_mult": 2.0,
    "source": "In-game screenshot, 7 Dec 2026, with 2x Luck"
-  }
- ],
+  },
+    {"id": null, "label": "World 9: 74 Ancient", "luck": 574266400000.0, "items": 74, "world": null, "pct": {"Transcendent": 0, "Ethereal": 0, "Primordial": 55, "Sacred": 45}, "luck_mult": 1.0, "source": "In-game screenshot, 14 Dec 2026"},{"id": null, "label": "World 9: 184 Mythic", "luck": 571162300000.0, "items": 184, "world": null, "pct": {"Transcendent": 0, "Ethereal": 0, "Primordial": 55, "Sacred": 45}, "luck_mult": 1.0, "source": "In-game screenshot, 14 Dec 2026"},{"id": null, "label": "World 9: 13,657 Legendary", "luck": 584518100000.0, "items": 13657, "world": null, "pct": {"Transcendent": 0, "Ethereal": 0, "Primordial": 55, "Sacred": 45}, "luck_mult": 1.0, "source": "In-game screenshot, 14 Dec 2026"},{"id": null, "label": "World 9: 46,109 Rare + Epic", "luck": 741893700000.0, "items": 46109, "world": null, "pct": {"Transcendent": 0, "Ethereal": 0, "Primordial": 53, "Sacred": 47}, "luck_mult": 1.0, "source": "In-game screenshot, 14 Dec 2026"},{"id": null, "label": "World 9: 147,449 mixed", "luck": 646115900000.0, "items": 147449, "world": null, "pct": {"Transcendent": 0, "Ethereal": 0, "Primordial": 54, "Sacred": 46}, "luck_mult": 1.0, "source": "In-game screenshot, 14 Dec 2026"}
+  ],
  "mechanics": [
   {
    "key": "crit_damage_base",

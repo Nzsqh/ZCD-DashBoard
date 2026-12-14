@@ -1,6 +1,6 @@
 // Rarities in the forge's order, lowest first.
 export const RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Ancient", "Celestial", "Immortal",
-  "Supreme", "Eternal", "Divine", "Cosmic", "Transcendent", "Ethereal"] as const;
+  "Supreme", "Eternal", "Divine", "Cosmic", "Transcendent", "Ethereal", "Primordial", "Sacred"] as const;
 
 // The top four rarities have gradient frames in the game.
 const GRADIENTS: Record<string, string> = {

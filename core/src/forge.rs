@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 pub const RARITIES: &[&str] = &["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Ancient", "Celestial",
-    "Immortal", "Supreme", "Eternal", "Divine", "Cosmic", "Transcendent", "Ethereal"];
+    "Immortal", "Supreme", "Eternal", "Divine", "Cosmic", "Transcendent", "Ethereal", "Primordial", "Sacred"];
 const TRACE: f64 = 0.005;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -95,6 +95,8 @@ impl Model {
         }
         let ((x0, y0), (x1, y1)) = if x < pts[0].0 { (pts[0], pts[1]) } else { (pts[pts.len() - 2], pts[pts.len() - 1]) };
         let slope = if x1 > x0 { (y1 - y0) / (x1 - x0) } else { 0.0 };
+        // Readings of a brand-new rarity all sit at one luck level: no trend to extend downwards.
+        if x < pts[0].0 && (y1 - y0).abs() < 0.05 { return Est { pct: None, kind: Kind::Unknown }; }
         Est { pct: Some(inv_logit(y0 + slope * (x - x0)) * 100.0), kind: Kind::Extrapolated }
     }
     pub fn p_at_least(&self, r: &str, luck: f64) -> Est {
@@ -195,5 +197,10 @@ pub mod tests {
         let need = m.luck_needed("Ethereal", 10.0);
         assert!((m.p_at_least("Ethereal", need.pct.unwrap()).pct.unwrap() - 10.0).abs() < 1e-6);
         assert_eq!(forges_for(0.05, 0.95), Some(59));
+        // World 9: only Primordial and Sacred show up, and Sacred grows slowly with luck.
+        let d9: BTreeMap<String, f64> = m.distribution(5.742664e11).into_iter().map(|(k, e)| (k, e.pct.unwrap())).collect();
+        assert!((d9["Sacred"] - 45.0).abs() < 0.5 && (d9["Primordial"] - 55.0).abs() < 0.5 && !d9.contains_key("Ethereal"));
+        assert!(m.p_at_least("Sacred", 7.418937e11).pct.unwrap() > 46.5);
+        assert!(m.p_at_least("Sacred", 8.4e9).pct.is_none());
     }
 }

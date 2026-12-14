@@ -32,9 +32,19 @@ impl Store {
                 s.db.insert("forge_obs", &o.to_string())?;
             }
         }
+        s.sync_forge_readings()?;
         s.rename_examples()?;
         s.sync_community()?;
         Ok(s)
+    }
+    /// Adds the forge readings shipped with the app that an older save does not have yet (matched by label).
+    fn sync_forge_readings(&self) -> R<()> {
+        let have: Vec<String> = self.observations()?.into_iter().map(|o| o.label).collect();
+        for o in self.seed["forge_observations"].as_array().cloned().unwrap_or_default() {
+            let label = o["label"].as_str().unwrap_or_default();
+            if label.starts_with("World 9") && !have.iter().any(|l| l == label) { self.db.insert("forge_obs", &o.to_string())?; }
+        }
+        Ok(())
     }
     /// Adds the community builds shipped with the app, once each (matched by label).
     pub fn sync_community(&self) -> R<usize> {

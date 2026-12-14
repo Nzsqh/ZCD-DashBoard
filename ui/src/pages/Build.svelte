@@ -28,7 +28,7 @@
 
   let weapon = $state<string>("Pistol");
   let skin = $state("");
-  let rarityIdx = $state(RARITIES.length - 1);
+  let rarityIdx = $state(RARITIES.indexOf("Ethereal"));
   const rarity = $derived(RARITIES[rarityIdx]);
   const name = $derived(`${skin.trim() ? skin.trim() + " " : ""}${weapon}`);
   let raw: Record<string, string> = $state({});
@@ -344,7 +344,7 @@
   .rarity input[type="range"] { appearance: none; width: 100%; min-width: 0; height: 6px; border-radius: 3px; padding: 0; border: 0;
     background: linear-gradient(90deg, var(--r-common), var(--r-uncommon), var(--r-rare), var(--r-epic), var(--r-legendary), var(--r-mythic),
       var(--r-ancient), var(--r-celestial), var(--r-immortal), var(--r-supreme), var(--r-eternal), var(--r-divine), var(--r-cosmic),
-      var(--r-transcendent), var(--r-ethereal)); }
+      var(--r-transcendent), var(--r-ethereal), var(--r-primordial), var(--r-sacred)); }
   .rarity input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%;
     background: var(--rc); border: 2px solid var(--text); cursor: pointer; }
   .rarity input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--rc); border: 2px solid var(--steel-0); }

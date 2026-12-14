@@ -48,7 +48,7 @@ alter table public.builds drop constraint if exists builds_rarity_check;
 update public.builds set rarity = case rarity when 'Suprême' then 'Supreme' when 'Éternel' then 'Eternal'
   when 'Divin' then 'Divine' when 'Transcendant' then 'Transcendent' else rarity end;
 alter table public.builds add constraint builds_rarity_check check (rarity in ('Common','Uncommon','Rare','Epic',
-  'Legendary','Mythic','Ancient','Celestial','Immortal','Supreme','Eternal','Divine','Cosmic','Transcendent','Ethereal'));
+  'Legendary','Mythic','Ancient','Celestial','Immortal','Supreme','Eternal','Divine','Cosmic','Transcendent','Ethereal','Primordial','Sacred'));
 
 create index if not exists builds_recent on public.builds (created_at desc);
 create index if not exists builds_ip on public.builds (ip_hash, created_at desc);
