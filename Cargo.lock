@@ -4294,7 +4294,7 @@ dependencies = [
 
 [[package]]
 name = "zcd-core"
-version = "1.0.0-alpha.1"
+version = "1.0.0-alpha.2"
 dependencies = [
  "rusqlite",
  "serde",
@@ -4303,7 +4303,7 @@ dependencies = [
 
 [[package]]
 name = "zcd-desktop"
-version = "1.0.0-alpha.1"
+version = "1.0.0-alpha.2"
 dependencies = [
  "serde_json",
  "tauri",
@@ -4313,7 +4313,7 @@ dependencies = [
 
 [[package]]
 name = "zcd-devserver"
-version = "1.0.0-alpha.1"
+version = "1.0.0-alpha.2"
 dependencies = [
  "serde_json",
  "tiny_http",
@@ -4322,7 +4322,7 @@ dependencies = [
 
 [[package]]
 name = "zcd-web"
-version = "1.0.0-alpha.1"
+version = "1.0.0-alpha.2"
 dependencies = [
  "serde_json",
  "zcd-core",

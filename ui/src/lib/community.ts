@@ -55,7 +55,7 @@ export async function publish(b: { player: string; weapon: string; skin: string 
   stats: Record<string, number>; note: string | null; card?: string | null; cores?: { key: string; tier: number }[] }): Promise<number> {
   const id: number = await rest("rpc/publish_build", {
     p_player: b.player, p_weapon: b.weapon, p_rarity: b.rarity, p_stats: b.stats, p_token: await token(),
-    p_skin: b.skin, p_role: b.role, p_note: b.note, p_version: "1.0.0-alpha.1", p_card: b.card ?? null,
+    p_skin: b.skin, p_role: b.role, p_note: b.note, p_version: "1.0.0-alpha.2", p_card: b.card ?? null,
     p_admin_key: adminKey(), p_cores: b.cores ?? [],
   });
   await setSetting("community_mine", [...mine(), id]);
@@ -112,7 +112,7 @@ export interface Feedback {
 export async function sendFeedback(f: { kind: FeedbackKind; message: string; rating: number | null; contact: string | null;
   platform: "web" | "windows"; lang: string }): Promise<boolean> {
   return rest("rpc/send_feedback", { p_kind: f.kind, p_message: f.message, p_rating: f.rating, p_contact: f.contact,
-    p_platform: f.platform, p_version: "1.0.0-alpha.1", p_lang: f.lang });
+    p_platform: f.platform, p_version: "1.0.0-alpha.2", p_lang: f.lang });
 }
 export async function adminFeedback(): Promise<Feedback[]> { return rest("rpc/admin_feedback", { p_key: adminKey() }); }
 export async function adminFeedbackDone(id: number, done: boolean): Promise<boolean> {

@@ -2,10 +2,13 @@
 
 ## [Unreleased]
 
+## [1.0.0-alpha.2] - 2026-12-14
+
 ### Removed
 - The Farm page, until gold can be read from the screen: typing the gold of every run by hand gave too little to go on. Runs already saved are kept.
 
 ### Added
+- Two new rarities, Primordial (green) and Sacred (blue), above Ethereal, in builds, the Players filter and the Forge. Five world 9 forge readings are included: at that luck level only these two come out, and Sacred grows slowly with luck (45 to 47 %). There are no readings between world 8 and world 9 yet, so Sacred odds below that level are not shown.
 - Partners section (menu on computers, top bar on phones), with the OCT Discord server and a button that opens its invite.
 - Feedback: players send a bug, an idea or an opinion (with an optional rating and Discord or Roblox name) from the menu, the phone's top bar or Settings. Only the admin key can read them, in Settings.
 - Web version for phones and any computer: the same engine, compiled to WebAssembly, runs in the browser. Builds and settings stay in that browser (with a button to save and load a copy); the Players page and publishing use the same database as the desktop app. On a phone the menu moves to the bottom of the screen.
