@@ -5,6 +5,7 @@
   import { big, pct, signed, ratio } from "../lib/format.svelte";
   import { rarityColor, rarityName } from "../lib/rarity";
   import Info from "../lib/Info.svelte";
+  import Announcements from "../lib/Announcements.svelte";
   import { onMount } from "svelte";
   import { loadCores, coreName, coreValue } from "../lib/cores.svelte";
   onMount(loadCores);
@@ -24,6 +25,7 @@
     <h1>{t("no_build")}</h1>
     <button class="primary" onclick={() => (app.page = "mine")}>{t("no_build_cta")}</button>
   </section>
+  <div class="solo"><Announcements /></div>
 {:else}
   <section class="hero" style="--frame: {rarityColor(ref.rarity ?? 'Common')}">
     <div class="weapon">
@@ -41,41 +43,47 @@
     </dl>
   </section>
 
-  <section class="levers">
-    <h2>{t("next_upgrade")}<Info text={t("next_upgrade_info")} /></h2>
-    <ol>
-      {#each levers as l, i}
-        <li class:top={i === 0}>
-          <span class="stat" title={gameName(l.key)}>{statName(l.key)}</span>
-          <span class="bar"><span style="width: {(Math.max(0, l.gain_pct) / maxGain) * 100}%"></span></span>
-          <span class="gain num">{signed(l.gain_pct)}</span>
-        </li>
-      {/each}
-    </ol>
-  </section>
-
-  <section class="levers">
-    <h2>{t("best_core")} (T{st.core_tier})<Info text={t("best_core_info")} /></h2>
-    {#if (ref.cores ?? []).length}
-      <p class="faint now">{t("cores_now")}: <span class="num">{ratio(coreShare)}</span>{#if d?.burn_dps > 0}, {t("burn_dps")} <span class="num">{big(d.burn_dps)}</span>{/if}</p>
-    {/if}
-    {#if coreOptions.length}
+  <div class="cols">
+    <div class="main">
+    <section class="levers">
+      <h2>{t("next_upgrade")}<Info text={t("next_upgrade_info")} /></h2>
       <ol>
-        {#each coreOptions as c, i}
+        {#each levers as l, i}
           <li class:top={i === 0}>
-            <span class="stat">{coreName(c.key)} <span class="faint">{coreValue(c.key, st.core_tier)}</span></span>
-            <span class="bar"><span style="width: {(c.gain_pct / coreMax) * 100}%"></span></span>
-            <span class="gain num">{signed(c.gain_pct)}</span>
+            <span class="stat" title={gameName(l.key)}>{statName(l.key)}</span>
+            <span class="bar"><span style="width: {(Math.max(0, l.gain_pct) / maxGain) * 100}%"></span></span>
+            <span class="gain num">{signed(l.gain_pct)}</span>
           </li>
         {/each}
       </ol>
-    {:else}
-      <p class="faint">{t("best_core_none")}</p>
-    {/if}
-  </section>
+    </section>
+
+    <section class="levers">
+      <h2>{t("best_core")} (T{st.core_tier})<Info text={t("best_core_info")} /></h2>
+      {#if (ref.cores ?? []).length}
+        <p class="faint now">{t("cores_now")}: <span class="num">{ratio(coreShare)}</span>{#if d?.burn_dps > 0}, {t("burn_dps")} <span class="num">{big(d.burn_dps)}</span>{/if}</p>
+      {/if}
+      {#if coreOptions.length}
+        <ol>
+          {#each coreOptions as c, i}
+            <li class:top={i === 0}>
+              <span class="stat">{coreName(c.key)} <span class="faint">{coreValue(c.key, st.core_tier)}</span></span>
+              <span class="bar"><span style="width: {(c.gain_pct / coreMax) * 100}%"></span></span>
+              <span class="gain num">{signed(c.gain_pct)}</span>
+            </li>
+          {/each}
+        </ol>
+      {:else}
+        <p class="faint">{t("best_core_none")}</p>
+      {/if}
+    </section>
+    </div>
+    <Announcements />
+  </div>
 {/if}
 
 <style>
+  .solo { max-width: 34rem; margin-top: 1.5rem; }
   .empty { display: grid; gap: 1rem; justify-items: start; padding-top: 3rem; }
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "weapon side" "figure side";
     gap: 0.25rem 3rem; padding: 1.6rem 1.8rem 1.8rem; background: var(--steel-1); border: 1px solid var(--rule);
@@ -91,7 +99,9 @@
   .side div { display: grid; gap: 0.1rem; }
   dt { color: var(--muted); font-size: var(--step--1); }
   dd { margin: 0; font-size: var(--step-2); font-weight: 600; }
-  .levers { margin-top: 2.2rem; max-width: 720px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 720px) minmax(16rem, 24rem); gap: 2rem 3rem; align-items: start; margin-top: 2.2rem; }
+  .levers { max-width: 720px; }
+  .levers + .levers { margin-top: 2.2rem; }
   ol { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.55rem; }
   .now { margin: 0.5rem 0 0; }
   li { display: grid; grid-template-columns: 12rem 1fr 4.5rem; align-items: center; gap: 1rem; color: var(--muted); }
@@ -104,4 +114,5 @@
     .hero { grid-template-columns: 1fr; grid-template-areas: "weapon" "figure" "side"; }
     .side { margin-top: 1.4rem; }
   }
+  @media (max-width: 1180px) { .cols { grid-template-columns: minmax(0, 1fr); } }
 </style>
