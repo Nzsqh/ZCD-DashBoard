@@ -7,6 +7,9 @@
 <h1>{t("partners")}</h1>
 
   <p class="muted psub">{t("partners_sub")}</p>
+  {#if PARTNERS.length === 0}
+    <p class="none">{t("partners_none")}</p>
+  {/if}
   <ul class="partners">
     {#each PARTNERS as p (p.invite)}
       <li class="partner">
@@ -25,6 +28,8 @@
 
 <style>
   .psub { margin: 0.4rem 0 1.4rem; max-width: 62ch; }
+  .none { margin: 0; padding: 1rem 1.1rem; max-width: 760px; box-sizing: border-box; background: var(--steel-1);
+    border: 1px dashed var(--rule); border-radius: 8px; color: var(--muted); }
   .partners { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; max-width: 760px; }
   .partner { display: grid; grid-template-columns: 72px 1fr auto; gap: 1.1rem; align-items: center; padding: 1rem 1.1rem;
     background: var(--steel-1); border: 1px solid var(--rule); border-radius: 8px; }

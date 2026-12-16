@@ -18,8 +18,6 @@ export const ANNOUNCEMENTS: Announcement[] = [
         fr: "Donne ton avis : un bug, une idée ou ton ressenti, depuis le menu." },
       { en: "Web version for phones and any computer, no install.",
         fr: "Version web pour téléphone et tout ordinateur, sans installation." },
-      { en: "Partners section, starting with the OCT Discord server.",
-        fr: "Section Partenaires, avec le serveur Discord OCT pour commencer." },
       { en: "Stat names in French, and screenshots from iPhone can be published.",
         fr: "Noms des stats en français, et les captures d'iPhone peuvent être publiées." },
     ],

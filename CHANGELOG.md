@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Removed
+- The first partner server, whose clan has left Zombie Castle Defense. The Partners page stays and says when there are no partners.
+
 ## [1.0.0-alpha.2] - 2026-12-14
 
 ### Removed
@@ -9,7 +12,7 @@
 
 ### Added
 - Two new rarities, Primordial (green) and Sacred (blue), above Ethereal, in builds, the Players filter and the Forge. Five world 9 forge readings are included: at that luck level only these two come out, and Sacred grows slowly with luck (45 to 47 %). There are no readings between world 8 and world 9 yet, so Sacred odds below that level are not shown.
-- Partners section (menu on computers, top bar on phones), with the OCT Discord server and a button that opens its invite.
+- Partners section (menu on computers, top bar on phones), with a button that opens each partner's Discord invite.
 - Feedback: players send a bug, an idea or an opinion (with an optional rating and Discord or Roblox name) from the menu, the phone's top bar or Settings. Only the admin key can read them, in Settings.
 - Web version for phones and any computer: the same engine, compiled to WebAssembly, runs in the browser. Builds and settings stay in that browser (with a button to save and load a copy); the Players page and publishing use the same database as the desktop app. On a phone the menu moves to the bottom of the screen.
 - Cores: the 16 core stats with their value at each tier (1 to 8) in the Codex. Fit up to 7 cores on your build; Burn, Long Shot, Close Combat, Combo and Ammo Saver count in boss DPS. Home lists the best core to add, and a setting sets your usual distance to the boss.

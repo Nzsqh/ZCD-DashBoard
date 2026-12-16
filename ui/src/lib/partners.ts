@@ -6,17 +6,7 @@ export interface Partner {
   text: { en: string; fr: string };
 }
 
-export const PARTNERS: Partner[] = [
-  {
-    name: "OCT | Zombie Castle Defense",
-    logo: "oct.webp",
-    invite: "https://discord.gg/G9SCZ5h5N",
-    text: {
-      en: "A competitive Zombie Castle Defense clan with an active community. Free and paid carries (paid with tokens gifted in the game).",
-      fr: "Un clan compétitif de Zombie Castle Defense avec une communauté active. Carries gratuites et payantes (payées en tokens offerts dans le jeu).",
-    },
-  },
-];
+export const PARTNERS: Partner[] = [];
 
 /** Opens a partner's Discord invite: in the browser on the web, in the default browser from the desktop app. */
 export async function openInvite(url: string) {
