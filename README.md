@@ -1,18 +1,10 @@
 <div align="center">
 
-# 🧟 ZCD Analytics
+# ZCD Analytics
 
-**Know exactly what your gun is worth in Zombie Castle Defense. Boss DPS, best upgrades, cores, forge odds and other players' builds, in one small desktop app.**
+A small desktop app for Zombie Castle Defense: boss DPS of your gun, which upgrade to take next, cores, forge odds, and other players' builds.
 
 **English** · [Français](README.fr.md)
-
-[![Rust](https://img.shields.io/badge/engine-Rust-b7410e?logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![Tauri](https://img.shields.io/badge/app-Tauri%202-24c8db?logo=tauri&logoColor=white)](https://tauri.app)
-[![Svelte](https://img.shields.io/badge/UI-Svelte%205-ff3e00?logo=svelte&logoColor=white)](https://svelte.dev)
-[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)](#-installation)
-[![Roblox](https://img.shields.io/badge/Roblox-Zombie%20Castle%20Defense-e2231a?logo=roblox&logoColor=white)](#)
-[![License](https://img.shields.io/badge/license-MIT-c2185b)](LICENSE)
-[![Status](https://img.shields.io/badge/status-alpha-f0a030)](#)
 
 <img src="docs/home.png" alt="ZCD Analytics home screen" width="860">
 
@@ -20,18 +12,18 @@
 
 ---
 
-## ✨ Features
+## Features
 
-- 📸 **From a screenshot.** Drop or paste a screenshot of your weapon card: the stats are read on your PC (no upload), you check them, done.
-- 🎯 **Real boss DPS.** Type in or read the stats from your weapon card and get boss DPS, normal DPS and firing time, with crits, Double Shot, Giant Slayer and reload all counted. The formulas match the in-game codex.
-- 📈 **What to upgrade next.** Every stat is tested at +10 %, so you see which one pays off most for *your* build, not in general.
-- ⚖️ **Compare builds.** Put your gun next to any other build and see where the gap comes from: damage, crits, Double Shot, Giant Slayer, firing time.
-- 🌐 **Players' builds.** Keep your build private or make it public, with its screenshot as proof. Publish in one click and browse everyone else's, sorted by boss DPS, filtered by weapon, max rarity (to find affordable builds) or use (boss, farm, hybrid). Open one to see exactly where it beats yours. DPS is always recalculated in the app, never taken from the database. See [docs/community.md](docs/community.md).
-- 💠 **Cores.** Every core stat with its value per tier, the ones that raise boss DPS counted in your numbers, and the best core to add next.
-- 🔨 **Forge odds.** Enter how many items you place from each world: the app adds up the luck, estimates the rate for every rarity from real readings, tells you how much luck you need for a target and whether to forge all at once or in small batches.
-- 📚 **Codex.** All weapons, all attachment stats with their minimum rarity, and every known game rule with how sure we are of it: confirmed, observed, estimated or hypothesis.
-- 🎟️ **Gamepasses.** Tick the ones you own (2x Luck, 2x Drops, 2x Coins, 2x Level, 2x Raid); forge numbers follow.
-- 🇬🇧🇫🇷 **English and French**, switchable in Settings.
+- Drop or paste a screenshot of your weapon card: the stats are read on your PC (no upload), you check them, done.
+- Type in or read the stats from your weapon card and get boss DPS, normal DPS and firing time, with crits, Double Shot, Giant Slayer and reload all counted. The formulas match the in-game codex.
+- Every stat is tested at +10 %, so you see which one pays off most for *your* build, not in general.
+- Put your gun next to any other build and see where the gap comes from: damage, crits, Double Shot, Giant Slayer, firing time.
+- Keep your build private or make it public, with its screenshot as proof. Publish in one click and browse everyone else's, sorted by boss DPS, filtered by weapon, max rarity (to find affordable builds) or use (boss, farm, hybrid). Open one to see exactly where it beats yours. DPS is always recalculated in the app, never taken from the database. See [docs/community.md](docs/community.md).
+- Every core stat with its value per tier, the ones that raise boss DPS counted in your numbers, and the best core to add next.
+- Enter how many items you place from each world: the app adds up the luck, estimates the rate for every rarity from real readings, tells you how much luck you need for a target and whether to forge all at once or in small batches.
+- All weapons, all attachment stats with their minimum rarity, and every known game rule with how sure we are of it: confirmed, observed, estimated or hypothesis.
+- Tick the ones you own (2x Luck, 2x Drops, 2x Coins, 2x Level, 2x Raid); forge numbers follow.
+- English and French, switchable in Settings.
 
 <div align="center">
 <img src="docs/forge.png" alt="Forge odds" width="860">
@@ -39,11 +31,11 @@
 <img src="docs/build.png" alt="Build comparison with a Discord build" width="860">
 </div>
 
-## 🛡️ Safe by design
+## Does it touch the game?
 
-ZCD Analytics never touches the game. No injection, no memory reading, no automatic clicks, farming or rerolls, and it never asks for your Roblox account. It only calculates from numbers you type in. The only thing it sends online is a build you choose to publish, with the name you type. Every result is a calculation or an estimate, never a promise: the forge roll is still made by the server.
+No. No injection, no memory reading, no automatic clicks, farming or rerolls, and it never asks for your Roblox account. It only calculates from numbers you type in. The only thing it sends online is a build you choose to publish, with the name you type. Every result is a calculation or an estimate, never a promise: the forge roll is still made by the server.
 
-## 🚀 Installation
+## Installation
 
 **On a phone, or any computer without installing:** open **[nzsqh.github.io/ZCD-DashBoard](https://nzsqh.github.io/ZCD-DashBoard/)**. Same engine, same Players page; your builds stay in that browser (Settings has a button to save a copy). On a phone you can add it to the home screen.
 
@@ -69,7 +61,7 @@ ui\node_modules\.bin\tauri build
 
 The installer lands in `target\release\bundle\nsis\`. Pushing a `v*` tag builds it on GitHub and attaches it to a release.
 
-## 🧠 How it works
+## How it works
 
 ```
 weapon stats ──► DPS model (crits, Double Shot, Giant Slayer, reload) ──► boss DPS + best upgrades
@@ -85,7 +77,7 @@ forge items ──► luck per world ──► interpolation between real readin
 | `supabase/` | The community database: tables, checks and the three public functions |
 | `seed/` | Starting data: forge readings, weapons, attachment stats, known rules, community builds |
 
-## ❓ FAQ
+## FAQ
 
 **Is it allowed?** It never touches the game, reads nothing from Roblox and automates nothing. It's a calculator, like a spreadsheet you'd keep next to the game.
 
@@ -95,7 +87,7 @@ forge items ──► luck per world ──► interpolation between real readin
 
 **Crit Chance shows 100 %, should I add more?** No. It's capped at 100 % and every gun starts at 5 %, so one line of about 95 % is enough. A second Crit Chance line is wasted: take Crit Damage, Damage or Giant Slayer instead.
 
-## 🗺️ Roadmap
+## Roadmap
 
 - [x] Boss DPS, best upgrades, build comparison, goal calculator
 - [x] Forge odds from items per world, with gamepasses
@@ -106,10 +98,12 @@ forge items ──► luck per world ──► interpolation between real readin
 - [x] Cores: values per tier, counted in boss DPS, best core to add
 - [ ] Clans: group builds by clan and weapon role
 
-## 🙌 Help wanted
+## Contributing
 
-The forge model and the codex get better with every real reading. If you have forge screenshots (luck shown and rates), weapon cards or attachment lines, open an issue with the **Game data** template. See [CONTRIBUTING.md](CONTRIBUTING.md).
+The forge model and the codex get better with every real reading. If you have forge screenshots (luck shown and rates), weapon cards or attachment lines, open an issue with the **Game data** template and say which gamepasses you have (2x Luck doubles the luck shown in the forge).
 
-## 📄 License
+For code: engine changes go in `core/` with a test (`cargo test -p zcd-core`), interface changes in `ui/` (`npm run check`). To work on the UI in a browser, run `cargo run -p zcd-devserver -- dev.sqlite3 ui/dist` and `npm run dev` in `ui/`. Anything that reads game memory, clicks for you or asks for Roblox credentials won't be merged.
+
+## License
 
 [MIT](LICENSE). Zombie Castle Defense and its icons belong to their creators; this is a fan-made tool, not affiliated with the game or Roblox.
